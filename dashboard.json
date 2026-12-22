@@ -870,6 +870,11 @@
     "v": 8.8,
     "s": "yu24n",
     "q": "8.8-inch LCD instrument cluster"
+   },
+   "hud": {
+    "v": "Yes, 8 in W-HUD",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
    }
   },
   {
@@ -943,6 +948,11 @@
     "v": 8.8,
     "s": "yu24n",
     "q": "8.8-inch LCD instrument cluster"
+   },
+   "hud": {
+    "v": "Yes, 8 in W-HUD",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
    }
   },
   {
@@ -1041,6 +1051,11 @@
     "v": "Yes",
     "s": "yu24t",
     "q": "wireless charging pad"
+   },
+   "hud": {
+    "v": "Yes, 8 in W-HUD",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
    }
   },
   {
@@ -1119,6 +1134,11 @@
     "v": 15,
     "s": "yu24vn",
     "q": "15W mobile phone wireless charging panel"
+   },
+   "hud": {
+    "v": "Yes, W-HUD",
+    "s": "yu24vn",
+    "q": "a W-HUD"
    }
   },
   {
@@ -2930,7 +2950,8 @@
     "v": 16.1,
     "s": "m7",
     "q": "16.1-inch central touchscreen"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -2999,7 +3020,8 @@
     "v": 16.1,
     "s": "m7",
     "q": "16.1-inch central touchscreen"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3073,7 +3095,8 @@
     "v": 16.1,
     "s": "m7",
     "q": "16.1-inch central touchscreen"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3147,7 +3170,8 @@
     "v": 16.1,
     "s": "m7",
     "q": "16.1-inch central touchscreen"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3232,7 +3256,8 @@
     "v": 30,
     "s": "ls9",
     "q": "30-inch 6K continuous display"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3311,7 +3336,8 @@
     "v": 30,
     "s": "ls9",
     "q": "30-inch 6K continuous display"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3390,7 +3416,8 @@
     "v": 30,
     "s": "ls9",
     "q": "30-inch 6K continuous display"
-   }
+   },
+   "engine": true
   },
   {
    "version": "Chinese",
@@ -3476,7 +3503,8 @@
     "v": 30,
     "s": "ls9",
     "q": "30-inch 6K continuous display"
-   }
+   },
+   "engine": true
   }
  ]
 }

@@ -5,13 +5,15 @@ const COLUMNS = [
   ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'],
-  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
+  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
   ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
 ];
 const NAMES = ['version', 'company', 'model', 'trim'];
 const SUMS = ['shipping', 'vat', 'clearance', 'total'];
 const FIELDS = COLUMNS.map(([key]) => key).filter((key) => !NAMES.includes(key) && !SUMS.includes(key));
+// What a person can type: also the customs of one car, instead of the percentage.
+const EDITABLE = [...FIELDS, 'vat'];
 const MONEY = new Set(['msrp', 'promo', ...SUMS]);
 const amount = (n) => Math.round(n).toLocaleString('en-US');
 
@@ -36,9 +38,9 @@ function tableRows(data, edits) {
     return { ...(same ? { ...fromBase(base) } : { mine: true }), ...c, links: c.links.filter((id) => !removed.has(id)).map((id) => ({ id, q: same && id === base.s ? base.q : null })) };
   };
   const build = (id, base, edit) => {
-    const row = { id, own: !base, auto: base?.auto, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
+    const row = { id, own: !base, auto: base?.auto, site: base?.site, engine: base?.engine, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
     let filled = 0;
-    for (const key of FIELDS) {
+    for (const key of EDITABLE) {
       const change = edit?.cells?.[key];
       row[key] = change ? fromEdit(change, base?.[key]) : fromBase(base?.[key]);
       if (row[key]) filled++;
@@ -55,13 +57,16 @@ function tableRows(data, edits) {
 const inUsd = (cell, costs) => (!cell ? null : cell.cur !== 'EGP' ? cell.v : costs.egp > 0 ? cell.v / costs.egp : null);
 
 // The tax is charged on the promo price, or on the MSRP when there is no promo.
-// A car priced in Egypt is already there, so nothing is added.
+// An amount typed for one car comes before the percentage.
+// A car priced in Egypt is already there, so nothing else is added.
 function costOf(row, costs) {
   const cell = costs.price === 'msrp' ? row.msrp : row.promo ?? row.msrp;
   const price = inUsd(cell, costs);
   if (price == null) return null;
-  if (row.version === 'Egypt') return { price, total: price };
-  const vat = price * costs.vat / 100;
+  const typed = inUsd(row.vat, costs);
+  if (row.vat && typed == null) return null; // In EGP, without a rate.
+  if (row.version === 'Egypt') return { price, vat: typed, total: price + (typed ?? 0) };
+  const vat = typed ?? price * costs.vat / 100;
   return { price, vat, shipping: costs.shipping, clearance: costs.clearance, total: price + costs.shipping + vat + costs.clearance };
 }
 
@@ -73,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'fridge', 'lidar', 'sentry', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'hud', 'fridge', 'lidar', 'sentry', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'topspeed', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -94,6 +99,7 @@ function choiceOf(row, key) {
     const air = /ventilat/i.test(text);
     return heat && air ? 'Heated and ventilated' : heat ? 'Heated' : air ? 'Ventilated' : 'Yes';
   }
+  if (/^optional\b/i.test(text)) return 'Optional';
   return /\b(?:some|optional|option|top trim|higher trims?)\b/i.test(text) ? 'Some trims' : 'Yes';
 }
 
@@ -249,7 +255,7 @@ function openChoices(key, redraw) {
   const count = new Map(key === 'version' ? VERSIONS.map((v) => [v, 0]) : []);
   for (const row of rows) count.set(choiceOf(row, key), (count.get(choiceOf(row, key)) ?? 0) + 1);
   for (const chosen of picks.checks[key] ?? []) if (!count.has(chosen)) count.set(chosen, 0);
-  const rank = (v) => ['Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Some trims', 'No', 'Not stated'].indexOf(v);
+  const rank = (v) => ['Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'No', 'Not stated'].indexOf(v);
   const options = [...count].sort(([a], [b]) => (key === 'year' ? b.localeCompare(a) : key === 'version' ? 0 : rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })));
   const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.checks[key]?.includes(value), onchange: () => {
     picks.checks[key] = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => b.value);
@@ -306,10 +312,11 @@ function dashboardView(topic, redraw) {
 
   const cell = (row, key) => {
     if (NAMES.includes(key)) return el('td', { dir: 'auto' }, row[key]);
-    if (SUMS.includes(key)) {
+    if (SUMS.includes(key) && !(key === 'vat' && row.vat)) {
       const sum = costOf(row, costs);
       if (sum && sum[key] == null) return el('td', { class: 'num' }, el('span', { class: 'none' }, 'Not added'));
-      return el('td', { class: key === 'total' ? 'num total' : 'num' }, sum ? amount(sum[key]) : el('span', { class: 'none' }, 'No price'));
+      return el('td', { class: key === 'total' ? 'num total' : 'num' }, sum ? amount(sum[key]) : el('span', { class: 'none' }, 'No price'),
+        key === 'vat' && sum && el('small', {}, `${costs.vat}%${row.engine ? ', has an engine: likely higher' : ''}`));
     }
     const c = row[key];
     if (!c) return el('td', {}, el('span', { class: 'none' }, 'Not stated'));
@@ -321,11 +328,13 @@ function dashboardView(topic, redraw) {
     const usd = MONEY.has(key) ? inUsd(c, costs) : null;
     const shown = key === 'launch' ? day(c.v) : c.cur === 'EGP' ? `${amount(c.v)} EGP` : MONEY.has(key) ? `${c.from ? 'from ' : ''}${amount(c.v)}` : typeof c.v === 'number' ? [c.v, c.to].filter((n) => n != null).map((n) => n.toLocaleString('en-US')).join('–') : c.v;
     const [first, ...more] = c.links.map((l) => ({ ...l, source: sources[l.id] })).filter((l) => l.source);
-    const official = first?.source.official;
+    // Said once for a row from the maker's site: only its other sources stand out.
+    const maker = first?.source.official;
+    const from = row.site ? (!maker && first?.source.name) : maker && `${maker === true ? 'BYD' : maker} site`;
     return el('td', { class: typeof c.v === 'number' ? 'num' : key === 'other' ? 'long' : null, dir: typeof c.v === 'number' ? null : 'auto' },
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
-      official && el('small', {}, 'BYD site'),
+      from && el('small', {}, from),
       c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim)$/.test(c.calc) ? c.calc : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
@@ -349,7 +358,9 @@ function dashboardView(topic, redraw) {
         el('label', {}, 'Price used', el('select', { id: 'cost-price', onchange: (e) => { state.costs = { ...state.costs, price: e.target.value }; delete picks.costs.price; save(); redraw(); } },
           el('option', { value: 'promo', selected: costs.price !== 'msrp' }, 'Promo, else MSRP'), el('option', { value: 'msrp', selected: costs.price === 'msrp' }, 'MSRP only')))),
       rateNote(redraw),
-      el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for prices in EGP.')),
+      el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used, unless you type the amount for a car in its Customs/VAT cell. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for amounts in EGP.'),
+      el('p', { class: 'hint' }, '14% is the VAT on fully electric cars, which pay no customs duty (', el('a', { href: 'https://www.masrawy.com/autos/autos_news/details/2026/8/10/3030726', target: '_blank', rel: 'noreferrer' }, 'Masrawy, 10 Aug 2026'), '). A car that also has an engine is listed with 30% or 100% customs duty on top, depending on engine size (', el('a', { href: 'https://www.gomruky.com/car-customs', target: '_blank', rel: 'noreferrer' }, 'Gomruky, July 2026, not an official site'), '), so its 14% here is likely too low. Ask customs for the exact amount.')),
+    state.auto?.official && el('p', { class: 'hint' }, `Rows marked "from the … site" are the specification tables on the carmakers' own websites, read on ${day(state.auto.official)}. The trim name there is in Chinese, so it stands in brackets. A value taken from an article instead names it.`),
     el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
       el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),
@@ -361,9 +372,9 @@ function dashboardView(topic, redraw) {
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
       el('tbody', {}, rows.slice(0, picks.shown).map((r) => {
         const sum = costOf(r, costs);
-        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), r.auto && el('small', {}, r.edited ? 'read automatically, edited by you' : 'read automatically')), COLUMNS.map(([key]) => {
+        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), (r.auto || r.site) && el('small', {}, r.site ? `from the ${r.company} site` : 'read automatically', r.edited && ', edited by you')), COLUMNS.map(([key]) => {
           const td = cell(r, key);
-          if (key === 'promo') td.append(el('button', { type: 'button', class: 'link small', id: `promo-${r.id}`, 'aria-label': `${r.promo ? 'Edit' : 'Add'} the promo price of ${r.model} ${r.trim}`, onclick: () => openPromo(r, redraw) }, r.promo ? 'Edit' : 'Add'));
+          if (IN_TABLE[key]) td.append(el('button', { type: 'button', class: 'link small', id: `${key}-${r.id}`, 'aria-label': `${r[key] || key === 'vat' ? 'Edit' : 'Add'} the ${IN_TABLE[key].name} of ${r.model} ${r.trim}`, onclick: () => openCell(r, key, redraw) }, r[key] || key === 'vat' ? 'Edit' : 'Add'));
           return td;
         }));
       })))),

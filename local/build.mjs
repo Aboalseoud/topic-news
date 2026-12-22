@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { closeDb, query } from '../lib/db.js';
+import { withOfficial } from '../lib/official.js';
 import { specTable } from '../lib/specs.js';
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -30,9 +31,13 @@ export function automaticRows(dashboard) {
   };
   const rows = specTable(Object.entries(articles).map(([url, a]) => ({ url, ...a })))
     .filter((r) => !known.has(`${r.model}|${r.year.v}`.toLowerCase()) && !r.from.some((url) => byHand.has(url)));
-  for (const row of rows) delete row.from;
   for (const row of rows) for (const c of Object.values(row)) if (c?.s) cite(c);
-  return { updated: checked, rows, sources };
+  // The tables on the carmakers' own sites come before the articles.
+  const official = JSON.parse(read('../official.json'));
+  const all = withOfficial(official, rows);
+  for (const row of all) for (const key of ['from', 'yuan', 'rate']) delete row[key];
+  const used = new Set(all.flatMap((r) => Object.values(r).flatMap((c) => [c?.s, c?.also?.s])));
+  return { updated: checked, official: official.checked, rows: all, sources: Object.fromEntries(Object.entries({ ...sources, ...official.sources }).filter(([id]) => used.has(id))) };
 }
 const SITE_NAMES = { 'cnevpost.com': 'CnEVPost', 'carnewschina.com': 'CarNewsChina' };
 

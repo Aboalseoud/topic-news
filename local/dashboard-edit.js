@@ -137,7 +137,7 @@ function sourcesScreen(topic) {
   const e = edits();
   const uses = {};
   for (const row of tableRows(dashboardData(), { ...e, removed: [] })) {
-    for (const key of FIELDS) for (const link of row[key]?.links ?? []) uses[link.id] = (uses[link.id] ?? 0) + 1;
+    for (const key of EDITABLE) for (const link of row[key]?.links ?? []) uses[link.id] = (uses[link.id] ?? 0) + 1;
   }
   const count = (id) => (uses[id] ? `${uses[id]} ${uses[id] === 1 ? 'value' : 'values'}` : 'no values yet');
   const change = (work) => () => { work(); save(); render(true); };
@@ -219,7 +219,7 @@ async function importEdits(file) {
   for (const [id, r] of Object.entries(data.edits.rows)) {
     const cells = {};
     for (const [key, c] of Object.entries(r.cells)) {
-      if (FIELDS.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined };
+      if (EDITABLE.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined };
     }
     rows[id] = { own: Boolean(r.own), version: VERSIONS.includes(r.version) ? r.version : 'Chinese', company: String(r.company), model: String(r.model), trim: String(r.trim), cells };
   }
@@ -238,7 +238,7 @@ async function importEdits(file) {
 
 // ---- adding and editing a row ----
 
-const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'power', 'topspeed', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold', 'driverscreen', 'centerscreen', 'wireless', 'cameras']);
+const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'vat', 'power', 'topspeed', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold', 'driverscreen', 'centerscreen', 'wireless', 'cameras']);
 const latinDigits = (t) => t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/٬/g, ',');
 
 // What was typed, as it is stored: a number, a range of numbers, a text, or null for nothing.
@@ -279,7 +279,7 @@ function valueField([key, label], cell, usual, restore) {
   const start = { v: null, cur: 'USD', links: [], copied: null };
   const f = { key, start, links: null }; // links stays null until a source is added or removed here
   const input = el('input', { name: key, dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300 });
-  const money = (key === 'msrp' || key === 'promo') && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
+  const money = MONEY.has(key) && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
   const chips = el('ul', { class: 'chips' });
   const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
   f.changed = () => input.value.trim() !== typed(start) || Boolean(money && input.value.trim() && money.value !== start.cur);
@@ -319,21 +319,27 @@ function restoreValue(id, key) {
 }
 const isChanged = (id, key) => !state.edits?.rows?.[id]?.own && Boolean(state.edits?.rows?.[id]?.cells?.[key]);
 
-// Changes the promo price and its source without leaving the table.
-function openPromo(row, redraw) {
-  const dialog = el('dialog', { class: 'choices', 'aria-label': `Promo price of ${row.model} ${row.trim}` });
+// The values that can be changed without leaving the table.
+const IN_TABLE = {
+  promo: { name: 'promo price', label: 'Promo price', hint: 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.' },
+  vat: { name: 'customs/VAT', label: 'Customs/VAT amount', hint: 'Type the exact amount for this car in USD or EGP, then choose its source: a link or a PDF. Leave it empty to use the percentage in Costs. The change stays in this browser.' },
+};
+
+function openCell(row, key, redraw) {
+  const { label, hint } = IN_TABLE[key];
+  const dialog = el('dialog', { class: 'choices', 'aria-label': `${label} of ${row.model} ${row.trim}` });
   const error = el('p', { class: 'error', role: 'alert' });
-  const finish = () => { dialog.close(); redraw(); document.getElementById(`promo-${row.id}`)?.focus({ preventScroll: true }); };
-  const field = valueField(['promo', 'Promo price'], row.promo, () => '', isChanged(row.id, 'promo') && (() => { const left = restoreValue(row.id, 'promo'); finish(); return left; }));
+  const finish = () => { dialog.close(); redraw(); document.getElementById(`${key}-${row.id}`)?.focus({ preventScroll: true }); };
+  const field = valueField([key, label], row[key], () => '', isChanged(row.id, key) && (() => { const left = restoreValue(row.id, key); finish(); return left; }));
   const submit = (event) => {
     event.preventDefault();
     try {
       const cell = field.read();
       if (field.changed() || field.links) {
         const { rows } = edits();
-        rows[row.id] ??= { own: false, ...Object.fromEntries(NAMES.map((key) => [key, row[key]])), cells: {} };
-        if (cell.v == null && row.own) delete rows[row.id].cells.promo;
-        else rows[row.id].cells.promo = cell;
+        rows[row.id] ??= { own: false, ...Object.fromEntries(NAMES.map((n) => [n, row[n]])), cells: {} };
+        if (cell.v == null && (row.own || key === 'vat')) restoreValue(row.id, key);
+        else rows[row.id].cells[key] = cell;
         save();
       }
       finish();
@@ -342,7 +348,7 @@ function openPromo(row, redraw) {
     }
   };
   dialog.append(el('h2', { dir: 'auto' }, `${row.model} ${row.trim}`), el('form', { class: 'form', novalidate: true, onsubmit: submit, oninput: () => { error.textContent = ''; } },
-    el('p', { class: 'hint' }, 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.'),
+    el('p', { class: 'hint' }, hint),
     field.node, error,
     el('div', { class: 'actions' }, el('button', { class: 'button' }, 'Save'), el('button', { class: 'button quiet', type: 'button', onclick: () => dialog.close() }, 'Cancel'))));
   dialog.addEventListener('close', () => dialog.remove());
@@ -361,7 +367,7 @@ function rowScreen(topic, id) {
   const error = el('p', { class: 'error', role: 'alert' });
 
   const name = (key, label) => el('label', {}, label, el('input', { name: key, dir: 'auto', maxlength: 80, required: true, value: row?.[key] ?? '' }));
-  const columns = COLUMNS.filter(([key]) => FIELDS.includes(key)).map((column) => {
+  const columns = COLUMNS.filter(([key]) => EDITABLE.includes(key)).map((column) => {
     const field = valueField(column, row?.[column[0]], () => usual, isChanged(id, column[0]) && (() => restoreValue(id, column[0])));
     fields.set(column[0], field);
     return field.node;
@@ -407,7 +413,7 @@ function rowScreen(topic, id) {
           const from = rows.find((r) => r.id === e.target.value);
           const form = e.target.form;
           for (const key of ['company', 'model', 'trim']) form.elements[key].value = from?.[key] ?? '';
-          for (const f of fields.values()) f.set(['msrp', 'promo', 'launch'].includes(f.key) ? null : from?.[f.key], from && `${from.version} ${from.trim}`);
+          for (const f of fields.values()) f.set(['msrp', 'promo', 'vat', 'launch'].includes(f.key) ? null : from?.[f.key], from && `${from.version} ${from.trim}`);
         } }, el('option', { value: '' }, 'Empty row'), rows.map((r) => el('option', { value: r.id }, `${r.model} ${r.trim} (${[r.version, r.year?.v].filter(Boolean).join(', ')})`)))),
       el('label', {}, 'Version', el('select', { name: 'version' }, VERSIONS.map((v) => el('option', { value: v, selected: (row?.version ?? 'Global') === v }, v)))),
       name('company', 'Company'), name('model', 'Model'), name('trim', 'Official trim'),

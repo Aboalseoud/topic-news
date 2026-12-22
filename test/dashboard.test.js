@@ -34,6 +34,19 @@ test('total cost: tax on the promo price, or on the MSRP without a promo', () =>
   assert.equal(costOf({}, costs), null);
 });
 
+test('total cost: an amount typed for one car comes before the percentage', () => {
+  const costs = { shipping: 2700, vat: 14, clearance: 1000 };
+  const row = { msrp: { v: 10000 }, vat: { v: 5000 } };
+  assert.deepEqual([costOf(row, costs).vat, costOf(row, costs).total], [5000, 18700]);
+  assert.equal(costOf({ msrp: { v: 10000 }, vat: { v: 0 } }, costs).total, 13700);
+  const inEgp = { msrp: { v: 10000 }, vat: { v: 250000, cur: 'EGP' } };
+  assert.equal(costOf(inEgp, costs), null);
+  assert.equal(costOf(inEgp, { ...costs, egp: 50 }).total, 18700);
+  const base = dashboard.rows[0];
+  const edited = tableRows(dashboard, { rows: { [rowId(base)]: { cells: { vat: { v: 5000, links: ['u1'] } } } } }).find((r) => r.id === rowId(base));
+  assert.deepEqual([edited.vat.v, edited.vat.mine, edited.vat.links[0].id], [5000, true, 'u1']);
+});
+
 test('total cost in Egypt is the local price, in EGP only with a rate', () => {
   const costs = { shipping: 2700, vat: 14, clearance: 1000 };
   const row = { version: 'Egypt', msrp: { v: 1000000, cur: 'EGP' } };

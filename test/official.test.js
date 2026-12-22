@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { hasEngine, officialCells, trimInLatin, withOfficial } from '../lib/official.js';
+import { readByd } from '../local/makers.mjs';
+
+const values = (lines) => Object.fromEntries(Object.entries(officialCells(lines.map(([label, value]) => ['', label, value]))).map(([k, c]) => [k, c.v]));
+
+test('a maker\'s table becomes the columns of the dashboard', () => {
+  assert.deepEqual(values([
+    ['CLTC纯电续航里程（km）', '605'], ['电池容量（kWh）', '69.07'], ['前电机最大功率（kW）', '200'], ['后电机最大功率（kW）', '270'], ['长×宽×高（mm）', '4810×1920×1675'],
+    ['26英寸W-HUD抬头显示', '●'], ['高感知激光雷达', '○'], ['哨兵模式', '●'], ['50W手机无线充电', '-'], ['主/副驾座椅通风加热', '●'], ['中控屏尺寸（英寸）', '15.6'], ['10%-97%直流快充充电时间（min）', '9'],
+    ['天神之眼C-辅助驾驶（DiPilot100）', '●'], ['天神之眼B-辅助驾驶激光版（DiPilot300）', '○'],
+  ]), {
+    range: 605, battery: 69.07, power: 470, dcfast: '10–97% in 9 min', size: '4,810 × 1,920 × 1,675', centerscreen: 15.6, hud: 'Yes, 26 in W-HUD', wireless: 'No',
+    seats: 'Heated and ventilated (front)', sentry: 'Yes', lidar: 'Optional', adas: "God's Eye C",
+  });
+});
+
+test('the distance of a five-minute charge and phone charging are not mistaken for car numbers', () => {
+  assert.deepEqual(values([['充电5分钟续航(km)', '400'], ['手机无线充电功率（W）', '50']]), { wireless: 50 });
+});
+
+test('cars with an engine are recognised', () => {
+  assert.equal(hasEngine([['', '油箱容积（L）', '60']]), true);
+  assert.equal(hasEngine([['', '能源类型', '增程式混动']]), true);
+  assert.equal(hasEngine([['', '油箱容积（L）', '-'], ['', '能源类型', '纯电动']]), false);
+});
+
+test('trim names are readable and keep the original', () => {
+  assert.equal(trimInLatin('605KM领先型'), '605 km Leading (605KM领先型)');
+  assert.equal(trimInLatin('Max'), 'Max');
+});
+
+test('a BYD table: prices, the trade-in offer and empty columns', () => {
+  const { trims, rows } = readByd({ data: { configs: [
+    { name: '车型信息', value: [{ name: '车型', value: ['活力版', '自由版', ''] }, { name: '建议零售价（元）', value: ['65,900', '72900', ''] }, { name: '超级置换价（元）', value: ['62,900', '69,900', ''] }] },
+    { name: '■配置', value: [{ name: '哨兵模式', value: ['●', '—', ''] }] },
+  ] } });
+  assert.deepEqual(trims.map((t) => [t.msrp, t.promo, t.offer]), [[65900, 62900, '超级置换价'], [72900, 69900, '超级置换价']]);
+  assert.deepEqual(rows, [['配置', '哨兵模式', ['●', '-']]]);
+});
+
+test("the maker's rows replace article rows of the same trims and take what only the article says", () => {
+  const cell = (v, s) => ({ v, s, q: String(v) });
+  const official = { checked: '2026-12-22', rate: { yuan: 7, date: '2026-12-22' }, rows: [{ site: true, company: 'A', model: 'B', trim: 'Max', year: cell('2026', 'o'), msrp: { ...cell(20000, 'o'), yuan: 140000 }, range: cell(600, 'o') }] };
+  const article = { auto: true, company: 'A', model: 'B', trim: 'Trim at 140,000 yuan', yuan: 140000, year: cell('2026', 'n'), launch: cell('2026-06-01', 'n'), msrp: cell(20000, 'n'), range: cell(600, 'n'), frunk: cell(90, 'n') };
+  const rows = withOfficial(official, [article]);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].trim, rows[0].frunk.s, rows[0].range.s], ['Max', 'n', 'o']);
+});
+
+test('official.json: every value has a source and plausible numbers', () => {
+  const { rows, sources } = JSON.parse(fs.readFileSync(new URL('../official.json', import.meta.url), 'utf8'));
+  const limits = { range: [35, 1100], battery: [5, 180], accel: [1.5, 20], power: [30, 1500], topspeed: [90, 400], cameras: [1, 20], centerscreen: [8, 50] };
+  assert.ok(rows.length > 380);
+  for (const row of rows) {
+    for (const [key, c] of Object.entries(row)) {
+      if (c?.v == null) continue;
+      assert.ok(sources[c.s] && c.q, `${row.model} ${row.trim} ${key}`);
+      if (limits[key]) assert.ok(c.v >= limits[key][0] && c.v <= limits[key][1], `${row.model} ${row.trim} ${key} ${c.v}`);
+    }
+  }
+});

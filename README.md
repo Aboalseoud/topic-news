@@ -46,6 +46,11 @@ their articles through the GitHub job below.
 there that say it. It is filled in by hand from the articles, and `npm test` checks every value
 against the collected articles. `reviewed` is the date up to which articles have been read.
 
+`official.json` holds the specification tables from the carmakers' own sites (BYD, Geely Galaxy, GAC Aion,
+Changan Nevo, Deepal, Avatr). The job doesn't refresh it: save the pages in a folder and run
+`node local/makers.mjs <folder> <date read> <yuan per dollar> <date of the rate>`. Its rows replace the
+article rows of the same trims; articles only fill the columns that a site leaves out.
+
 `cars.json` holds what the job read by itself from launch articles (`local/cars.mjs`, with the rules in
 `lib/specs.js`): one row for each trim. A value that differs by trim, where the article does not say
 which trim has which, is shown as not stated, with the article's values beside it. Rows in `dashboard.json` win over it. Each article is read once, so after changing the
