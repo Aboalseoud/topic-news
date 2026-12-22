@@ -93,6 +93,8 @@ css += `
 .check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
 .check[hidden] { display: none; }
 .check input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent); }
+.sheet .small { display: block; min-height: 1.75rem; font-size: .85rem; }
+.sheet .num .small { margin-inline-start: auto; }
 .sheet .num { text-align: end; }
 .sheet .long { min-width: 17rem; max-width: 17rem; }
 .sheet .total { font-weight: 700; }

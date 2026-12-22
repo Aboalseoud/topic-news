@@ -361,7 +361,11 @@ function dashboardView(topic, redraw) {
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
       el('tbody', {}, rows.slice(0, picks.shown).map((r) => {
         const sum = costOf(r, costs);
-        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), r.auto && el('small', {}, r.edited ? 'read automatically, edited by you' : 'read automatically')), COLUMNS.map(([key]) => cell(r, key)));
+        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), r.auto && el('small', {}, r.edited ? 'read automatically, edited by you' : 'read automatically')), COLUMNS.map(([key]) => {
+          const td = cell(r, key);
+          if (key === 'promo') td.append(el('button', { type: 'button', class: 'link small', id: `promo-${r.id}`, 'aria-label': `${r.promo ? 'Edit' : 'Add'} the promo price of ${r.model} ${r.trim}`, onclick: () => openPromo(r, redraw) }, r.promo ? 'Edit' : 'Add'));
+          return td;
+        }));
       })))),
     rows.length > picks.shown && el('div', { class: 'actions' }, el('button', { type: 'button', class: 'button quiet', id: 'more-rows', onclick: () => { picks.shown += PAGE; redraw(); } }, `Show ${Math.min(PAGE, rows.length - picks.shown)} more rows (${rows.length - picks.shown} left)`)),
     !rows.length && el('p', { class: 'empty' }, 'No rows match these filters.'),

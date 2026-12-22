@@ -256,6 +256,100 @@ function readValue(key, typed) {
 
 const typed = (c) => (c.v == null ? '' : c.to != null ? `${c.v}–${c.to}` : String(c.v));
 
+// A list of the sources, where a new one can be added too.
+function picker(label, onpick) {
+  const select = el('select', { 'aria-label': label });
+  const slot = el('div', {});
+  const fill = (chosen = '') => {
+    select.replaceChildren(el('option', { value: '' }, label), ...activeSources().map(([sid, s]) => el('option', { value: sid }, s.title || s.name)), el('option', { value: 'new' }, 'New link or PDF…'));
+    select.value = chosen;
+  };
+  select.addEventListener('focus', () => fill(select.value));
+  select.addEventListener('change', () => {
+    slot.replaceChildren();
+    if (select.value === 'new') slot.append(sourceAdder((ids) => { slot.replaceChildren(); fill(); ids.forEach((s) => onpick(s, fill)); }));
+    else onpick(select.value, fill);
+  });
+  fill();
+  return [select, slot];
+}
+
+// One value with its currency and sources. usual() gives the source for a new value.
+function valueField([key, label], cell, usual, restore) {
+  const start = { v: null, cur: 'USD', links: [], copied: null };
+  const f = { key, start, links: null }; // links stays null until a source is added or removed here
+  const input = el('input', { name: key, dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300 });
+  const money = (key === 'msrp' || key === 'promo') && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
+  const chips = el('ul', { class: 'chips' });
+  const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
+  f.changed = () => input.value.trim() !== typed(start) || Boolean(money && input.value.trim() && money.value !== start.cur);
+  f.now = () => f.links ?? (f.changed() ? (usual() ? [usual()] : []) : start.links);
+  f.read = () => ({ ...readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
+  f.draw = () => {
+    const sources = allSources();
+    more.hidden = !input.value.trim();
+    chips.replaceChildren(...(input.value.trim() ? f.now() : []).filter((s) => sources[s]).map((s) => el('li', {}, el('span', { dir: 'auto' }, sources[s].title || sources[s].name),
+      el('button', { class: 'link', type: 'button', 'aria-label': `Remove this source from ${label}`, onclick: () => { f.links = f.now().filter((l) => l !== s); f.draw(); } }, 'Remove'))));
+  };
+  f.set = (cell, copied) => {
+    Object.assign(start, { v: cell?.v ?? null, to: cell?.to, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
+    f.links = null;
+    input.value = typed(start);
+    if (money) money.value = start.cur;
+    f.draw();
+  };
+  f.set(cell);
+  input.addEventListener('input', f.draw);
+  if (money) money.addEventListener('change', f.draw);
+  f.node = el('div', { class: 'field' },
+    el('label', {}, label, money ? el('span', { class: 'pair' }, input, money) : input), chips,
+    more,
+    restore && el('button', { class: 'link', type: 'button', onclick: () => f.set(restore()) }, 'Restore the original'));
+  return f;
+}
+
+// Forgets the person's change to one value, and gives the value that is left.
+function restoreValue(id, key) {
+  const row = state.edits.rows[id];
+  delete row.cells[key];
+  const base = dashboardData().rows.find((r) => rowId(r) === id);
+  if (base && !Object.keys(row.cells).length && [...NAMES].every((k) => row[k] === (base[k] ?? 'Chinese'))) delete state.edits.rows[id];
+  save();
+  return tableRows(dashboardData(), state.edits).find((r) => r.id === id)?.[key];
+}
+const isChanged = (id, key) => !state.edits?.rows?.[id]?.own && Boolean(state.edits?.rows?.[id]?.cells?.[key]);
+
+// Changes the promo price and its source without leaving the table.
+function openPromo(row, redraw) {
+  const dialog = el('dialog', { class: 'choices', 'aria-label': `Promo price of ${row.model} ${row.trim}` });
+  const error = el('p', { class: 'error', role: 'alert' });
+  const finish = () => { dialog.close(); redraw(); document.getElementById(`promo-${row.id}`)?.focus({ preventScroll: true }); };
+  const field = valueField(['promo', 'Promo price'], row.promo, () => '', isChanged(row.id, 'promo') && (() => { const left = restoreValue(row.id, 'promo'); finish(); return left; }));
+  const submit = (event) => {
+    event.preventDefault();
+    try {
+      const cell = field.read();
+      if (field.changed() || field.links) {
+        const { rows } = edits();
+        rows[row.id] ??= { own: false, ...Object.fromEntries(NAMES.map((key) => [key, row[key]])), cells: {} };
+        if (cell.v == null && row.own) delete rows[row.id].cells.promo;
+        else rows[row.id].cells.promo = cell;
+        save();
+      }
+      finish();
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  };
+  dialog.append(el('h2', { dir: 'auto' }, `${row.model} ${row.trim}`), el('form', { class: 'form', novalidate: true, onsubmit: submit, oninput: () => { error.textContent = ''; } },
+    el('p', { class: 'hint' }, 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.'),
+    field.node, error,
+    el('div', { class: 'actions' }, el('button', { class: 'button' }, 'Save'), el('button', { class: 'button quiet', type: 'button', onclick: () => dialog.close() }, 'Cancel'))));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function rowScreen(topic, id) {
   if (!state.dashboard) return missing();
   show = 'dashboard'; // Where Back leads.
@@ -266,59 +360,12 @@ function rowScreen(topic, id) {
   const fields = new Map();
   const error = el('p', { class: 'error', role: 'alert' });
 
-  const picker = (label, onpick) => {
-    const select = el('select', { 'aria-label': label });
-    const slot = el('div', {});
-    const fill = (chosen = '') => {
-      select.replaceChildren(el('option', { value: '' }, label), ...activeSources().map(([sid, s]) => el('option', { value: sid }, s.title || s.name)), el('option', { value: 'new' }, 'New link or PDF…'));
-      select.value = chosen;
-    };
-    select.addEventListener('focus', () => fill(select.value));
-    select.addEventListener('change', () => {
-      slot.replaceChildren();
-      if (select.value === 'new') slot.append(sourceAdder((ids) => { slot.replaceChildren(); fill(); ids.forEach((s) => onpick(s, fill)); }));
-      else onpick(select.value, fill);
-    });
-    fill();
-    return [select, slot];
-  };
-
-  const field = ([key, label]) => {
-    const start = { v: null, cur: 'USD', links: [], copied: null };
-    const f = { key, start, links: null }; // links stays null until a source is added or removed here
-    const input = el('input', { name: key, dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300 });
-    const money = (key === 'msrp' || key === 'promo') && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
-    const chips = el('ul', { class: 'chips' });
-    const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
-    f.changed = () => input.value.trim() !== typed(start) || Boolean(money && input.value.trim() && money.value !== start.cur);
-    f.now = () => f.links ?? (f.changed() ? (usual ? [usual] : []) : start.links);
-    f.read = () => ({ ...readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
-    f.draw = () => {
-      const sources = allSources();
-      more.hidden = !input.value.trim();
-      chips.replaceChildren(...(input.value.trim() ? f.now() : []).filter((s) => sources[s]).map((s) => el('li', {}, el('span', { dir: 'auto' }, sources[s].title || sources[s].name),
-        el('button', { class: 'link', type: 'button', 'aria-label': `Remove this source from ${label}`, onclick: () => { f.links = f.now().filter((l) => l !== s); f.draw(); } }, 'Remove'))));
-    };
-    f.set = (cell, copied) => {
-      Object.assign(start, { v: cell?.v ?? null, to: cell?.to, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
-      f.links = null;
-      input.value = typed(start);
-      if (money) money.value = start.cur;
-      f.draw();
-    };
-    f.set(row?.[key]);
-    input.addEventListener('input', f.draw);
-    if (money) money.addEventListener('change', f.draw);
-    fields.set(key, f);
-    const base = row && !row.own && state.edits?.rows?.[id]?.cells?.[key];
-    return el('div', { class: 'field' },
-      el('label', {}, label, money ? el('span', { class: 'pair' }, input, money) : input), chips,
-      more,
-      base && el('button', { class: 'link', type: 'button', onclick: () => { delete state.edits.rows[id].cells[key]; save(); f.set(tableRows(dashboardData(), state.edits).find((r) => r.id === id)?.[key]); } }, 'Restore the original'));
-  };
-
   const name = (key, label) => el('label', {}, label, el('input', { name: key, dir: 'auto', maxlength: 80, required: true, value: row?.[key] ?? '' }));
-  const columns = COLUMNS.filter(([key]) => FIELDS.includes(key)).map(field);
+  const columns = COLUMNS.filter(([key]) => FIELDS.includes(key)).map((column) => {
+    const field = valueField(column, row?.[column[0]], () => usual, isChanged(id, column[0]) && (() => restoreValue(id, column[0])));
+    fields.set(column[0], field);
+    return field.node;
+  });
   const submit = (event) => {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.target));
