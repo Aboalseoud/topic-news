@@ -1,0 +1,105 @@
+// Makes the local version: node local/build.mjs <output.html>
+// Reads the topics and articles already collected in DATABASE_URL.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { closeDb, query } from '../lib/db.js';
+
+const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+const plain = (file) => read(file).replace(/^export /gm, '');
+
+// Where the GitHub job keeps the articles it collected. The page reads new
+// ones from here for websites that a browser can't read directly.
+const COLLECTED = 'https://raw.githubusercontent.com/Aboalseoud/topic-news/main/articles.json';
+
+// The same topic keeps the same id in every new file.
+const topicId = (name) => crypto.createHash('sha256').update(name).digest('hex').slice(0, 10);
+
+export async function writeHtml(file, collectedFile) {
+const topics = await query('SELECT * FROM topics ORDER BY id');
+const sites = await query('SELECT * FROM sites ORDER BY id');
+const articles = await query(`
+  SELECT * FROM (
+    SELECT *, row_number() OVER (PARTITION BY topic_id, matched IS NULL ORDER BY published_at DESC NULLS LAST) AS n FROM articles WHERE title <> ''
+  ) a WHERE matched IS NOT NULL OR n <= 200 ORDER BY published_at DESC NULLS LAST`);
+
+const data = {
+  id: 'main',
+  source: COLLECTED,
+  dashboard: JSON.parse(read('../dashboard.json')),
+  topics: topics.map((t) => ({
+    id: topicId(t.name), name: t.name, must: t.must_terms, any: t.any_terms, exclude: t.exclude_terms, sort: t.sort,
+    checkedAt: null,
+    sites: sites.filter((s) => s.topic_id === t.id).map((s) => s.url),
+    status: Object.fromEntries(sites.filter((s) => s.topic_id === t.id).map((s) => [s.url, { at: s.checked_at ? s.checked_at.getTime() : null }])),
+  })),
+  articles: articles.map((a) => ({ topic: topicId(topics.find((t) => t.id === a.topic_id).name), url: a.url, title: a.title, excerpt: a.excerpt, date: a.published_at?.toISOString() ?? null, blocks: a.blocks ?? [] })),
+};
+
+let css = `${read('../app/globals.css')}
+.tabs button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+`;
+css += `
+.wide { max-width: 90rem; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1rem 0; }
+.picks label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600; }
+.costs summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+.sheet { overflow: auto; max-height: 80vh; border: 1px solid var(--line); border-radius: .5rem; }
+.sheet table { border-collapse: separate; border-spacing: 0; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.sheet th, .sheet td { min-width: 6.5rem; max-width: 15rem; padding: .6rem .7rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: normal; }
+.sheet thead th { position: sticky; top: 0; z-index: 1; background: var(--field); line-height: 1.3; }
+.sheet .pin { position: sticky; inset-inline-start: 0; z-index: 2; min-width: 8.5rem; max-width: 8.5rem; background: var(--field); border-inline-end: 1px solid var(--line); }
+.sheet thead .pin { z-index: 3; }
+.sheet .num { text-align: end; }
+.sheet .long { min-width: 17rem; max-width: 17rem; }
+.sheet .total { font-weight: 700; }
+.dashboard { margin-top: 1rem; }
+@media (max-width: 30rem) { .tabs { gap: 0 1rem; font-size: .92rem; } }
+.sheet small { display: block; color: var(--soft); font-weight: 400; }
+.sheet .none { color: var(--soft); }
+.sheet .edit { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.field { display: grid; gap: .4rem; margin: 0; padding: 0 0 1rem; border: 0; border-bottom: 1px solid var(--line); }
+.field .field { padding: 0; border: 0; }
+.field[hidden] { display: none; }
+.field .pair { display: grid; grid-template-columns: 1fr 6rem; gap: .5rem; }
+.chips { list-style: none; margin: 0; padding: 0; }
+.chips li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .92rem; }
+.field > select { font-size: .92rem; }
+.adder { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+.adder label { display: grid; gap: .3rem; font-weight: 600; }
+.sourcelist li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0; }
+.sourcelist span, .sourcelist a { display: block; }
+.plain { padding-inline-start: 1.1rem; }
+.plain li { margin: .5rem 0; }
+`;
+const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${read('dashboard-edit.js')}\n${read('app.js')}\n})();`;
+if (/<\/script/i.test(script)) throw new Error('The script must not contain a closing script tag');
+
+const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; connect-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Topic News</title>
+<style>${css}</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="application/json" id="data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<script>${script}</script>
+</body>
+</html>
+`;
+fs.writeFileSync(file, html);
+if (collectedFile) fs.writeFileSync(collectedFile, JSON.stringify(data));
+console.log(`${file}: ${articles.length} articles, ${Math.round(html.length / 1024)} KB`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await writeHtml(process.argv[2]);
+  await closeDb();
+}

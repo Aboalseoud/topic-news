@@ -1,0 +1,2793 @@
+{
+ "topic": "EVs",
+ "reviewed": "2026-12-22T08:29:05.000Z",
+ "costs": {
+  "shipping": 2700,
+  "vat": 14,
+  "clearance": 1000
+ },
+ "sources": {
+  "yu27": {
+   "url": "https://cnevpost.com/2026/09/17/byd-launches-updated-yuan-up-china/",
+   "name": "CnEVPost",
+   "date": "2026-09-17",
+   "title": "BYD launches updated Yuan Up in China from $11,070 with longer-range options"
+  },
+  "yu25": {
+   "url": "https://carnewschina.com/2025/07/31/byd-adds-new-yuan-up-entry-level-trim-priced-at-10400-usd-without-gods-eye/",
+   "name": "CarNewsChina",
+   "date": "2025-07-31",
+   "title": "BYD adds new Yuan UP entry-level trim priced at 10,400 USD, without \"God's Eye\""
+  },
+  "yu24": {
+   "url": "https://cnevpost.com/2024/03/26/byd-launches-yuan-up/",
+   "name": "CnEVPost",
+   "date": "2024-03-26",
+   "title": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+  },
+  "yu24n": {
+   "url": "https://carnewschina.com/2024/03/26/byd-yuan-up-launched-in-china-price-starts-at-13400-usd/",
+   "name": "CarNewsChina",
+   "date": "2024-03-26",
+   "title": "BYD Yuan UP launched, price starts at 13,400 USD"
+  },
+  "yu24vn": {
+   "url": "https://carnewschina.com/2024/07/18/byd-yuan-up-vitality-edition-with-401-km-range-launched-priced-at-13700-usd/",
+   "name": "CarNewsChina",
+   "date": "2024-07-18",
+   "title": "New BYD Yuan UP with 401 km range launched in China"
+  },
+  "yu24t": {
+   "url": "https://carnewschina.com/2024/04/21/sunday-china-drive-byd-yuan-up-401-km-test-drive-report/",
+   "name": "CarNewsChina",
+   "date": "2024-04-21",
+   "title": "Sunday China Drive | BYD Yuan UP 401 KM: Test Drive Report"
+  },
+  "yu24o": {
+   "url": "https://carnewschina.com/2024/03/29/byd-yuan-up-received-20000-orders-three-days-after-launch/",
+   "name": "CarNewsChina",
+   "date": "2024-03-29",
+   "title": "BYD Yuan UP received 20,000 orders three days after launch"
+  },
+  "qin": {
+   "url": "https://cnevpost.com/2026/12/16/byd-launches-third-gen-qin-plus-ev-china/",
+   "name": "CnEVPost",
+   "date": "2026-12-16",
+   "title": "BYD launches third-gen Qin Plus EV in China starting below $15,000"
+  },
+  "a10": {
+   "url": "https://cnevpost.com/2026/03/26/leapmotor-launches-a10-suv/",
+   "name": "CnEVPost",
+   "date": "2026-03-26",
+   "title": "Leapmotor launches A10 SUV with LiDAR for under $13,000"
+  },
+  "et5": {
+   "url": "https://cnevpost.com/2026/12/19/nio-launches-all-new-et5t/",
+   "name": "CnEVPost",
+   "date": "2026-12-19",
+   "title": "Nio launches all-new ET5T, seeking its next growth driver after third-gen ES8's success"
+  },
+  "et5m": {
+   "url": "https://cnevpost.com/2026/12/18/nio-new-et5t-breaks-brand-tradition-with-single-motor-variant/",
+   "name": "CnEVPost",
+   "date": "2026-12-18",
+   "title": "Nio's new ET5T breaks long-standing brand tradition with first single-motor variant"
+  },
+  "wey": {
+   "url": "https://cnevpost.com/2026/12/18/gwm-launches-wey-v8x-v9x-electric-suvs/",
+   "name": "CnEVPost",
+   "date": "2026-12-18",
+   "title": "GWM launches Wey V8X and V9X electric SUVs from $40,230 with hybrid solid-liquid batteries"
+  },
+  "z009": {
+   "url": "https://cnevpost.com/2026/12/17/zeekr-launches-updated-009-grand-mpv/",
+   "name": "CnEVPost",
+   "date": "2026-12-17",
+   "title": "Zeekr launches updated 009 Grand MPV from $119,100 with 900V platform and exclusive emblem"
+  },
+  "l5": {
+   "url": "https://cnevpost.com/2026/12/17/faw-vw-launches-id-aura-l5-sedan/",
+   "name": "CnEVPost",
+   "date": "2026-12-17",
+   "title": "FAW-VW launches ID. AURA L5 electric sedan with limited-time starting price of $16,380"
+  },
+  "m7": {
+   "url": "https://cnevpost.com/2026/12/15/aito-launches-new-m7/",
+   "name": "CnEVPost",
+   "date": "2026-12-15",
+   "title": "Huawei-backed Aito launches new M7 SUV with lower starting price, upgraded 800V platform"
+  },
+  "ls9": {
+   "url": "https://cnevpost.com/2026/12/17/im-motors-launches-updated-ls9/",
+   "name": "CnEVPost",
+   "date": "2026-12-17",
+   "title": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+  },
+  "b27": {
+   "url": "https://www.byd.com/cn/parameter-comparison?goodsId=164",
+   "name": "BYD official site",
+   "date": "2026-12-22",
+   "title": "BYD Yuan Up 2027 specification table",
+   "official": true
+  },
+  "bqin": {
+   "url": "https://www.byd.com/cn/parameter-comparison?goodsId=167",
+   "name": "BYD official site",
+   "date": "2026-12-22",
+   "title": "BYD Qin Plus EV specification table",
+   "official": true
+  }
+ },
+ "rows": [
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "301KM Linghang",
+   "year": {
+    "v": "2027",
+    "s": "yu27",
+    "q": "2027 Yuan Up Feichi Edition is available in 5 variants"
+   },
+   "range": {
+    "v": 301,
+    "s": "yu27",
+    "q": "1 variant with a 301-km range"
+   },
+   "battery": {
+    "v": 32.0,
+    "s": "yu27",
+    "q": "battery capacities of 32 kWh and 45.12 kWh"
+   },
+   "launch": {
+    "v": "2026-09-17",
+    "s": "yu27",
+    "q": "announced on Thursday that the 2027 Yuan Up Feichi Edition"
+   },
+   "msrp": {
+    "v": 11070,
+    "s": "yu27",
+    "q": "74,800 yuan ($11,070)",
+    "yuan": 74800
+   },
+   "promo": {
+    "v": 10328,
+    "yuan": 69800,
+    "s": "b27",
+    "q": "超级置换价: 69800",
+    "calc": "69,800 yuan at 6.758 yuan per dollar, the rate in the CnEVPost launch article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China"
+   },
+   "power": {
+    "v": 70,
+    "s": "yu27",
+    "q": "maximum output of 70 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "b27",
+    "q": "30分钟快充电量百分比: 30%-80%",
+    "raw": "30%-80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu27",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu27",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "seats": {
+    "v": "No",
+    "s": "b27",
+    "q": "前排座椅通风加热: —",
+    "raw": "—"
+   },
+   "tpms": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "TPMS胎压监测系统: ●",
+    "raw": "●"
+   },
+   "parking": {
+    "v": "No",
+    "s": "b27",
+    "q": "泊车辅助（APA): —",
+    "raw": "—"
+   },
+   "valet": {
+    "v": "No",
+    "s": "b27",
+    "q": "下车泊入（AVP）: —",
+    "raw": "—"
+   },
+   "adas": {
+    "v": "None (no God's Eye C)",
+    "s": "b27",
+    "q": "天神之眼C 辅助驾驶系统: —",
+    "raw": "—"
+   },
+   "other": {
+    "v": "heat pump, V2L power output, 360° cameras, 10.1-inch screen",
+    "s": "b27",
+    "q": "配置表"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "401KM Linghang",
+   "year": {
+    "v": "2027",
+    "s": "yu27",
+    "q": "2027 Yuan Up Feichi Edition is available in 5 variants"
+   },
+   "range": {
+    "v": 401,
+    "s": "yu27",
+    "q": "2 with a 401-km range"
+   },
+   "battery": {
+    "v": 45.12,
+    "s": "yu27",
+    "q": "battery capacities of 32 kWh and 45.12 kWh"
+   },
+   "launch": {
+    "v": "2026-09-17",
+    "s": "yu27",
+    "q": "announced on Thursday that the 2027 Yuan Up Feichi Edition"
+   },
+   "msrp": {
+    "v": 12104,
+    "yuan": 81800,
+    "s": "yu27",
+    "q": "74,800 yuan, 81,800 yuan, 89,800 yuan, 94,800 yuan and 104,800 yuan",
+    "calc": "81,800 yuan at 6.758 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 11364,
+    "yuan": 76800,
+    "s": "b27",
+    "q": "超级置换价: 76800",
+    "calc": "76,800 yuan at 6.758 yuan per dollar, the rate in the CnEVPost launch article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China"
+   },
+   "power": {
+    "v": 70,
+    "s": "yu27",
+    "q": "maximum output of 70 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "b27",
+    "q": "30分钟快充电量百分比: 30%-80%",
+    "raw": "30%-80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu27",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu27",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "seats": {
+    "v": "No",
+    "s": "b27",
+    "q": "前排座椅通风加热: —",
+    "raw": "—"
+   },
+   "tpms": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "TPMS胎压监测系统: ●",
+    "raw": "●"
+   },
+   "parking": {
+    "v": "No",
+    "s": "b27",
+    "q": "泊车辅助（APA): —",
+    "raw": "—"
+   },
+   "valet": {
+    "v": "No",
+    "s": "b27",
+    "q": "下车泊入（AVP）: —",
+    "raw": "—"
+   },
+   "adas": {
+    "v": "None (no God's Eye C)",
+    "s": "b27",
+    "q": "天神之眼C 辅助驾驶系统: —",
+    "raw": "—"
+   },
+   "other": {
+    "v": "heat pump, V2L power output, 360° cameras, 10.1-inch screen",
+    "s": "b27",
+    "q": "配置表"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "401KM Huoli",
+   "year": {
+    "v": "2027",
+    "s": "yu27",
+    "q": "2027 Yuan Up Feichi Edition is available in 5 variants"
+   },
+   "range": {
+    "v": 401,
+    "s": "yu27",
+    "q": "2 with a 401-km range"
+   },
+   "battery": {
+    "v": 45.12,
+    "s": "yu27",
+    "q": "battery capacities of 32 kWh and 45.12 kWh"
+   },
+   "launch": {
+    "v": "2026-09-17",
+    "s": "yu27",
+    "q": "announced on Thursday that the 2027 Yuan Up Feichi Edition"
+   },
+   "msrp": {
+    "v": 13288,
+    "yuan": 89800,
+    "s": "yu27",
+    "q": "74,800 yuan, 81,800 yuan, 89,800 yuan, 94,800 yuan and 104,800 yuan",
+    "calc": "89,800 yuan at 6.758 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 12548,
+    "yuan": 84800,
+    "s": "b27",
+    "q": "超级置换价: 84800",
+    "calc": "84,800 yuan at 6.758 yuan per dollar, the rate in the CnEVPost launch article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China"
+   },
+   "power": {
+    "v": 70,
+    "s": "yu27",
+    "q": "maximum output of 70 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "b27",
+    "q": "30分钟快充电量百分比: 30%-80%",
+    "raw": "30%-80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu27",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu27",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "seats": {
+    "v": "No",
+    "s": "b27",
+    "q": "前排座椅通风加热: —",
+    "raw": "—"
+   },
+   "tpms": {
+    "v": "Yes, digital display",
+    "s": "b27",
+    "q": "TPMS胎压监测系统: ●（数字显示）",
+    "raw": "●（数字显示）"
+   },
+   "parking": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "泊车辅助（APA): ●",
+    "raw": "●"
+   },
+   "valet": {
+    "v": "Yes (exit the car and it parks)",
+    "s": "b27",
+    "q": "下车泊入（AVP）: ●",
+    "raw": "●"
+   },
+   "adas": {
+    "v": "God's Eye C",
+    "s": "b27",
+    "q": "天神之眼C 辅助驾驶系统: ●",
+    "raw": "●"
+   },
+   "other": {
+    "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, sentry mode",
+    "s": "b27",
+    "q": "配置表"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "501KM Chaoyue",
+   "year": {
+    "v": "2027",
+    "s": "yu27",
+    "q": "2027 Yuan Up Feichi Edition is available in 5 variants"
+   },
+   "range": {
+    "v": 501,
+    "s": "yu27",
+    "q": "2 with a 501-km range"
+   },
+   "battery": {
+    "v": 51.13,
+    "s": "yu27",
+    "q": "51.13-kWh battery pack"
+   },
+   "launch": {
+    "v": "2026-09-17",
+    "s": "yu27",
+    "q": "announced on Thursday that the 2027 Yuan Up Feichi Edition"
+   },
+   "msrp": {
+    "v": 14028,
+    "yuan": 94800,
+    "s": "yu27",
+    "q": "74,800 yuan, 81,800 yuan, 89,800 yuan, 94,800 yuan and 104,800 yuan",
+    "calc": "94,800 yuan at 6.758 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 13288,
+    "yuan": 89800,
+    "s": "b27",
+    "q": "超级置换价: 89800",
+    "calc": "89,800 yuan at 6.758 yuan per dollar, the rate in the CnEVPost launch article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China"
+   },
+   "power": {
+    "v": 70,
+    "s": "yu27",
+    "q": "maximum output of 70 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "b27",
+    "q": "30分钟快充电量百分比: 30%-80%",
+    "raw": "30%-80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu27",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu27",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "seats": {
+    "v": "Yes, both (front)",
+    "s": "b27",
+    "q": "前排座椅通风加热: ●",
+    "raw": "●"
+   },
+   "tpms": {
+    "v": "Yes, digital display",
+    "s": "b27",
+    "q": "TPMS胎压监测系统: ●（数字显示）",
+    "raw": "●（数字显示）"
+   },
+   "parking": {
+    "v": "No",
+    "s": "b27",
+    "q": "泊车辅助（APA): —",
+    "raw": "—"
+   },
+   "valet": {
+    "v": "No",
+    "s": "b27",
+    "q": "下车泊入（AVP）: —",
+    "raw": "—"
+   },
+   "adas": {
+    "v": "None (no God's Eye C)",
+    "s": "b27",
+    "q": "天神之眼C 辅助驾驶系统: —",
+    "raw": "—"
+   },
+   "other": {
+    "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, sentry mode",
+    "s": "b27",
+    "q": "配置表"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "501KM Zhuoyue",
+   "year": {
+    "v": "2027",
+    "s": "yu27",
+    "q": "2027 Yuan Up Feichi Edition is available in 5 variants"
+   },
+   "range": {
+    "v": 501,
+    "s": "yu27",
+    "q": "2 with a 501-km range"
+   },
+   "battery": {
+    "v": 51.13,
+    "s": "yu27",
+    "q": "51.13-kWh battery pack"
+   },
+   "launch": {
+    "v": "2026-09-17",
+    "s": "yu27",
+    "q": "announced on Thursday that the 2027 Yuan Up Feichi Edition"
+   },
+   "msrp": {
+    "v": 15508,
+    "yuan": 104800,
+    "s": "yu27",
+    "q": "74,800 yuan, 81,800 yuan, 89,800 yuan, 94,800 yuan and 104,800 yuan",
+    "calc": "104,800 yuan at 6.758 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 14768,
+    "yuan": 99800,
+    "s": "b27",
+    "q": "超级置换价: 99800",
+    "calc": "99,800 yuan at 6.758 yuan per dollar, the rate in the CnEVPost launch article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China"
+   },
+   "power": {
+    "v": 70,
+    "s": "yu27",
+    "q": "maximum output of 70 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "b27",
+    "q": "30分钟快充电量百分比: 30%-80%",
+    "raw": "30%-80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu27",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu27",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "seats": {
+    "v": "Yes, both (front)",
+    "s": "b27",
+    "q": "前排座椅通风加热: ●",
+    "raw": "●"
+   },
+   "tpms": {
+    "v": "Yes, digital display",
+    "s": "b27",
+    "q": "TPMS胎压监测系统: ●（数字显示）",
+    "raw": "●（数字显示）"
+   },
+   "parking": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "泊车辅助（APA): ●",
+    "raw": "●"
+   },
+   "valet": {
+    "v": "Yes (exit the car and it parks)",
+    "s": "b27",
+    "q": "下车泊入（AVP）: ●",
+    "raw": "●"
+   },
+   "adas": {
+    "v": "God's Eye C",
+    "s": "b27",
+    "q": "天神之眼C 辅助驾驶系统: ●",
+    "raw": "●"
+   },
+   "other": {
+    "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, panoramic roof, 50 W wireless charging, sentry mode",
+    "s": "b27",
+    "q": "配置表"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "301KM Pilot Edition",
+   "year": {
+    "v": "2025",
+    "s": "yu25",
+    "q": "On July 30, BYD launched a new entry-level trim",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 301,
+    "s": "yu25",
+    "q": "cruising range of 301 km"
+   },
+   "battery": {
+    "v": 32,
+    "s": "yu25",
+    "q": "32 kWh Blade battery pack"
+   },
+   "launch": {
+    "v": "2025-07-30",
+    "s": "yu25",
+    "q": "On July 30, BYD launched"
+   },
+   "msrp": {
+    "v": 10400,
+    "s": "yu25",
+    "q": "74,800 yuan (10,400 USD)",
+    "yuan": 74800
+   },
+   "power": {
+    "v": 70,
+    "s": "yu25",
+    "q": "maximum power of 70 kW"
+   },
+   "accel": {
+    "v": 12,
+    "s": "yu25",
+    "q": "0 to 100 km/h acceleration time is 12 seconds"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "yu25",
+    "q": "30 minutes to recharge from 30% to 80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu25",
+    "q": "4310/1830/1675 mm"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu25",
+    "q": "2620 mm wheelbase"
+   },
+   "tpms": {
+    "v": "Yes",
+    "s": "yu25",
+    "q": "tire pressure monitoring are supported"
+   },
+   "adas": {
+    "v": "None (no God's Eye)",
+    "s": "yu25",
+    "q": "does not come with BYD’s “God’s Eye” advanced driving assistance system"
+   },
+   "other": {
+    "v": "10.1-inch screen, remote control, OTA updates",
+    "s": "yu25",
+    "q": "10.1-inch central control screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "301km lower trim",
+   "year": {
+    "v": "2024",
+    "s": "yu24n",
+    "q": "launched the Yuan UP in China on 26 March 2024",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 301,
+    "s": "yu24",
+    "q": "CLTC range of 301 kilometers"
+   },
+   "battery": {
+    "v": 32,
+    "s": "yu24",
+    "q": "32-kWh blade battery"
+   },
+   "launch": {
+    "v": "2024-03-26",
+    "s": "yu24n",
+    "q": "on 26 March 2024"
+   },
+   "msrp": {
+    "v": 13400,
+    "s": "yu24n",
+    "q": "301km lower trim：96,800 yuan (13,400 USD)",
+    "yuan": 96800
+   },
+   "power": {
+    "v": 70,
+    "s": "yu24",
+    "q": "peak power of 70 kW"
+   },
+   "accel": {
+    "v": 12,
+    "s": "yu24",
+    "q": "0 to 100 kmph in 12 seconds"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "yu24",
+    "q": "charging from 30 percent to 80 percent in 30 minutes"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu24",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu24",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "level": {
+    "v": "L2",
+    "s": "yu24o",
+    "q": "level 2 advanced driving assistance functionalities"
+   },
+   "other": {
+    "v": "8-inch head-up display, wireless charging, NFC key",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "401km lower trim",
+   "year": {
+    "v": "2024",
+    "s": "yu24n",
+    "q": "launched the Yuan UP in China on 26 March 2024",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 401,
+    "s": "yu24",
+    "q": "both have a CLTC range of 401 kilometers"
+   },
+   "battery": {
+    "v": 45.12,
+    "s": "yu24",
+    "q": "capacity of 45.12-kWh"
+   },
+   "launch": {
+    "v": "2024-03-26",
+    "s": "yu24n",
+    "q": "on 26 March 2024"
+   },
+   "msrp": {
+    "v": 15200,
+    "s": "yu24n",
+    "q": "401km lower trim：109,800 yuan (15,200 USD)",
+    "yuan": 109800
+   },
+   "power": {
+    "v": 130,
+    "s": "yu24",
+    "q": "130 kW of peak power"
+   },
+   "accel": {
+    "v": 7.9,
+    "s": "yu24",
+    "q": "0 to 100 km/h in 7.9 seconds"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "yu24",
+    "q": "charging from 30 percent to 80 percent in 30 minutes"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu24",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu24",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "level": {
+    "v": "L2",
+    "s": "yu24o",
+    "q": "level 2 advanced driving assistance functionalities"
+   },
+   "other": {
+    "v": "8-inch head-up display, wireless charging, NFC key",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "401km upper trim",
+   "year": {
+    "v": "2024",
+    "s": "yu24n",
+    "q": "launched the Yuan UP in China on 26 March 2024",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 401,
+    "s": "yu24",
+    "q": "both have a CLTC range of 401 kilometers"
+   },
+   "battery": {
+    "v": 45.12,
+    "s": "yu24",
+    "q": "capacity of 45.12-kWh"
+   },
+   "launch": {
+    "v": "2024-03-26",
+    "s": "yu24n",
+    "q": "on 26 March 2024"
+   },
+   "msrp": {
+    "v": 16600,
+    "s": "yu24n",
+    "q": "401km upper trim：119,800 yuan (16,600 USD）",
+    "yuan": 119800
+   },
+   "power": {
+    "v": 130,
+    "s": "yu24",
+    "q": "130 kW of peak power"
+   },
+   "accel": {
+    "v": 7.9,
+    "s": "yu24",
+    "q": "0 to 100 km/h in 7.9 seconds"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "yu24",
+    "q": "charging from 30 percent to 80 percent in 30 minutes"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu24",
+    "q": "4,310 mm in length, 1,830 mm in width and 1,675 mm in height"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu24",
+    "q": "wheelbase of 2,620 mm"
+   },
+   "level": {
+    "v": "L2",
+    "s": "yu24o",
+    "q": "level 2 advanced driving assistance functionalities"
+   },
+   "other": {
+    "v": "8-inch head-up display, wireless charging, NFC key",
+    "s": "yu24o",
+    "q": "an 8-inch W-HUD"
+   },
+   "curb": {
+    "v": 1540,
+    "s": "yu24t",
+    "q": "weighs 1,540 kg"
+   },
+   "frunk": {
+    "v": "None",
+    "s": "yu24t",
+    "q": "There is no frunk"
+   },
+   "adas": {
+    "v": "AEB, lane keeping, adaptive cruise",
+    "s": "yu24t",
+    "q": "autonomous emergency braking, lane-keeping assist, and adaptive cruise"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Yuan Up",
+   "trim": "401km Vitality Edition",
+   "year": {
+    "v": "2024",
+    "s": "yu24vn",
+    "q": "On July 18, BYD added a new trim",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 401,
+    "s": "yu24vn",
+    "q": "CLTC cruising range of 401 km"
+   },
+   "battery": {
+    "v": 45.12,
+    "s": "yu24vn",
+    "q": "45.12 kWh Blade battery pack"
+   },
+   "launch": {
+    "v": "2024-07-18",
+    "s": "yu24vn",
+    "q": "On July 18, BYD added"
+   },
+   "msrp": {
+    "v": 13700,
+    "s": "yu24vn",
+    "q": "99,800 yuan (13,700 USD)",
+    "yuan": 99800
+   },
+   "power": {
+    "v": 70,
+    "s": "yu24vn",
+    "q": "70 kW (94 hp)"
+   },
+   "accel": {
+    "v": 12.9,
+    "s": "yu24vn",
+    "q": "acceleration time is 12.9 seconds"
+   },
+   "dcfast": {
+    "v": "30–80% in 30 min",
+    "s": "yu24vn",
+    "q": "30 minutes to replenish the battery from 30% to 80%"
+   },
+   "size": {
+    "v": "4,310 × 1,830 × 1,675",
+    "s": "yu24vn",
+    "q": "4310/1830/1675 mm"
+   },
+   "wheelbase": {
+    "v": 2620,
+    "s": "yu24vn",
+    "q": "2620 mm wheelbase"
+   },
+   "other": {
+    "v": "head-up display, 15 W wireless charging, digital key",
+    "s": "yu24vn",
+    "q": "15W mobile phone wireless charging panel"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Qin Plus EV (3rd gen)",
+   "trim": "505KM Chaoyue",
+   "year": {
+    "v": "2026",
+    "s": "qin",
+    "q": "launched the third-generation Qin Plus EV in China on December 16",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 505,
+    "s": "qin",
+    "q": "offer a range of 505 km"
+   },
+   "battery": {
+    "v": 47.52,
+    "s": "bqin",
+    "q": "电池容量（kWh）: 47.52",
+    "raw": "47.52"
+   },
+   "launch": {
+    "v": "2026-12-16",
+    "s": "qin",
+    "q": "in China on December 16"
+   },
+   "msrp": {
+    "v": 14900,
+    "s": "qin",
+    "q": "99,900 yuan ($14,900)",
+    "yuan": 99900
+   },
+   "promo": {
+    "v": 14450,
+    "s": "qin",
+    "q": "96,900 yuan ($14,450)",
+    "yuan": 96900,
+    "note": "Trade-in price: only for buyers who hand in an old car in China, through 31 Dec 2026"
+   },
+   "power": {
+    "v": 100,
+    "s": "qin",
+    "q": "maximum output of 100 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 24 min",
+    "s": "bqin",
+    "q": "30%-80%直流快充充电时间（min）: 24",
+    "raw": "24"
+   },
+   "curb": {
+    "v": 1545,
+    "s": "qin",
+    "q": "curb weight of 1,545 kg"
+   },
+   "size": {
+    "v": "4,840 × 1,900 × 1,498",
+    "s": "qin",
+    "q": "4,840 mm in length, 1,900 mm in width and 1,498 mm in height"
+   },
+   "wheelbase": {
+    "v": 2800,
+    "s": "qin",
+    "q": "wheelbase of 2,800 mm"
+   },
+   "frunk": {
+    "v": 105,
+    "s": "qin",
+    "q": "105-liter frunk"
+   },
+   "seats": {
+    "v": "Yes, both (front)",
+    "s": "qin",
+    "q": "heated and ventilated front seats"
+   },
+   "tpms": {
+    "v": "Yes, digital display",
+    "s": "bqin",
+    "q": "TPMS胎压监测系统: ●（数字显示）",
+    "raw": "●（数字显示）"
+   },
+   "parking": {
+    "v": "No",
+    "s": "bqin",
+    "q": "泊车辅助（APA）: —",
+    "raw": "—"
+   },
+   "valet": {
+    "v": "No",
+    "s": "bqin",
+    "q": "下车泊入（AVP）: —",
+    "raw": "—"
+   },
+   "adas": {
+    "v": "None (no God's Eye C)",
+    "s": "bqin",
+    "q": "天神之眼C 辅助驾驶系统: —",
+    "raw": "—",
+    "also": {
+     "v": "God's Eye C",
+     "s": "qin",
+     "q": "equipped with the God's Eye C system"
+    }
+   },
+   "other": {
+    "v": "rear-wheel drive, 170 km/h top speed, 5-link rear suspension",
+    "s": "qin",
+    "q": "5-link independent rear suspension"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "BYD",
+   "model": "Qin Plus EV (3rd gen)",
+   "trim": "505KM Zhuoyue",
+   "year": {
+    "v": "2026",
+    "s": "qin",
+    "q": "launched the third-generation Qin Plus EV in China on December 16",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 505,
+    "s": "qin",
+    "q": "offer a range of 505 km"
+   },
+   "battery": {
+    "v": 47.52,
+    "s": "bqin",
+    "q": "电池容量（kWh）: 47.52",
+    "raw": "47.52"
+   },
+   "launch": {
+    "v": "2026-12-16",
+    "s": "qin",
+    "q": "in China on December 16"
+   },
+   "msrp": {
+    "v": 16388,
+    "yuan": 109900,
+    "s": "qin",
+    "q": "99,900 yuan ($14,900) and 109,900 yuan",
+    "calc": "109,900 yuan at 6.7061 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 15941,
+    "yuan": 106900,
+    "s": "qin",
+    "q": "96,900 yuan ($14,450) and 106,900 yuan",
+    "calc": "106,900 yuan at 6.7061 yuan per dollar, the rate in the article",
+    "note": "Trade-in price: only for buyers who hand in an old car in China, through 31 Dec 2026"
+   },
+   "power": {
+    "v": 100,
+    "s": "qin",
+    "q": "maximum output of 100 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 24 min",
+    "s": "bqin",
+    "q": "30%-80%直流快充充电时间（min）: 24",
+    "raw": "24"
+   },
+   "curb": {
+    "v": 1545,
+    "s": "qin",
+    "q": "curb weight of 1,545 kg"
+   },
+   "size": {
+    "v": "4,840 × 1,900 × 1,498",
+    "s": "qin",
+    "q": "4,840 mm in length, 1,900 mm in width and 1,498 mm in height"
+   },
+   "wheelbase": {
+    "v": 2800,
+    "s": "qin",
+    "q": "wheelbase of 2,800 mm"
+   },
+   "frunk": {
+    "v": 105,
+    "s": "qin",
+    "q": "105-liter frunk"
+   },
+   "seats": {
+    "v": "Yes, both (front)",
+    "s": "qin",
+    "q": "heated and ventilated front seats"
+   },
+   "tpms": {
+    "v": "Yes, digital display",
+    "s": "bqin",
+    "q": "TPMS胎压监测系统: ●（数字显示）",
+    "raw": "●（数字显示）"
+   },
+   "parking": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "泊车辅助（APA）: ●",
+    "raw": "●"
+   },
+   "valet": {
+    "v": "Yes (exit the car and it parks)",
+    "s": "bqin",
+    "q": "下车泊入（AVP）: ●",
+    "raw": "●"
+   },
+   "adas": {
+    "v": "God's Eye C",
+    "s": "bqin",
+    "q": "天神之眼C 辅助驾驶系统: ●",
+    "raw": "●"
+   },
+   "other": {
+    "v": "rear-wheel drive, 170 km/h top speed, 5-link rear suspension",
+    "s": "qin",
+    "q": "5-link independent rear suspension"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Leapmotor",
+   "model": "A10",
+   "trim": "Variant 1 of 4",
+   "year": {
+    "v": "2026",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "403 or 505",
+    "s": "a10",
+    "q": "403 kilometers and 505 kilometers"
+   },
+   "battery": {
+    "v": "39.8 or 53",
+    "s": "a10",
+    "q": "39.8 kWh and 53 kWh"
+   },
+   "launch": {
+    "v": "2026-03-26",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday"
+   },
+   "msrp": {
+    "v": 9521,
+    "yuan": 65800,
+    "s": "a10",
+    "q": "65,800 yuan, 69,800 yuan, and 76,800 yuan",
+    "calc": "65,800 yuan at 6.9108 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 90,
+    "s": "a10",
+    "q": "maximum output of 90 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 16 min",
+    "s": "a10",
+    "q": "16 minutes to replenish the battery from 30% to 80%"
+   },
+   "size": {
+    "v": "4,270 × 1,810 × 1,635",
+    "s": "a10",
+    "q": "4,270 mm in length, 1,810 mm in width, and 1,635 mm in height"
+   },
+   "wheelbase": {
+    "v": 2605,
+    "s": "a10",
+    "q": "wheelbase of 2,605 mm"
+   },
+   "lidar": {
+    "v": "No",
+    "s": "a10",
+    "q": "three lower-priced versions without LiDAR"
+   },
+   "other": {
+    "v": "14.6-inch screen, 8.88-inch instrument display",
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Leapmotor",
+   "model": "A10",
+   "trim": "Variant 2 of 4",
+   "year": {
+    "v": "2026",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "403 or 505",
+    "s": "a10",
+    "q": "403 kilometers and 505 kilometers"
+   },
+   "battery": {
+    "v": "39.8 or 53",
+    "s": "a10",
+    "q": "39.8 kWh and 53 kWh"
+   },
+   "launch": {
+    "v": "2026-03-26",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday"
+   },
+   "msrp": {
+    "v": 10100,
+    "yuan": 69800,
+    "s": "a10",
+    "q": "65,800 yuan, 69,800 yuan, and 76,800 yuan",
+    "calc": "69,800 yuan at 6.9108 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 90,
+    "s": "a10",
+    "q": "maximum output of 90 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 16 min",
+    "s": "a10",
+    "q": "16 minutes to replenish the battery from 30% to 80%"
+   },
+   "size": {
+    "v": "4,270 × 1,810 × 1,635",
+    "s": "a10",
+    "q": "4,270 mm in length, 1,810 mm in width, and 1,635 mm in height"
+   },
+   "wheelbase": {
+    "v": 2605,
+    "s": "a10",
+    "q": "wheelbase of 2,605 mm"
+   },
+   "lidar": {
+    "v": "No",
+    "s": "a10",
+    "q": "three lower-priced versions without LiDAR"
+   },
+   "other": {
+    "v": "14.6-inch screen, 8.88-inch instrument display",
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Leapmotor",
+   "model": "A10",
+   "trim": "Variant 3 of 4",
+   "year": {
+    "v": "2026",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "403 or 505",
+    "s": "a10",
+    "q": "403 kilometers and 505 kilometers"
+   },
+   "battery": {
+    "v": "39.8 or 53",
+    "s": "a10",
+    "q": "39.8 kWh and 53 kWh"
+   },
+   "launch": {
+    "v": "2026-03-26",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday"
+   },
+   "msrp": {
+    "v": 11113,
+    "yuan": 76800,
+    "s": "a10",
+    "q": "65,800 yuan, 69,800 yuan, and 76,800 yuan",
+    "calc": "76,800 yuan at 6.9108 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 90,
+    "s": "a10",
+    "q": "maximum output of 90 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 16 min",
+    "s": "a10",
+    "q": "16 minutes to replenish the battery from 30% to 80%"
+   },
+   "size": {
+    "v": "4,270 × 1,810 × 1,635",
+    "s": "a10",
+    "q": "4,270 mm in length, 1,810 mm in width, and 1,635 mm in height"
+   },
+   "wheelbase": {
+    "v": 2605,
+    "s": "a10",
+    "q": "wheelbase of 2,605 mm"
+   },
+   "lidar": {
+    "v": "No",
+    "s": "a10",
+    "q": "three lower-priced versions without LiDAR"
+   },
+   "other": {
+    "v": "14.6-inch screen, 8.88-inch instrument display",
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Leapmotor",
+   "model": "A10",
+   "trim": "Variant 4 of 4 (with LiDAR)",
+   "year": {
+    "v": "2026",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "403 or 505",
+    "s": "a10",
+    "q": "403 kilometers and 505 kilometers"
+   },
+   "battery": {
+    "v": "39.8 or 53",
+    "s": "a10",
+    "q": "39.8 kWh and 53 kWh"
+   },
+   "launch": {
+    "v": "2026-03-26",
+    "s": "a10",
+    "q": "The new car hit the market on Thursday"
+   },
+   "msrp": {
+    "v": 12560,
+    "yuan": 86800,
+    "s": "a10",
+    "q": "The top-tier version starts at 86,800 yuan",
+    "calc": "86,800 yuan at 6.9108 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 90,
+    "s": "a10",
+    "q": "maximum output of 90 kW"
+   },
+   "dcfast": {
+    "v": "30–80% in 16 min",
+    "s": "a10",
+    "q": "16 minutes to replenish the battery from 30% to 80%"
+   },
+   "size": {
+    "v": "4,270 × 1,810 × 1,635",
+    "s": "a10",
+    "q": "4,270 mm in length, 1,810 mm in width, and 1,635 mm in height"
+   },
+   "wheelbase": {
+    "v": 2605,
+    "s": "a10",
+    "q": "wheelbase of 2,605 mm"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "a10",
+    "q": "27 perception hardware components, including LiDAR"
+   },
+   "other": {
+    "v": "14.6-inch screen, 8.88-inch instrument display",
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "parking": {
+    "v": "Memory parking",
+    "s": "a10",
+    "q": "memory parking functions"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Nio",
+   "model": "ET5 Touring",
+   "trim": "Long Range Version",
+   "year": {
+    "v": "2026",
+    "s": "et5",
+    "q": "at Nio Day 2026 in Wuhan",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 805,
+    "s": "et5",
+    "q": "CLTC range of 805 km"
+   },
+   "battery": {
+    "v": 102,
+    "s": "et5",
+    "q": "102 kWh battery pack"
+   },
+   "launch": {
+    "v": "2026-12-19",
+    "s": "et5",
+    "q": "on December 19, 2026"
+   },
+   "msrp": {
+    "v": 41600,
+    "s": "et5",
+    "q": "The Long Range Version starts at 278,800 yuan ($41,600)",
+    "yuan": 278800
+   },
+   "dcfast": {
+    "v": "5C ultra-fast charging, 3-min battery swap",
+    "s": "et5",
+    "q": "supporting 5C ultra-fast charging and 3-minute battery swaps"
+   },
+   "size": {
+    "v": "5,060 × 1,996 × 1,505",
+    "s": "et5m",
+    "q": "5,060 mm in length, 1,996 mm in width, and 1,505 mm in height"
+   },
+   "wheelbase": {
+    "v": 3050,
+    "s": "et5",
+    "q": "3,050 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 sensors",
+    "s": "et5",
+    "q": "3 LiDAR sensors"
+   },
+   "adas": {
+    "v": "Nio World Model 3.0",
+    "s": "et5",
+    "q": "Nio World Model (NWM) 3.0"
+   },
+   "other": {
+    "v": "900 V, dual-chamber air suspension, deliveries from April 2027",
+    "s": "et5",
+    "q": "dual-chamber air suspension"
+   },
+   "power": {
+    "v": 300,
+    "s": "et5m",
+    "q": "peak output of 300 kW"
+   },
+   "accel": {
+    "v": "under 6",
+    "s": "et5m",
+    "q": "0 to 100 km/h in under 6 seconds"
+   },
+   "frunk": {
+    "v": 216,
+    "s": "et5",
+    "q": "216-liter frunk"
+   },
+   "trunk": {
+    "v": 766,
+    "s": "et5",
+    "q": "766-liter rear trunk"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Nio",
+   "model": "ET5 Touring",
+   "trim": "Performance Signature Version",
+   "year": {
+    "v": "2026",
+    "s": "et5",
+    "q": "at Nio Day 2026 in Wuhan",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 755,
+    "s": "et5",
+    "q": "offer 755 km and 700 km"
+   },
+   "battery": {
+    "v": 102,
+    "s": "et5",
+    "q": "102 kWh battery pack"
+   },
+   "launch": {
+    "v": "2026-12-19",
+    "s": "et5",
+    "q": "on December 19, 2026"
+   },
+   "msrp": {
+    "v": 44557,
+    "yuan": 298800,
+    "s": "et5",
+    "q": "The Performance Signature Version starts at 298,800 yuan",
+    "calc": "298,800 yuan at 6.706 yuan per dollar, the rate in the article"
+   },
+   "dcfast": {
+    "v": "5C ultra-fast charging, 3-min battery swap",
+    "s": "et5",
+    "q": "supporting 5C ultra-fast charging and 3-minute battery swaps"
+   },
+   "size": {
+    "v": "5,060 × 1,996 × 1,505",
+    "s": "et5m",
+    "q": "5,060 mm in length, 1,996 mm in width, and 1,505 mm in height"
+   },
+   "wheelbase": {
+    "v": 3050,
+    "s": "et5",
+    "q": "3,050 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 sensors",
+    "s": "et5",
+    "q": "3 LiDAR sensors"
+   },
+   "adas": {
+    "v": "Nio World Model 3.0",
+    "s": "et5",
+    "q": "Nio World Model (NWM) 3.0"
+   },
+   "other": {
+    "v": "900 V, dual-chamber air suspension, deliveries from April 2027",
+    "s": "et5",
+    "q": "dual-chamber air suspension"
+   },
+   "frunk": {
+    "v": 175,
+    "s": "et5m",
+    "q": "175 liters on the AWD version"
+   },
+   "power": {
+    "v": 480,
+    "s": "et5",
+    "q": "combined peak output of 480 kW"
+   },
+   "accel": {
+    "v": 3.7,
+    "s": "et5",
+    "q": "0 to 100 km/h in 3.7 seconds"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Nio",
+   "model": "ET5 Touring",
+   "trim": "Contour Edition",
+   "year": {
+    "v": "2026",
+    "s": "et5",
+    "q": "at Nio Day 2026 in Wuhan",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 700,
+    "s": "et5",
+    "q": "offer 755 km and 700 km"
+   },
+   "battery": {
+    "v": 102,
+    "s": "et5",
+    "q": "102 kWh battery pack"
+   },
+   "launch": {
+    "v": "2026-12-19",
+    "s": "et5",
+    "q": "on December 19, 2026"
+   },
+   "msrp": {
+    "v": 47540,
+    "yuan": 318800,
+    "s": "et5",
+    "q": "Contour Edition starts at 318,800 yuan",
+    "calc": "318,800 yuan at 6.706 yuan per dollar, the rate in the article"
+   },
+   "dcfast": {
+    "v": "5C ultra-fast charging, 3-min battery swap",
+    "s": "et5",
+    "q": "supporting 5C ultra-fast charging and 3-minute battery swaps"
+   },
+   "size": {
+    "v": "5,060 × 1,996 × 1,505",
+    "s": "et5m",
+    "q": "5,060 mm in length, 1,996 mm in width, and 1,505 mm in height"
+   },
+   "wheelbase": {
+    "v": 3050,
+    "s": "et5",
+    "q": "3,050 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 sensors",
+    "s": "et5",
+    "q": "3 LiDAR sensors"
+   },
+   "adas": {
+    "v": "Nio World Model 3.0",
+    "s": "et5",
+    "q": "Nio World Model (NWM) 3.0"
+   },
+   "other": {
+    "v": "900 V, dual-chamber air suspension, deliveries from April 2027",
+    "s": "et5",
+    "q": "dual-chamber air suspension"
+   },
+   "frunk": {
+    "v": 175,
+    "s": "et5m",
+    "q": "175 liters on the AWD version"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "GWM Wey",
+   "model": "V8X EV",
+   "trim": "Luxury Family Ultra",
+   "year": {
+    "v": "2026",
+    "s": "wey",
+    "q": "between December 18, 2026, and January 31, 2027",
+    "calc": "launch year"
+   },
+   "launch": {
+    "v": "2026-12-18",
+    "s": "wey",
+    "q": "premium Wey brand on Friday"
+   },
+   "range": {
+    "v": 665,
+    "s": "wey",
+    "q": "CLTC range of 665 kilometers"
+   },
+   "battery": {
+    "v": 100,
+    "s": "wey",
+    "q": "100-kWh capacity"
+   },
+   "msrp": {
+    "v": 41724,
+    "yuan": 279800,
+    "s": "wey",
+    "q": "official retail price of 279,800 yuan",
+    "calc": "279,800 yuan at 6.706 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 40230,
+    "s": "wey",
+    "q": "269,800 yuan ($40,230)",
+    "yuan": 269800
+   },
+   "power": {
+    "v": 540,
+    "s": "wey",
+    "q": "combined output of 540 kW"
+   },
+   "accel": {
+    "v": 4,
+    "s": "wey",
+    "q": "0 to 100 km/h in 4 seconds"
+   },
+   "dcfast": {
+    "v": "10–80% in 10.6 min",
+    "s": "wey",
+    "q": "charge from 10% to 80% in 10.6 minutes"
+   },
+   "size": {
+    "v": "5,125 × 2,025 × 1,821",
+    "s": "wey",
+    "q": "5,125 mm in length, 2,025 mm in width, and 1,821 mm in height"
+   },
+   "wheelbase": {
+    "v": 3050,
+    "s": "wey",
+    "q": "wheelbase of 3,050 mm"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "wey",
+    "q": "roof-mounted LiDAR"
+   },
+   "other": {
+    "v": "900 V, dual-chamber air suspension, all-wheel drive, 5 seats",
+    "s": "wey",
+    "q": "dual-chamber air suspension"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "GWM Wey",
+   "model": "V9X EV",
+   "trim": "Executive Long-Wheelbase",
+   "year": {
+    "v": "2026",
+    "s": "wey",
+    "q": "between December 18, 2026, and January 31, 2027",
+    "calc": "launch year"
+   },
+   "launch": {
+    "v": "2026-12-18",
+    "s": "wey",
+    "q": "premium Wey brand on Friday"
+   },
+   "range": {
+    "v": 650,
+    "s": "wey",
+    "q": "CLTC range of 650 kilometers"
+   },
+   "battery": {
+    "v": 100,
+    "s": "wey",
+    "q": "100-kWh capacity"
+   },
+   "msrp": {
+    "v": 53653,
+    "yuan": 359800,
+    "s": "wey",
+    "q": "official retail price of 359,800 yuan",
+    "calc": "359,800 yuan at 6.706 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 52160,
+    "s": "wey",
+    "q": "the V9X EV starts at $52,160",
+    "yuan": 349800
+   },
+   "power": {
+    "v": 540,
+    "s": "wey",
+    "q": "combined output of 540 kW"
+   },
+   "accel": {
+    "v": 4.5,
+    "s": "wey",
+    "q": "0 to 100 km/h in 4.5 seconds"
+   },
+   "dcfast": {
+    "v": "+260 km in 5 min",
+    "s": "wey",
+    "q": "add 260 kilometers (162 miles) of range in 5 minutes"
+   },
+   "size": {
+    "v": "5,299 × 2,025 × 1,825",
+    "s": "wey",
+    "q": "5,299 mm, 2,025 mm, and 1,825 mm"
+   },
+   "wheelbase": {
+    "v": 3150,
+    "s": "wey",
+    "q": "wheelbase of 3,150 mm"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "wey",
+    "q": "roof-mounted LiDAR"
+   },
+   "other": {
+    "v": "900 V, dual-chamber air suspension, rear-wheel steering, 6 seats",
+    "s": "wey",
+    "q": "10-degree bidirectional rear-wheel steering"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Zeekr",
+   "model": "009 Grand",
+   "trim": "Standard",
+   "year": {
+    "v": "2026",
+    "s": "z009",
+    "q": "officially went on sale on Thursday",
+    "calc": "launch year"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "z009",
+    "q": "officially went on sale on Thursday"
+   },
+   "msrp": {
+    "v": 119100,
+    "s": "z009",
+    "q": "799,000 yuan ($119,100)",
+    "yuan": 799000
+   },
+   "range": {
+    "v": 720,
+    "s": "z009",
+    "q": "CLTC range to 720 kilometers"
+   },
+   "battery": {
+    "v": 115,
+    "s": "z009",
+    "q": "115-kWh ternary lithium battery pack"
+   },
+   "power": {
+    "v": 680,
+    "s": "z009",
+    "q": "combined peak output of 680 kW"
+   },
+   "accel": {
+    "v": 3.9,
+    "s": "z009",
+    "q": "0 to 100 km/h in 3.9 seconds"
+   },
+   "dcfast": {
+    "v": "10–80% in 10 min",
+    "s": "z009",
+    "q": "charge from 10% to 80% in 10 minutes"
+   },
+   "size": {
+    "v": "5,217 × 2,024 × 1,818",
+    "s": "z009",
+    "q": "5,217 mm in length, 2,024 mm in width, and 1,818 mm in height"
+   },
+   "wheelbase": {
+    "v": 3205,
+    "s": "z009",
+    "q": "wheelbase of 3,205 mm"
+   },
+   "trunk": {
+    "v": 631,
+    "s": "z009",
+    "q": "631-liter trunk"
+   },
+   "massage": {
+    "v": "Hot-stone spa therapy (rear)",
+    "s": "z009",
+    "q": "hot-stone spa therapy"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "z009",
+    "q": "coming standard with LiDAR"
+   },
+   "fridge": {
+    "v": "Yes, 18 L",
+    "s": "z009",
+    "q": "18-liter heating-and-cooling smart refrigerator"
+   },
+   "adas": {
+    "v": "G-ASD H7",
+    "s": "z009",
+    "q": "G-ASD (Geely Afari Smart Driving) H7"
+   },
+   "other": {
+    "v": "4 seats, 900 V, 40-inch projection screen",
+    "s": "z009",
+    "q": "40-inch projection screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Zeekr",
+   "model": "009 Grand",
+   "trim": "Collector's Edition",
+   "year": {
+    "v": "2026",
+    "s": "z009",
+    "q": "officially went on sale on Thursday",
+    "calc": "launch year"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "z009",
+    "q": "officially went on sale on Thursday"
+   },
+   "msrp": {
+    "v": 134005,
+    "yuan": 899000,
+    "s": "z009",
+    "q": "Edition priced at 899,000 yuan",
+    "calc": "899,000 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "size": {
+    "v": "5,217 × 2,024 × 1,818",
+    "s": "z009",
+    "q": "5,217 mm in length, 2,024 mm in width, and 1,818 mm in height"
+   },
+   "wheelbase": {
+    "v": 3205,
+    "s": "z009",
+    "q": "wheelbase of 3,205 mm"
+   },
+   "trunk": {
+    "v": 631,
+    "s": "z009",
+    "q": "631-liter trunk"
+   },
+   "massage": {
+    "v": "Hot-stone spa therapy (rear)",
+    "s": "z009",
+    "q": "hot-stone spa therapy"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "z009",
+    "q": "coming standard with LiDAR"
+   },
+   "fridge": {
+    "v": "Yes, 18 L",
+    "s": "z009",
+    "q": "18-liter heating-and-cooling smart refrigerator"
+   },
+   "adas": {
+    "v": "G-ASD H7",
+    "s": "z009",
+    "q": "G-ASD (Geely Afari Smart Driving) H7"
+   },
+   "other": {
+    "v": "4 seats, 900 V, 40-inch projection screen",
+    "s": "z009",
+    "q": "40-inch projection screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Zeekr",
+   "model": "009 Grand",
+   "trim": "Dunhuang limited edition",
+   "year": {
+    "v": "2026",
+    "s": "z009",
+    "q": "officially went on sale on Thursday",
+    "calc": "launch year"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "z009",
+    "q": "officially went on sale on Thursday"
+   },
+   "msrp": {
+    "v": 208540,
+    "s": "z009",
+    "q": "1,399,000 yuan ($208,540)",
+    "yuan": 1399000
+   },
+   "size": {
+    "v": "5,217 × 2,024 × 1,818",
+    "s": "z009",
+    "q": "5,217 mm in length, 2,024 mm in width, and 1,818 mm in height"
+   },
+   "wheelbase": {
+    "v": 3205,
+    "s": "z009",
+    "q": "wheelbase of 3,205 mm"
+   },
+   "trunk": {
+    "v": 631,
+    "s": "z009",
+    "q": "631-liter trunk"
+   },
+   "massage": {
+    "v": "Hot-stone spa therapy (rear)",
+    "s": "z009",
+    "q": "hot-stone spa therapy"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "z009",
+    "q": "coming standard with LiDAR"
+   },
+   "fridge": {
+    "v": "Yes, 18 L",
+    "s": "z009",
+    "q": "18-liter heating-and-cooling smart refrigerator"
+   },
+   "adas": {
+    "v": "G-ASD H7",
+    "s": "z009",
+    "q": "G-ASD (Geely Afari Smart Driving) H7"
+   },
+   "other": {
+    "v": "4 seats, 900 V, 40-inch projection screen",
+    "s": "z009",
+    "q": "40-inch projection screen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "FAW-Volkswagen",
+   "model": "ID. AURA L5",
+   "trim": "580 Plus",
+   "year": {
+    "v": "2026",
+    "s": "l5",
+    "q": "launched the ID. AURA L5 electric sedan on December 17",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 580,
+    "s": "l5",
+    "q": "CLTC range of 580 km"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "l5",
+    "q": "on December 17"
+   },
+   "power": {
+    "v": 155,
+    "s": "l5",
+    "q": "peak motor power of 155 kW"
+   },
+   "accel": {
+    "v": 7.5,
+    "s": "l5",
+    "q": "acceleration time of 7.5 seconds"
+   },
+   "size": {
+    "v": "4,883 long",
+    "s": "l5",
+    "q": "4,883 mm in length"
+   },
+   "wheelbase": {
+    "v": 2820,
+    "s": "l5",
+    "q": "wheelbase of 2,820 mm"
+   },
+   "other": {
+    "v": "front-wheel drive, power liftgate, frameless doors",
+    "s": "l5",
+    "q": "frameless doors, and a power liftgate"
+   },
+   "msrp": {
+    "v": 17127,
+    "yuan": 114900,
+    "s": "l5",
+    "q": "114,900 yuan to 139,900 yuan",
+    "calc": "114,900 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 16380,
+    "s": "l5",
+    "q": "109,900 yuan ($16,380)",
+    "yuan": 109900
+   },
+   "parking": {
+    "v": "Yes",
+    "s": "l5",
+    "q": "supports Level 2 driver assistance and automated parking"
+   },
+   "level": {
+    "v": "L2",
+    "s": "l5",
+    "q": "supports Level 2 driver assistance"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "FAW-Volkswagen",
+   "model": "ID. AURA L5",
+   "trim": "580 Pro",
+   "year": {
+    "v": "2026",
+    "s": "l5",
+    "q": "launched the ID. AURA L5 electric sedan on December 17",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 580,
+    "s": "l5",
+    "q": "CLTC range of 580 km"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "l5",
+    "q": "on December 17"
+   },
+   "power": {
+    "v": 155,
+    "s": "l5",
+    "q": "peak motor power of 155 kW"
+   },
+   "accel": {
+    "v": 7.5,
+    "s": "l5",
+    "q": "acceleration time of 7.5 seconds"
+   },
+   "size": {
+    "v": "4,883 long",
+    "s": "l5",
+    "q": "4,883 mm in length"
+   },
+   "wheelbase": {
+    "v": 2820,
+    "s": "l5",
+    "q": "wheelbase of 2,820 mm"
+   },
+   "other": {
+    "v": "front-wheel drive, power liftgate, frameless doors",
+    "s": "l5",
+    "q": "frameless doors, and a power liftgate"
+   },
+   "promo": {
+    "v": 17872,
+    "yuan": 119900,
+    "s": "l5",
+    "q": "limited-time promotional prices of 109,900 yuan, 119,900 yuan, and 129,900 yuan",
+    "calc": "119,900 yuan at 6.7087 yuan per dollar, the rate in the article"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "FAW-Volkswagen",
+   "model": "ID. AURA L5",
+   "trim": "580 Max LiDAR",
+   "year": {
+    "v": "2026",
+    "s": "l5",
+    "q": "launched the ID. AURA L5 electric sedan on December 17",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 580,
+    "s": "l5",
+    "q": "CLTC range of 580 km"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "l5",
+    "q": "on December 17"
+   },
+   "power": {
+    "v": 155,
+    "s": "l5",
+    "q": "peak motor power of 155 kW"
+   },
+   "accel": {
+    "v": 7.5,
+    "s": "l5",
+    "q": "acceleration time of 7.5 seconds"
+   },
+   "size": {
+    "v": "4,883 long",
+    "s": "l5",
+    "q": "4,883 mm in length"
+   },
+   "wheelbase": {
+    "v": 2820,
+    "s": "l5",
+    "q": "wheelbase of 2,820 mm"
+   },
+   "other": {
+    "v": "front-wheel drive, power liftgate, frameless doors",
+    "s": "l5",
+    "q": "frameless doors, and a power liftgate"
+   },
+   "msrp": {
+    "v": 20854,
+    "yuan": 139900,
+    "s": "l5",
+    "q": "114,900 yuan to 139,900 yuan",
+    "calc": "139,900 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "promo": {
+    "v": 19363,
+    "yuan": 129900,
+    "s": "l5",
+    "q": "limited-time promotional prices of 109,900 yuan, 119,900 yuan, and 129,900 yuan",
+    "calc": "129,900 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "lidar": {
+    "v": "Yes",
+    "s": "l5",
+    "q": "roof-mounted 192-channel LiDAR"
+   },
+   "adas": {
+    "v": "Carizon HS8",
+    "s": "l5",
+    "q": "HS8 (Hyper Sense 8)"
+   },
+   "parking": {
+    "v": "Yes",
+    "s": "l5",
+    "q": "a range of parking assistance features"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (battery electric)",
+   "trim": "Max, 5 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "s": "m7",
+    "q": "up to 715 km and 661 km"
+   },
+   "battery": {
+    "v": 100,
+    "s": "m7",
+    "q": "100 kWh ternary lithium battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 46193,
+    "yuan": 309800,
+    "s": "m7",
+    "q": "the 4 BEV variants range from 309,800 yuan to 369,800 yuan",
+    "calc": "309,800 yuan at 6.7066 yuan per dollar, the rate in the article"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (battery electric)",
+   "trim": "Max, 6 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "s": "m7",
+    "q": "up to 715 km and 661 km"
+   },
+   "battery": {
+    "v": 100,
+    "s": "m7",
+    "q": "100 kWh ternary lithium battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 49175,
+    "yuan": 329800,
+    "s": "m7",
+    "q": "The 6-seat version costs 20,000 yuan more than the corresponding 5-seat version",
+    "calc": "329,800 yuan, worked out from the 20,000 yuan gap between 5 and 6 seats, at 6.7066 yuan per dollar"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (battery electric)",
+   "trim": "Ultra, 5 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "s": "m7",
+    "q": "up to 715 km and 661 km"
+   },
+   "battery": {
+    "v": 100,
+    "s": "m7",
+    "q": "100 kWh ternary lithium battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 52158,
+    "yuan": 349800,
+    "s": "m7",
+    "q": "The 6-seat version costs 20,000 yuan more than the corresponding 5-seat version",
+    "calc": "349,800 yuan, worked out from the 20,000 yuan gap between 5 and 6 seats, at 6.7066 yuan per dollar"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "lidar": {
+    "v": "Yes, 4 units",
+    "s": "m7",
+    "q": "equipped with 4 LiDAR units"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (battery electric)",
+   "trim": "Ultra, 6 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "s": "m7",
+    "q": "up to 715 km and 661 km"
+   },
+   "battery": {
+    "v": 100,
+    "s": "m7",
+    "q": "100 kWh ternary lithium battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 55140,
+    "yuan": 369800,
+    "s": "m7",
+    "q": "the 4 BEV variants range from 309,800 yuan to 369,800 yuan",
+    "calc": "369,800 yuan at 6.7066 yuan per dollar, the rate in the article"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "lidar": {
+    "v": "Yes, 4 units",
+    "s": "m7",
+    "q": "equipped with 4 LiDAR units"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "IM Motors",
+   "model": "LS9 2.0 (range extender)",
+   "trim": "52 Ultra Hangdun",
+   "year": {
+    "v": "2026",
+    "s": "ls9",
+    "q": "on December 17, 2026",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 320,
+    "s": "ls9",
+    "q": "CLTC battery range of 320 km"
+   },
+   "battery": {
+    "v": 52,
+    "s": "ls9",
+    "q": "Both 52-kWh variants"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "ls9",
+    "q": "on December 17, 2026"
+   },
+   "promo": {
+    "v": 47670,
+    "s": "ls9",
+    "q": "319,800 yuan ($47,670)",
+    "yuan": 319800
+   },
+   "power": {
+    "v": 380,
+    "s": "ls9",
+    "q": "combined peak output of 380 kW"
+   },
+   "accel": {
+    "v": 4.9,
+    "s": "ls9",
+    "q": "4.9 seconds"
+   },
+   "dcfast": {
+    "v": "10–80% in 19 min",
+    "s": "ls9",
+    "q": "10% to 80% fast charging in 19 minutes"
+   },
+   "size": {
+    "v": "5,285 × 2,015 × 1,806",
+    "s": "ls9",
+    "q": "5,285 mm in length, 2,015 mm in width, and 1,806 mm in height"
+   },
+   "wheelbase": {
+    "v": 3160,
+    "s": "ls9",
+    "q": "wheelbase of 3,160 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 units",
+    "s": "ls9",
+    "q": "1 520-channel forward-facing LiDAR and 2 side solid-state LiDARs"
+   },
+   "adas": {
+    "v": "IM AD Zeta",
+    "s": "ls9",
+    "q": "IM AD Zeta system"
+   },
+   "other": {
+    "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
+    "s": "ls9",
+    "q": "24-degree bidirectional rear-wheel steering"
+   },
+   "msrp": {
+    "v": 50651,
+    "yuan": 339800,
+    "s": "ls9",
+    "q": "official guide prices of 339,800 yuan to 389,800 yuan",
+    "calc": "339,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "IM Motors",
+   "model": "LS9 2.0 (range extender)",
+   "trim": "52 Ultra Xiaoyao",
+   "year": {
+    "v": "2026",
+    "s": "ls9",
+    "q": "on December 17, 2026",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 320,
+    "s": "ls9",
+    "q": "CLTC battery range of 320 km"
+   },
+   "battery": {
+    "v": 52,
+    "s": "ls9",
+    "q": "Both 52-kWh variants"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "ls9",
+    "q": "on December 17, 2026"
+   },
+   "promo": {
+    "v": 48862,
+    "yuan": 327800,
+    "s": "ls9",
+    "q": "327,800 yuan for the 52 Ultra Xiaoyao",
+    "calc": "327,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 380,
+    "s": "ls9",
+    "q": "combined peak output of 380 kW"
+   },
+   "accel": {
+    "v": 4.9,
+    "s": "ls9",
+    "q": "4.9 seconds"
+   },
+   "dcfast": {
+    "v": "10–80% in 19 min",
+    "s": "ls9",
+    "q": "10% to 80% fast charging in 19 minutes"
+   },
+   "size": {
+    "v": "5,285 × 2,015 × 1,806",
+    "s": "ls9",
+    "q": "5,285 mm in length, 2,015 mm in width, and 1,806 mm in height"
+   },
+   "wheelbase": {
+    "v": 3160,
+    "s": "ls9",
+    "q": "wheelbase of 3,160 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 units",
+    "s": "ls9",
+    "q": "1 520-channel forward-facing LiDAR and 2 side solid-state LiDARs"
+   },
+   "adas": {
+    "v": "IM AD Zeta",
+    "s": "ls9",
+    "q": "IM AD Zeta system"
+   },
+   "other": {
+    "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
+    "s": "ls9",
+    "q": "24-degree bidirectional rear-wheel steering"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "IM Motors",
+   "model": "LS9 2.0 (range extender)",
+   "trim": "66 Ultra Xiaoyao",
+   "year": {
+    "v": "2026",
+    "s": "ls9",
+    "q": "on December 17, 2026",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 402,
+    "s": "ls9",
+    "q": "offering 402 km of battery range"
+   },
+   "battery": {
+    "v": 66,
+    "s": "ls9",
+    "q": "The 66-kWh variants"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "ls9",
+    "q": "on December 17, 2026"
+   },
+   "promo": {
+    "v": 50651,
+    "yuan": 339800,
+    "s": "ls9",
+    "q": "339,800 yuan for the 66 Ultra Xiaoyao",
+    "calc": "339,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 390,
+    "s": "ls9",
+    "q": "combined dual-motor output of 390 kW"
+   },
+   "accel": {
+    "v": 4.9,
+    "s": "ls9",
+    "q": "4.9-second 0-100 km/h sprint"
+   },
+   "dcfast": {
+    "v": "10–80% in 16.5 min",
+    "s": "ls9",
+    "q": "10% to 80% in 16.5 minutes"
+   },
+   "size": {
+    "v": "5,285 × 2,015 × 1,806",
+    "s": "ls9",
+    "q": "5,285 mm in length, 2,015 mm in width, and 1,806 mm in height"
+   },
+   "wheelbase": {
+    "v": 3160,
+    "s": "ls9",
+    "q": "wheelbase of 3,160 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 units",
+    "s": "ls9",
+    "q": "1 520-channel forward-facing LiDAR and 2 side solid-state LiDARs"
+   },
+   "adas": {
+    "v": "IM AD Zeta",
+    "s": "ls9",
+    "q": "IM AD Zeta system"
+   },
+   "other": {
+    "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
+    "s": "ls9",
+    "q": "24-degree bidirectional rear-wheel steering"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "IM Motors",
+   "model": "LS9 2.0 (range extender)",
+   "trim": "Hyper",
+   "year": {
+    "v": "2026",
+    "s": "ls9",
+    "q": "on December 17, 2026",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": 390,
+    "s": "ls9",
+    "q": "the Hyper trim delivering 390 km"
+   },
+   "battery": {
+    "v": 66,
+    "s": "ls9",
+    "q": "The 66-kWh variants"
+   },
+   "launch": {
+    "v": "2026-12-17",
+    "s": "ls9",
+    "q": "on December 17, 2026"
+   },
+   "promo": {
+    "v": 55122,
+    "yuan": 369800,
+    "s": "ls9",
+    "q": "369,800 yuan for the top-tier Hyper trim",
+    "calc": "369,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "power": {
+    "v": 550,
+    "s": "ls9",
+    "q": "produces 550 kW"
+   },
+   "accel": {
+    "v": 3.9,
+    "s": "ls9",
+    "q": "3.9 seconds"
+   },
+   "dcfast": {
+    "v": "10–80% in 16.5 min",
+    "s": "ls9",
+    "q": "10% to 80% in 16.5 minutes"
+   },
+   "size": {
+    "v": "5,285 × 2,015 × 1,806",
+    "s": "ls9",
+    "q": "5,285 mm in length, 2,015 mm in width, and 1,806 mm in height"
+   },
+   "wheelbase": {
+    "v": 3160,
+    "s": "ls9",
+    "q": "wheelbase of 3,160 mm"
+   },
+   "lidar": {
+    "v": "Yes, 3 units",
+    "s": "ls9",
+    "q": "1 520-channel forward-facing LiDAR and 2 side solid-state LiDARs"
+   },
+   "adas": {
+    "v": "IM AD Zeta",
+    "s": "ls9",
+    "q": "IM AD Zeta system"
+   },
+   "other": {
+    "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
+    "s": "ls9",
+    "q": "24-degree bidirectional rear-wheel steering"
+   },
+   "msrp": {
+    "v": 58104,
+    "yuan": 389800,
+    "s": "ls9",
+    "q": "official guide prices of 339,800 yuan to 389,800 yuan",
+    "calc": "389,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   }
+  }
+ ]
+}

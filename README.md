@@ -1,0 +1,57 @@
+# Topic News
+
+A website for following topics. Each topic has a name, a list of websites and
+keywords. It lists the matching articles from those sites, newest first, and opens the
+full text of any of them.
+
+## How it works
+
+- **Finding articles** (`lib/sources.js`): a site's news feed first, then its sitemap, then
+  the links on its page. On WordPress sites it also searches the archive for older articles.
+- **Filtering** (`lib/match.js`): "must include", "at least one of" and "exclude" keywords,
+  in English and Arabic. A keyword in "quotes" matches capital letters exactly.
+- **Checking** (`lib/refresh.js`): when a topic is opened and the last check is over 30
+  minutes old, with the "Check now" button, and once a day (`vercel.json`).
+- Sites' `robots.txt` rules are followed. If a page can't be read, its headline and link are
+  still shown.
+
+## Settings
+
+| Name | What it is |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string. Tables are created on first use. |
+| `APP_PASSWORD` | Password for the site, at least 8 characters. Changing it signs out every device. |
+| `CRON_SECRET` | Random text that protects the daily check. |
+| `APP_TIMEZONE` | Optional. Defaults to `Africa/Cairo`. |
+
+## Run it locally
+
+```
+npm install
+cp .env.example .env.local   # then fill it in
+npm run dev
+npm test
+```
+
+## Local version
+
+`node local/build.mjs topic-news.html` puts the collected topics and articles into one HTML
+file that opens without a server. In that file, WordPress sites with an open API can still
+be updated live. Browsers block a local file from reading other sites, which then get
+their articles through the GitHub job below.
+
+## Dashboard
+
+`dashboard.json` holds the car table: one row per trim, and for each value its source and the words
+there that say it. It is filled in by hand from the articles, and `npm test` checks every value
+against the collected articles. `reviewed` is the date up to which articles have been read.
+
+The person's own rows, values and sources stay in their browser (`local/dashboard-edit.js`) and are
+laid over `dashboard.json`, so a new version of the file keeps them.
+
+## Updates on GitHub
+
+`.github/workflows/update.yml` checks the websites every 4 hours. It saves a fresh
+`topic-news.html` and `articles.json` in this repository. The page reads `articles.json` to get
+new articles from sites that a browser can't read directly, such as CarNewsChina. The topics, websites and keywords it uses are in `topics.json`. It can also
+be started by hand: **Actions**, **Update the news file**, **Run workflow**.

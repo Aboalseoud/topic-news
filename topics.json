@@ -1,0 +1,10 @@
+[
+  {
+    "name": "EVs",
+    "websites": ["https://cnevpost.com/", "https://carnewschina.com/"],
+    "must_include": ["BYD"],
+    "include_any": ["\"Yuan Up\"", "\"Yuan UP\"", "\"YUAN UP\""],
+    "exclude": [],
+    "order": "newest"
+  }
+]

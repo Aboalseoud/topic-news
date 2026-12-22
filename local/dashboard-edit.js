@@ -1,0 +1,371 @@
+/* The person's own changes to the Dashboard: sources, rows, values, backup.
+   They are kept in state.edits:
+     sources  { id: { url, name, title, date, pdf? } }
+     removed  [source id]
+     rows     { row id: { own?, version, company, model, trim, cells: { column: { v, links, cur?, copied? } } } }
+   PDF files are too big for that, so they sit in the browser's database. */
+
+const MAX_PDF = 25 * 1024 * 1024;
+const pdfUrls = new Map();
+
+function edits() {
+  state.edits ??= {};
+  state.edits.sources ??= {};
+  state.edits.removed ??= [];
+  state.edits.rows ??= {};
+  return state.edits;
+}
+const allSources = () => ({ ...state.dashboard.sources, ...state.edits?.sources });
+const activeSources = () => Object.entries(allSources()).filter(([id]) => !state.edits?.removed?.includes(id));
+
+function openSource(link, shown, calc) {
+  const { source } = link;
+  const title = [source.name, source.date && day(source.date)].filter(Boolean).join(', ') + (link.q ? `: ${link.q}` : '') + (calc ? ` (${calc})` : '');
+  if (!source.pdf) return el('a', { href: sourceLink(link, source), target: '_blank', rel: 'noreferrer', title }, shown);
+  const url = pdfUrls.get(link.id);
+  return url ? el('a', { href: url, download: source.name, title }, shown) : el('span', { title: `${source.name} is not on this device` }, shown);
+}
+
+// ---- PDF files ----
+
+function pdfStore(mode, work) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('topic-news', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('pdfs');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('pdfs', mode);
+      const request = work(tx.objectStore('pdfs'));
+      tx.oncomplete = () => { db.close(); resolve(request.result); };
+      tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+async function keepPdf(id, blob) {
+  await pdfStore('readwrite', (s) => s.put(blob, id));
+  pdfUrls.set(id, URL.createObjectURL(blob));
+}
+
+async function loadPdfs() {
+  const ids = Object.entries(state.edits?.sources ?? {}).filter(([, s]) => s.pdf).map(([id]) => id);
+  for (const id of ids) {
+    try {
+      const blob = await pdfStore('readonly', (s) => s.get(id));
+      if (blob) pdfUrls.set(id, URL.createObjectURL(blob));
+    } catch { /* The table says that the file is not here. */ }
+  }
+  if (ids.length) render();
+}
+
+// ---- adding a source ----
+
+let serial = 0;
+const newId = () => `u${Date.now().toString(36)}${(serial++).toString(36)}`;
+
+function webAddress(text) {
+  let url;
+  try {
+    url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`);
+  } catch { /* reported below */ }
+  if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw new Error(`"${text}" is not a web address`);
+  return url.href;
+}
+
+function addLinks(text, name) {
+  const urls = text.split(/\s+/).filter(Boolean).map(webAddress);
+  const e = edits();
+  return urls.map((url) => {
+    let id = Object.entries(allSources()).find(([, s]) => s.url === url)?.[0];
+    if (id) e.removed = e.removed.filter((r) => r !== id);
+    else {
+      id = newId();
+      e.sources[id] = { url, name: (urls.length === 1 && name) || host(url), added: new Date().toISOString() };
+    }
+    return id;
+  });
+}
+
+async function addPdf(file, name) {
+  if (file.size > MAX_PDF) throw new Error('This PDF is larger than 25 MB. Add a link to it instead.');
+  if (await file.slice(0, 1024).text().then((t) => !t.includes('%PDF-'))) throw new Error('This file is not a PDF');
+  const id = newId();
+  try {
+    await keepPdf(id, new Blob([file], { type: 'application/pdf' }));
+  } catch {
+    throw new Error('This browser could not keep the PDF. Add a link to it instead.');
+  }
+  edits().sources[id] = { pdf: true, name: name || file.name, added: new Date().toISOString() };
+  return id;
+}
+
+// Not a <form>, because it is also used inside the row form.
+function sourceAdder(done) {
+  const links = el('textarea', { rows: 2, inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr' });
+  const name = el('input', { maxlength: 80, dir: 'auto' });
+  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf' });
+  const error = el('p', { class: 'error', role: 'alert' });
+  const add = async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    error.textContent = '';
+    try {
+      if (!links.value.trim() && !file.files[0]) throw new Error('Paste a link or choose a PDF');
+      const added = addLinks(links.value, name.value.trim());
+      if (file.files[0]) added.push(await addPdf(file.files[0], added.length ? '' : name.value.trim()));
+      save();
+      done(added);
+    } catch (err) {
+      error.textContent = err.message;
+    }
+    button.disabled = false;
+  };
+  return el('div', { class: 'adder' },
+    el('label', {}, 'Links', el('span', { class: 'hint' }, 'One per line. A link to a PDF works too.'), links),
+    el('label', {}, 'Or a PDF from this device', file),
+    el('label', {}, 'Name (optional)', name),
+    error,
+    el('button', { class: 'button', type: 'button', onclick: add }, 'Add source'));
+}
+
+// ---- the list of sources ----
+
+function sourcesScreen(topic) {
+  if (!state.dashboard) return missing();
+  show = 'dashboard'; // Where Back leads.
+  const e = edits();
+  const uses = {};
+  for (const row of tableRows(state.dashboard, { ...e, removed: [] })) {
+    for (const key of FIELDS) for (const link of row[key]?.links ?? []) uses[link.id] = (uses[link.id] ?? 0) + 1;
+  }
+  const count = (id) => (uses[id] ? `${uses[id]} ${uses[id] === 1 ? 'value' : 'values'}` : 'no values yet');
+  const change = (work) => () => { work(); save(); render(true); };
+  const item = (id, s, ...buttons) => el('li', {},
+    el('div', {}, openSource({ id, source: s }, s.title || s.name), el('span', { class: 'meta' }, [s.title && s.name, s.url && host(s.url) !== s.name && !s.title && host(s.url), s.pdf && (pdfUrls.has(id) ? 'PDF on this device' : 'PDF, not on this device'), s.date && day(s.date), count(id), e.sources[id] && 'yours'].filter(Boolean).join(' · '))),
+    el('div', {}, buttons));
+  const all = Object.entries(allSources()).sort(([a], [b]) => Boolean(e.sources[b]) - Boolean(e.sources[a]));
+  const removed = all.filter(([id]) => e.removed.includes(id));
+  const forget = (id) => {
+    delete e.sources[id];
+    e.removed = e.removed.filter((r) => r !== id);
+    for (const row of Object.values(e.rows)) for (const c of Object.values(row.cells)) c.links = c.links.filter((l) => l !== id);
+    URL.revokeObjectURL(pdfUrls.get(id));
+    pdfUrls.delete(id);
+    pdfStore('readwrite', (s) => s.delete(id)).catch(() => {});
+  };
+  const message = el('p', { role: 'status' });
+  return [
+    back(`#/topic/${topic.id}`, 'Dashboard'),
+    el('header', { class: 'top' }, el('h1', {}, 'Dashboard sources')),
+    el('h2', {}, 'Add a source'),
+    el('p', { class: 'hint' }, 'The page can\'t read numbers out of a link or PDF. After adding it, open a row with Edit, type the value and choose this source.'),
+    sourceAdder(() => render(true)),
+    el('h2', {}, `In use (${all.length - removed.length})`),
+    el('p', { class: 'hint' }, 'Removing a source hides the table\'s values that came only from it. Values you typed stay, without that link.'),
+    el('ul', { class: 'rows sourcelist' }, all.filter(([id]) => !e.removed.includes(id)).map(([id, s]) => item(id, s,
+      el('button', { class: 'link', type: 'button', 'aria-label': `Remove ${s.title || s.name}`, onclick: change(() => e.removed.push(id)) }, 'Remove')))),
+    removed.length > 0 && el('h2', {}, `Removed (${removed.length})`),
+    removed.length > 0 && el('ul', { class: 'rows sourcelist' }, removed.map(([id, s]) => item(id, s,
+      el('button', { class: 'link', type: 'button', 'aria-label': `Put back ${s.title || s.name}`, onclick: change(() => { e.removed = e.removed.filter((r) => r !== id); }) }, 'Put back'),
+      e.sources[id] && ' ', e.sources[id] && el('button', { class: 'link', type: 'button', onclick: change(() => forget(id)) }, 'Delete')))),
+    el('h2', {}, 'Backup'),
+    el('p', { class: 'hint' }, 'Your sources, rows, values, costs and PDFs are kept only in this browser. Save them to a file to keep them safe or to move them to another device.'),
+    el('div', { class: 'actions' }, el('button', { class: 'button quiet', type: 'button', onclick: () => exportEdits().catch((err) => { message.textContent = err.message; }) }, 'Save a backup')),
+    el('label', {}, 'Bring in a backup', el('input', { type: 'file', accept: '.json,application/json', onchange: async (ev) => {
+      try {
+        await importEdits(ev.target.files[0]);
+        render(true);
+        document.querySelector('.imported').textContent = 'The backup was added.';
+      } catch {
+        message.textContent = 'This file could not be read as a dashboard backup.';
+      }
+    } })),
+    message, el('p', { class: 'imported', role: 'status' }),
+  ];
+}
+
+// ---- backup ----
+
+async function exportEdits() {
+  const pdfs = {};
+  for (const [id, s] of Object.entries(edits().sources)) {
+    const blob = s.pdf && await pdfStore('readonly', (store) => store.get(id)).catch(() => null);
+    if (!blob) continue;
+    pdfs[id] = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(new Error(`${s.name} could not be read`));
+      reader.readAsDataURL(blob);
+    });
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'topic-news-dashboard', edits: edits(), costs: state.costs, pdfs })], { type: 'application/json' }));
+  const link = el('a', { href: url, download: `dashboard-backup-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60e3);
+}
+
+// Adds the backup to what is here. Where both have the same thing, the backup wins.
+async function importEdits(file) {
+  const data = JSON.parse(await file.text());
+  if (data.kind !== 'topic-news-dashboard') throw new Error('Not a backup');
+  const sources = {};
+  for (const [id, s] of Object.entries(data.edits.sources)) {
+    sources[id] = { name: String(s.name), added: s.added, ...(s.pdf ? { pdf: true } : { url: webAddress(s.url) }) };
+  }
+  const rows = {};
+  for (const [id, r] of Object.entries(data.edits.rows)) {
+    const cells = {};
+    for (const [key, c] of Object.entries(r.cells)) {
+      if (FIELDS.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String) };
+    }
+    rows[id] = { own: Boolean(r.own), version: VERSIONS.includes(r.version) ? r.version : 'Chinese', company: String(r.company), model: String(r.model), trim: String(r.trim), cells };
+  }
+  const removed = data.edits.removed.map(String);
+  for (const [id, content] of Object.entries(data.pdfs ?? {})) {
+    if (sources[id]?.pdf) await keepPdf(id, new Blob([Uint8Array.from(atob(content), (c) => c.charCodeAt(0))], { type: 'application/pdf' }));
+  }
+  const e = edits();
+  Object.assign(e.sources, sources);
+  Object.assign(e.rows, rows);
+  e.removed = [...new Set([...e.removed, ...removed])];
+  const costs = Object.entries(data.costs ?? {}).filter(([k, v]) => (k === 'price' ? v === 'msrp' || v === 'promo' : ['shipping', 'vat', 'clearance', 'egp'].includes(k) && v >= 0));
+  state.costs = { ...state.costs, ...Object.fromEntries(costs) };
+  save();
+}
+
+// ---- adding and editing a row ----
+
+const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'power', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold']);
+const latinDigits = (t) => t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/٬/g, ',');
+
+// What was typed, as it is stored: a number, a text, or null for nothing.
+function readValue(key, typed) {
+  const text = typed.trim();
+  if (!text) return null;
+  const plain = latinDigits(text);
+  const number = /^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(plain) ? Number(plain.replace(/,/g, '')) : null;
+  if (NUMBERS.has(key) && number != null) return number;
+  if (MONEY.has(key)) throw new Error(`${COLUMNS.find(([k]) => k === key)[1]} must be a number, such as 12,500`);
+  return key === 'year' || key === 'level' ? plain : text;
+}
+
+function rowScreen(topic, id) {
+  if (!state.dashboard) return missing();
+  show = 'dashboard'; // Where Back leads.
+  const rows = tableRows(state.dashboard, state.edits);
+  const row = id === 'new' ? null : rows.find((r) => r.id === id);
+  if (id !== 'new' && !row) return missing();
+  let usual = ''; // The source for every value typed here, unless another is chosen.
+  const fields = new Map();
+  const error = el('p', { class: 'error', role: 'alert' });
+
+  const picker = (label, onpick) => {
+    const select = el('select', { 'aria-label': label });
+    const slot = el('div', {});
+    const fill = (chosen = '') => {
+      select.replaceChildren(el('option', { value: '' }, label), ...activeSources().map(([sid, s]) => el('option', { value: sid }, s.title || s.name)), el('option', { value: 'new' }, 'New link or PDF…'));
+      select.value = chosen;
+    };
+    select.addEventListener('focus', () => fill(select.value));
+    select.addEventListener('change', () => {
+      slot.replaceChildren();
+      if (select.value === 'new') slot.append(sourceAdder((ids) => { slot.replaceChildren(); fill(); ids.forEach((s) => onpick(s, fill)); }));
+      else onpick(select.value, fill);
+    });
+    fill();
+    return [select, slot];
+  };
+
+  const field = ([key, label]) => {
+    const start = { v: null, cur: 'USD', links: [], copied: null };
+    const f = { key, start, links: null }; // links stays null until a source is added or removed here
+    const input = el('input', { name: key, dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300 });
+    const money = (key === 'msrp' || key === 'promo') && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
+    const chips = el('ul', { class: 'chips' });
+    const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
+    f.changed = () => input.value.trim() !== (start.v == null ? '' : String(start.v)) || Boolean(money && input.value.trim() && money.value !== start.cur);
+    f.now = () => f.links ?? (f.changed() ? (usual ? [usual] : []) : start.links);
+    f.read = () => ({ v: readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
+    f.draw = () => {
+      const sources = allSources();
+      more.hidden = !input.value.trim();
+      chips.replaceChildren(...(input.value.trim() ? f.now() : []).filter((s) => sources[s]).map((s) => el('li', {}, el('span', { dir: 'auto' }, sources[s].title || sources[s].name),
+        el('button', { class: 'link', type: 'button', 'aria-label': `Remove this source from ${label}`, onclick: () => { f.links = f.now().filter((l) => l !== s); f.draw(); } }, 'Remove'))));
+    };
+    f.set = (cell, copied) => {
+      Object.assign(start, { v: cell?.v ?? null, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
+      f.links = null;
+      input.value = start.v ?? '';
+      if (money) money.value = start.cur;
+      f.draw();
+    };
+    f.set(row?.[key]);
+    input.addEventListener('input', f.draw);
+    if (money) money.addEventListener('change', f.draw);
+    fields.set(key, f);
+    const base = row && !row.own && state.edits?.rows?.[id]?.cells?.[key];
+    return el('div', { class: 'field' },
+      el('label', {}, label, money ? el('span', { class: 'pair' }, input, money) : input), chips,
+      more,
+      base && el('button', { class: 'link', type: 'button', onclick: () => { delete state.edits.rows[id].cells[key]; save(); f.set(tableRows(state.dashboard, state.edits).find((r) => r.id === id)?.[key]); } }, 'Restore the original'));
+  };
+
+  const name = (key, label) => el('label', {}, label, el('input', { name: key, dir: 'auto', maxlength: 80, required: true, value: row?.[key] ?? '' }));
+  const columns = COLUMNS.filter(([key]) => FIELDS.includes(key)).map(field);
+  const submit = (event) => {
+    event.preventDefault();
+    const form = Object.fromEntries(new FormData(event.target));
+    try {
+      const names = Object.fromEntries(['company', 'model', 'trim'].map((key) => [key, form[key].trim()]));
+      for (const [key, value] of Object.entries(names)) if (!value) throw new Error(`Fill in the ${key}`);
+      const e = edits();
+      const saved = e.rows[id];
+      const cells = { ...saved?.cells };
+      let filled = 0;
+      for (const f of fields.values()) {
+        const cell = f.read();
+        if (cell.v != null) filled++;
+        if (row && !f.changed() && !f.links) continue;
+        if (cell.v == null && (!row || row.own)) delete cells[f.key];
+        else cells[f.key] = cell;
+      }
+      if (!filled) throw new Error('Fill in at least one value');
+      const target = row ? id : newId();
+      e.rows[target] = { own: !row || row.own, version: form.version, ...names, cells };
+      save();
+      // Make sure that the row can be seen in the table.
+      Object.assign(picks, { company: names.company, model: names.model, year: '', version: '' });
+      show = 'dashboard';
+      location.hash = `#/topic/${topic.id}`;
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  };
+  const undo = (label, text) => el('details', { class: 'danger' }, el('summary', {}, label), el('p', {}, text),
+    el('button', { class: 'button red', type: 'button', onclick: () => { delete edits().rows[id]; picks.version = ''; save(); location.hash = `#/topic/${topic.id}`; } }, label));
+
+  return [
+    back(`#/topic/${topic.id}`, 'Dashboard'),
+    el('header', { class: 'top' }, el('h1', {}, row ? 'Edit row' : 'Add a row')),
+    el('form', { class: 'form', onsubmit: submit, novalidate: true },
+      !row && el('label', {}, 'Start from a copy (optional)', el('span', { class: 'hint' }, 'Copies the specs with their sources, but not the prices or launch date. Check them, because another version can differ.'),
+        el('select', { onchange: (e) => {
+          const from = rows.find((r) => r.id === e.target.value);
+          const form = e.target.form;
+          for (const key of ['company', 'model', 'trim']) form.elements[key].value = from?.[key] ?? '';
+          for (const f of fields.values()) f.set(['msrp', 'promo', 'launch'].includes(f.key) ? null : from?.[f.key], from && `${from.version} ${from.trim}`);
+        } }, el('option', { value: '' }, 'Empty row'), rows.map((r) => el('option', { value: r.id }, `${r.model} ${r.trim} (${[r.version, r.year?.v].filter(Boolean).join(', ')})`)))),
+      el('label', {}, 'Version', el('select', { name: 'version' }, VERSIONS.map((v) => el('option', { value: v, selected: (row?.version ?? 'Global') === v }, v)))),
+      name('company', 'Company'), name('model', 'Model'), name('trim', 'Official trim'),
+      el('div', { class: 'field' }, el('strong', {}, 'Source for the values you type'), el('span', { class: 'hint' }, 'Used for every value you add or change below, unless you choose another one there.'),
+        picker('No source', (s, fill) => { usual = s; fill(s); for (const f of fields.values()) f.draw(); })),
+      columns,
+      error,
+      el('button', { class: 'button' }, 'Save row')),
+    row?.own && undo('Delete this row', "This removes your row. It can't be undone."),
+    row && !row.own && row.edited && undo('Restore the original row', 'This removes all your changes to this row.'),
+  ];
+}
