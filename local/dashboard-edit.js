@@ -238,7 +238,7 @@ async function importEdits(file) {
 
 // ---- adding and editing a row ----
 
-const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'power', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold']);
+const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'power', 'topspeed', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold', 'driverscreen', 'centerscreen', 'wireless', 'cameras']);
 const latinDigits = (t) => t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/٬/g, ',');
 
 // What was typed, as it is stored: a number, a range of numbers, a text, or null for nothing.

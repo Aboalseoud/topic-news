@@ -19,7 +19,7 @@ const topicId = (name) => crypto.createHash('sha256').update(name).digest('hex')
 // The rows read by the job, without the cars that were checked by hand.
 export function automaticRows(dashboard) {
   const { checked, articles } = JSON.parse(read('../cars.json'));
-  const byHand = new Set(Object.values(dashboard.sources).map((s) => s.url));
+  const byHand = new Set(Object.values(dashboard.sources).filter((s) => !s.aside).map((s) => s.url));
   const known = new Set(dashboard.rows.map((r) => `${r.model}|${r.year?.v}`.toLowerCase()));
   const sources = {};
   const cite = (c) => {
@@ -29,8 +29,9 @@ export function automaticRows(dashboard) {
     c.s = id;
   };
   const rows = specTable(Object.entries(articles).map(([url, a]) => ({ url, ...a })))
-    .filter((r) => !known.has(`${r.model}|${r.year.v}`.toLowerCase()) && !Object.values(r).some((c) => c?.s && byHand.has(c.s)));
-  for (const row of rows) for (const c of Object.values(row)) if (c?.s) [c, ...(c.more ?? [])].forEach(cite);
+    .filter((r) => !known.has(`${r.model}|${r.year.v}`.toLowerCase()) && !r.from.some((url) => byHand.has(url)));
+  for (const row of rows) delete row.from;
+  for (const row of rows) for (const c of Object.values(row)) if (c?.s) cite(c);
   return { updated: checked, rows, sources };
 }
 const SITE_NAMES = { 'cnevpost.com': 'CnEVPost', 'carnewschina.com': 'CarNewsChina' };

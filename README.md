@@ -47,11 +47,15 @@ there that say it. It is filled in by hand from the articles, and `npm test` che
 against the collected articles. `reviewed` is the date up to which articles have been read.
 
 `cars.json` holds what the job read by itself from launch articles (`local/cars.mjs`, with the rules in
-`lib/specs.js`). Rows in `dashboard.json` win over it. Each article is read once, so after changing the
+`lib/specs.js`): one row for each trim. A value that differs by trim, where the article does not say
+which trim has which, is shown as not stated, with the article's values beside it. Rows in `dashboard.json` win over it. Each article is read once, so after changing the
 rules, remove an article from `cars.json` to have it read again.
 
 The person's own rows, values and sources stay in their browser (`local/dashboard-edit.js`) and are
 laid over `dashboard.json`, so a new version of the file keeps them.
+
+**Share this view** makes a link that holds the filters, the order and changed costs. The person's own rows and
+values are not in it.
 
 ## Updates on GitHub
 

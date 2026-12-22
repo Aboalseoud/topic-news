@@ -116,6 +116,19 @@
    "date": "2026-12-22",
    "title": "BYD Qin Plus EV specification table",
    "official": true
+  },
+  "l5c": {
+   "url": "https://carnewschina.com/2026/12/17/volkswagen-id-aura-l5-electric-liftback-launched-in-china-from-16400-usd/",
+   "name": "CarNewsChina",
+   "date": "2026-12-17",
+   "title": "Volkswagen ID. Aura L5 electric liftback launched in China from 16,400 USD"
+  },
+  "a10s": {
+   "url": "https://cnevpost.com/2026/10/18/leapmotor-launches-a10s/",
+   "name": "CnEVPost",
+   "date": "2026-10-18",
+   "title": "Leapmotor launches A10s with LiDAR for about $13,800",
+   "aside": true
   }
  },
  "rows": [
@@ -135,7 +148,7 @@
     "q": "1 variant with a 301-km range"
    },
    "battery": {
-    "v": 32.0,
+    "v": 32,
     "s": "yu27",
     "q": "battery capacities of 32 kWh and 45.12 kWh"
    },
@@ -213,6 +226,26 @@
     "v": "heat pump, V2L power output, 360° cameras, 10.1-inch screen",
     "s": "b27",
     "q": "配置表"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "b27",
+    "q": "8.8英寸全液晶仪表: ●"
+   },
+   "centerscreen": {
+    "v": 10.1,
+    "s": "b27",
+    "q": "10.1英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "No",
+    "s": "b27",
+    "q": "哨兵模式: —"
+   },
+   "wireless": {
+    "v": "No",
+    "s": "b27",
+    "q": "50W手机无线充电（风冷）: —"
    }
   },
   {
@@ -310,6 +343,26 @@
     "v": "heat pump, V2L power output, 360° cameras, 10.1-inch screen",
     "s": "b27",
     "q": "配置表"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "b27",
+    "q": "8.8英寸全液晶仪表: ●"
+   },
+   "centerscreen": {
+    "v": 10.1,
+    "s": "b27",
+    "q": "10.1英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "No",
+    "s": "b27",
+    "q": "哨兵模式: —"
+   },
+   "wireless": {
+    "v": "No",
+    "s": "b27",
+    "q": "50W手机无线充电（风冷）: —"
    }
   },
   {
@@ -407,6 +460,26 @@
     "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, sentry mode",
     "s": "b27",
     "q": "配置表"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "b27",
+    "q": "8.8英寸全液晶仪表: ●"
+   },
+   "centerscreen": {
+    "v": 12.8,
+    "s": "b27",
+    "q": "12.8英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "哨兵模式: ●"
+   },
+   "wireless": {
+    "v": "No",
+    "s": "b27",
+    "q": "50W手机无线充电（风冷）: —"
    }
   },
   {
@@ -504,6 +577,26 @@
     "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, sentry mode",
     "s": "b27",
     "q": "配置表"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "b27",
+    "q": "8.8英寸全液晶仪表: ●"
+   },
+   "centerscreen": {
+    "v": 12.8,
+    "s": "b27",
+    "q": "12.8英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "哨兵模式: ●"
+   },
+   "wireless": {
+    "v": "No",
+    "s": "b27",
+    "q": "50W手机无线充电（风冷）: —"
    }
   },
   {
@@ -601,6 +694,26 @@
     "v": "heat pump, V2L power output, 360° cameras, 12.8-inch screen, panoramic roof, 50 W wireless charging, sentry mode",
     "s": "b27",
     "q": "配置表"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "b27",
+    "q": "8.8英寸全液晶仪表: ●"
+   },
+   "centerscreen": {
+    "v": 12.8,
+    "s": "b27",
+    "q": "12.8英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "哨兵模式: ●"
+   },
+   "wireless": {
+    "v": 50,
+    "s": "b27",
+    "q": "50W手机无线充电（风冷）: ●"
    }
   },
   {
@@ -674,6 +787,16 @@
     "v": "10.1-inch screen, remote control, OTA updates",
     "s": "yu25",
     "q": "10.1-inch central control screen"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "yu25",
+    "q": "an 8.8-inch instrument panel"
+   },
+   "centerscreen": {
+    "v": 10.1,
+    "s": "yu25",
+    "q": "10.1-inch central control screen"
    }
   },
   {
@@ -742,6 +865,11 @@
     "v": "8-inch head-up display, wireless charging, NFC key",
     "s": "yu24o",
     "q": "an 8-inch W-HUD"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "yu24n",
+    "q": "8.8-inch LCD instrument cluster"
    }
   },
   {
@@ -810,6 +938,11 @@
     "v": "8-inch head-up display, wireless charging, NFC key",
     "s": "yu24o",
     "q": "an 8-inch W-HUD"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "yu24n",
+    "q": "8.8-inch LCD instrument cluster"
    }
   },
   {
@@ -893,6 +1026,21 @@
     "v": "AEB, lane keeping, adaptive cruise",
     "s": "yu24t",
     "q": "autonomous emergency braking, lane-keeping assist, and adaptive cruise"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "yu24t",
+    "q": "8.8-inch LCD instrument cluster"
+   },
+   "centerscreen": {
+    "v": 12.8,
+    "s": "yu24t",
+    "q": "12.8-inch rotating center screen"
+   },
+   "wireless": {
+    "v": "Yes",
+    "s": "yu24t",
+    "q": "wireless charging pad"
    }
   },
   {
@@ -954,6 +1102,21 @@
    },
    "other": {
     "v": "head-up display, 15 W wireless charging, digital key",
+    "s": "yu24vn",
+    "q": "15W mobile phone wireless charging panel"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "yu24vn",
+    "q": "8.8-inch LCD instrument panel"
+   },
+   "centerscreen": {
+    "v": 10.1,
+    "s": "yu24vn",
+    "q": "10.1-inch central control screen"
+   },
+   "wireless": {
+    "v": 15,
     "s": "yu24vn",
     "q": "15W mobile phone wireless charging panel"
    }
@@ -1067,6 +1230,31 @@
     "v": "rear-wheel drive, 170 km/h top speed, 5-link rear suspension",
     "s": "qin",
     "q": "5-link independent rear suspension"
+   },
+   "topspeed": {
+    "v": 170,
+    "s": "qin",
+    "q": "top speed of 170 km/h"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "bqin",
+    "q": "8.8英寸智能悬浮仪表: ●"
+   },
+   "centerscreen": {
+    "v": 12.8,
+    "s": "bqin",
+    "q": "12.8英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "哨兵模式: ●"
+   },
+   "wireless": {
+    "v": "No",
+    "s": "bqin",
+    "q": "前排50W手机无线快充（带风冷）: —"
    }
   },
   {
@@ -1175,6 +1363,31 @@
     "v": "rear-wheel drive, 170 km/h top speed, 5-link rear suspension",
     "s": "qin",
     "q": "5-link independent rear suspension"
+   },
+   "topspeed": {
+    "v": 170,
+    "s": "qin",
+    "q": "top speed of 170 km/h"
+   },
+   "driverscreen": {
+    "v": 8.8,
+    "s": "bqin",
+    "q": "8.8英寸智能悬浮仪表: ●"
+   },
+   "centerscreen": {
+    "v": 15.6,
+    "s": "bqin",
+    "q": "15.6英寸中控屏: ●"
+   },
+   "sentry": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "哨兵模式: ●"
+   },
+   "wireless": {
+    "v": 50,
+    "s": "bqin",
+    "q": "前排50W手机无线快充（带风冷）: ●"
    }
   },
   {
@@ -1189,12 +1402,14 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "403 or 505",
+    "v": null,
+    "differs": "403 / 505",
     "s": "a10",
     "q": "403 kilometers and 505 kilometers"
    },
    "battery": {
-    "v": "39.8 or 53",
+    "v": null,
+    "differs": "39.8 / 53",
     "s": "a10",
     "q": "39.8 kWh and 53 kWh"
    },
@@ -1239,6 +1454,16 @@
     "v": "14.6-inch screen, 8.88-inch instrument display",
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "driverscreen": {
+    "v": 8.88,
+    "s": "a10",
+    "q": "8.88-inch instrument cluster"
+   },
+   "centerscreen": {
+    "v": 14.6,
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
    }
   },
   {
@@ -1253,12 +1478,14 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "403 or 505",
+    "v": null,
+    "differs": "403 / 505",
     "s": "a10",
     "q": "403 kilometers and 505 kilometers"
    },
    "battery": {
-    "v": "39.8 or 53",
+    "v": null,
+    "differs": "39.8 / 53",
     "s": "a10",
     "q": "39.8 kWh and 53 kWh"
    },
@@ -1303,6 +1530,16 @@
     "v": "14.6-inch screen, 8.88-inch instrument display",
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "driverscreen": {
+    "v": 8.88,
+    "s": "a10",
+    "q": "8.88-inch instrument cluster"
+   },
+   "centerscreen": {
+    "v": 14.6,
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
    }
   },
   {
@@ -1317,12 +1554,14 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "403 or 505",
+    "v": null,
+    "differs": "403 / 505",
     "s": "a10",
     "q": "403 kilometers and 505 kilometers"
    },
    "battery": {
-    "v": "39.8 or 53",
+    "v": null,
+    "differs": "39.8 / 53",
     "s": "a10",
     "q": "39.8 kWh and 53 kWh"
    },
@@ -1367,6 +1606,16 @@
     "v": "14.6-inch screen, 8.88-inch instrument display",
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "driverscreen": {
+    "v": 8.88,
+    "s": "a10",
+    "q": "8.88-inch instrument cluster"
+   },
+   "centerscreen": {
+    "v": 14.6,
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
    }
   },
   {
@@ -1381,12 +1630,12 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "403 or 505",
-    "s": "a10",
-    "q": "403 kilometers and 505 kilometers"
+    "v": 505,
+    "s": "a10s",
+    "q": "previously top-trim 505 LiDAR variant"
    },
    "battery": {
-    "v": "39.8 or 53",
+    "v": 53,
     "s": "a10",
     "q": "39.8 kWh and 53 kWh"
    },
@@ -1436,6 +1685,16 @@
     "v": "Memory parking",
     "s": "a10",
     "q": "memory parking functions"
+   },
+   "driverscreen": {
+    "v": 8.88,
+    "s": "a10",
+    "q": "8.88-inch instrument cluster"
+   },
+   "centerscreen": {
+    "v": 14.6,
+    "s": "a10",
+    "q": "14.6-inch 2.5K resolution floating central control screen"
    }
   },
   {
@@ -1742,6 +2001,11 @@
     "v": "900 V, dual-chamber air suspension, all-wheel drive, 5 seats",
     "s": "wey",
     "q": "dual-chamber air suspension"
+   },
+   "centerscreen": {
+    "v": 17.3,
+    "s": "wey",
+    "q": "dual 17.3-inch connected screens"
    }
   },
   {
@@ -1817,6 +2081,11 @@
     "v": "900 V, dual-chamber air suspension, rear-wheel steering, 6 seats",
     "s": "wey",
     "q": "10-degree bidirectional rear-wheel steering"
+   },
+   "centerscreen": {
+    "v": 29.6,
+    "s": "wey",
+    "q": "29.6-inch 6.4K integrated full-width display"
    }
   },
   {
@@ -1905,6 +2174,11 @@
     "v": "4 seats, 900 V, 40-inch projection screen",
     "s": "z009",
     "q": "40-inch projection screen"
+   },
+   "topspeed": {
+    "v": 220,
+    "s": "z009",
+    "q": "top speed of 220 km/h"
    }
   },
   {
@@ -1969,6 +2243,11 @@
     "v": "4 seats, 900 V, 40-inch projection screen",
     "s": "z009",
     "q": "40-inch projection screen"
+   },
+   "topspeed": {
+    "v": 220,
+    "s": "z009",
+    "q": "top speed of 220 km/h"
    }
   },
   {
@@ -2032,6 +2311,11 @@
     "v": "4 seats, 900 V, 40-inch projection screen",
     "s": "z009",
     "q": "40-inch projection screen"
+   },
+   "topspeed": {
+    "v": 220,
+    "s": "z009",
+    "q": "top speed of 220 km/h"
    }
   },
   {
@@ -2102,6 +2386,26 @@
     "v": "L2",
     "s": "l5",
     "q": "supports Level 2 driver assistance"
+   },
+   "topspeed": {
+    "v": 175,
+    "s": "l5c",
+    "q": "top speed of 175 km/h"
+   },
+   "driverscreen": {
+    "v": 10.25,
+    "s": "l5c",
+    "q": "10.25-inch digital instrument cluster"
+   },
+   "centerscreen": {
+    "v": 15.6,
+    "s": "l5c",
+    "q": "15.6-inch 2.5K central touchscreen"
+   },
+   "wireless": {
+    "v": 50,
+    "s": "l5c",
+    "q": "50W ventilated wireless phone charging"
    }
   },
   {
@@ -2156,6 +2460,26 @@
     "s": "l5",
     "q": "limited-time promotional prices of 109,900 yuan, 119,900 yuan, and 129,900 yuan",
     "calc": "119,900 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "topspeed": {
+    "v": 175,
+    "s": "l5c",
+    "q": "top speed of 175 km/h"
+   },
+   "driverscreen": {
+    "v": 10.25,
+    "s": "l5c",
+    "q": "10.25-inch digital instrument cluster"
+   },
+   "centerscreen": {
+    "v": 15.6,
+    "s": "l5c",
+    "q": "15.6-inch 2.5K central touchscreen"
+   },
+   "wireless": {
+    "v": 50,
+    "s": "l5c",
+    "q": "50W ventilated wireless phone charging"
    }
   },
   {
@@ -2232,6 +2556,26 @@
     "v": "Yes",
     "s": "l5",
     "q": "a range of parking assistance features"
+   },
+   "topspeed": {
+    "v": 175,
+    "s": "l5c",
+    "q": "top speed of 175 km/h"
+   },
+   "driverscreen": {
+    "v": 10.25,
+    "s": "l5c",
+    "q": "10.25-inch digital instrument cluster"
+   },
+   "centerscreen": {
+    "v": 15.6,
+    "s": "l5c",
+    "q": "15.6-inch 2.5K central touchscreen"
+   },
+   "wireless": {
+    "v": 50,
+    "s": "l5c",
+    "q": "50W ventilated wireless phone charging"
    }
   },
   {
@@ -2246,7 +2590,7 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "v": "715 (661 with optional all-wheel drive)",
     "s": "m7",
     "q": "up to 715 km and 661 km"
    },
@@ -2291,6 +2635,16 @@
     "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
     "s": "m7",
     "q": "16.1-inch central touchscreen"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
    }
   },
   {
@@ -2305,7 +2659,7 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "v": "715 (661 with optional all-wheel drive)",
     "s": "m7",
     "q": "up to 715 km and 661 km"
    },
@@ -2350,6 +2704,16 @@
     "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
     "s": "m7",
     "q": "16.1-inch central touchscreen"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
    }
   },
   {
@@ -2364,7 +2728,7 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "v": "715 (661 with optional all-wheel drive)",
     "s": "m7",
     "q": "up to 715 km and 661 km"
    },
@@ -2414,6 +2778,16 @@
     "v": "Yes, 4 units",
     "s": "m7",
     "q": "equipped with 4 LiDAR units"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
    }
   },
   {
@@ -2428,7 +2802,7 @@
     "calc": "launch year"
    },
    "range": {
-    "v": "up to 715 (rear drive), 661 (all-wheel)",
+    "v": "715 (661 with optional all-wheel drive)",
     "s": "m7",
     "q": "up to 715 km and 661 km"
    },
@@ -2478,6 +2852,301 @@
     "v": "Yes, 4 units",
     "s": "m7",
     "q": "equipped with 4 LiDAR units"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (range extender)",
+   "trim": "Max, 5 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 350",
+    "s": "m7",
+    "q": "CLTC battery range of up to 350 km"
+   },
+   "battery": {
+    "v": 56,
+    "s": "m7",
+    "q": "56 kWh lithium iron phosphate (LFP) battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 43210,
+    "yuan": 289800,
+    "s": "m7",
+    "q": "289,800 yuan ($43,210)"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (range extender)",
+   "trim": "Max, 6 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 350",
+    "s": "m7",
+    "q": "CLTC battery range of up to 350 km"
+   },
+   "battery": {
+    "v": 56,
+    "s": "m7",
+    "q": "56 kWh lithium iron phosphate (LFP) battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 46192,
+    "yuan": 309800,
+    "s": "m7",
+    "q": "the BEV version costs 20,000 yuan more than its EREV counterpart",
+    "calc": "309,800 yuan at the rate in the article, from the price steps it gives"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (range extender)",
+   "trim": "Ultra, 5 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 350",
+    "s": "m7",
+    "q": "CLTC battery range of up to 350 km"
+   },
+   "battery": {
+    "v": 56,
+    "s": "m7",
+    "q": "56 kWh lithium iron phosphate (LFP) battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 49174,
+    "yuan": 329800,
+    "s": "m7",
+    "q": "the BEV version costs 20,000 yuan more than its EREV counterpart",
+    "calc": "329,800 yuan at the rate in the article, from the price steps it gives"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "lidar": {
+    "v": "Yes, 4 units",
+    "s": "m7",
+    "q": "equipped with 4 LiDAR units"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   }
+  },
+  {
+   "version": "Chinese",
+   "company": "Aito",
+   "model": "M7 (range extender)",
+   "trim": "Ultra, 6 seats",
+   "year": {
+    "v": "2026",
+    "s": "m7",
+    "q": "launched the new M7 SUV on December 15",
+    "calc": "launch year"
+   },
+   "range": {
+    "v": "up to 350",
+    "s": "m7",
+    "q": "CLTC battery range of up to 350 km"
+   },
+   "battery": {
+    "v": 56,
+    "s": "m7",
+    "q": "56 kWh lithium iron phosphate (LFP) battery"
+   },
+   "launch": {
+    "v": "2026-12-15",
+    "s": "m7",
+    "q": "on December 15"
+   },
+   "msrp": {
+    "v": 52156,
+    "yuan": 349800,
+    "s": "m7",
+    "q": "priced between 289,800 yuan and 349,800 yuan",
+    "calc": "349,800 yuan at the rate in the article"
+   },
+   "size": {
+    "v": "5,080 × 1,999 × 1,780",
+    "s": "m7",
+    "q": "5,080 mm in length, 1,999 mm in width and 1,780 mm in height"
+   },
+   "wheelbase": {
+    "v": 3030,
+    "s": "m7",
+    "q": "wheelbase of 3,030 mm"
+   },
+   "adas": {
+    "v": "Huawei Qiankun ADS 5",
+    "s": "m7",
+    "q": "Qiankun ADS 5 system"
+   },
+   "level": {
+    "v": "Designed for L3",
+    "s": "m7",
+    "q": "designed for Level 3 autonomous driving"
+   },
+   "other": {
+    "v": "800 V, 16.1-inch screen, 16-inch passenger screen",
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
+   },
+   "lidar": {
+    "v": "Yes, 4 units",
+    "s": "m7",
+    "q": "equipped with 4 LiDAR units"
+   },
+   "driverscreen": {
+    "v": 12.3,
+    "s": "m7",
+    "q": "12.3-inch instrument display"
+   },
+   "centerscreen": {
+    "v": 16.1,
+    "s": "m7",
+    "q": "16.1-inch central touchscreen"
    }
   },
   {
@@ -2558,6 +3227,11 @@
     "s": "ls9",
     "q": "official guide prices of 339,800 yuan to 389,800 yuan",
     "calc": "339,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "centerscreen": {
+    "v": 30,
+    "s": "ls9",
+    "q": "30-inch 6K continuous display"
    }
   },
   {
@@ -2632,6 +3306,11 @@
     "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
     "s": "ls9",
     "q": "24-degree bidirectional rear-wheel steering"
+   },
+   "centerscreen": {
+    "v": 30,
+    "s": "ls9",
+    "q": "30-inch 6K continuous display"
    }
   },
   {
@@ -2706,6 +3385,11 @@
     "v": "petrol range extender, 6 seats, 24° rear-wheel steering, air suspension",
     "s": "ls9",
     "q": "24-degree bidirectional rear-wheel steering"
+   },
+   "centerscreen": {
+    "v": 30,
+    "s": "ls9",
+    "q": "30-inch 6K continuous display"
    }
   },
   {
@@ -2787,6 +3471,11 @@
     "s": "ls9",
     "q": "official guide prices of 339,800 yuan to 389,800 yuan",
     "calc": "389,800 yuan at 6.7087 yuan per dollar, the rate in the article"
+   },
+   "centerscreen": {
+    "v": 30,
+    "s": "ls9",
+    "q": "30-inch 6K continuous display"
    }
   }
  ]

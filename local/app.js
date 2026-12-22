@@ -343,6 +343,7 @@ function render(force) {
   const topic = state.topics.find((t) => t.id === id);
   // A finished check must not wipe a form that is being filled in.
   if (screen === location.hash && ['new', 'edit', 'row', 'sources'].includes(page) && !force) return;
+  if (page === 'topic' && topic && rest && openView(rest)) show = 'dashboard';
   const view = !page ? home() : page === 'new' ? formScreen() : !topic ? missing()
     : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
   const changed = screen !== location.hash;

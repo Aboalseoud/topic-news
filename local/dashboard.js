@@ -3,10 +3,10 @@
 
 const COLUMNS = [
   ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
-  ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
+  ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'],
-  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
-  ['tpms', 'Tire-pressure monitoring'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
+  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
+  ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
 ];
 const NAMES = ['version', 'company', 'model', 'trim'];
@@ -47,7 +47,8 @@ function tableRows(data, edits) {
   };
   return [
     ...data.rows.map((r) => build(rowId(r), r, mine[rowId(r)])),
-    ...Object.entries(mine).filter(([id, r]) => r.own && !known.has(id)).map(([id, r]) => build(id, null, r)),
+    // Also changes to a row that the update job has since replaced.
+    ...Object.entries(mine).filter(([id, r]) => !known.has(id) && (r.own || Object.values(r.cells).some((c) => c.v != null))).map(([id, r]) => build(id, null, r)),
   ].filter(Boolean);
 }
 
@@ -72,16 +73,18 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'fridge', 'lidar', 'valet', 'parking', 'tpms', 'seats', 'massage'];
-const LIMITS = ['range', 'battery', 'total', 'trunkfold', 'trunk', 'frunk'];
+const CHECKS = ['version', 'year', 'company', 'model', 'fridge', 'lidar', 'sentry', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const LIMITS = ['range', 'battery', 'topspeed', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy'];
-const picks = { checks: {}, limits: {}, sort: null, left: 0, top: 0 };
+const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
+const picks = { checks: {}, limits: {}, sort: null, costs: {}, view: null, left: 0, top: 0, shown: PAGE };
 const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
 
 // The checkbox that a row belongs to.
 function choiceOf(row, key) {
   if (NAMES.includes(key)) return row[key];
   const value = row[key]?.v;
+  if (row[key]?.differs) return 'Some trims';
   if (value == null) return 'Not stated';
   const text = String(value);
   if (key === 'year') return text;
@@ -101,7 +104,7 @@ function span(row, key, costs) {
     return total == null ? null : [total, total];
   }
   const c = row[key];
-  if (!c) return null;
+  if (c?.v == null) return null;
   if (/^(?:no|none)\b/i.test(c.v)) return [0, 0];
   if (typeof c.v === 'number') return [c.v, c.to ?? c.v];
   const found = String(c.v).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g)?.map(Number);
@@ -165,7 +168,79 @@ function rateNote(redraw) {
 
 // The rows checked by hand, then the ones that the update job read by itself.
 const dashboardData = () => ({ ...state.dashboard, rows: [...state.dashboard.rows, ...(state.auto?.rows ?? [])], sources: { ...state.auto?.sources, ...state.dashboard.sources } });
-const currentCosts = () => ({ ...state.dashboard.costs, egp: state.rate?.egp, ...state.costs });
+const currentCosts = () => ({ ...state.dashboard.costs, egp: state.rate?.egp, ...state.costs, ...picks.costs });
+
+// ---- sharing a view ----
+
+const SITE = 'https://aboalseoud.github.io/topic-news/topic-news.html';
+const SHARED_COSTS = ['shipping', 'vat', 'clearance'];
+
+// The filters, the order and changed costs, as they are written in a link.
+function viewText(picked, costs, usual) {
+  const out = new URLSearchParams({ view: 1 });
+  for (const [key, chosen] of Object.entries(picked.checks)) for (const value of chosen) out.append(key, value);
+  for (const [key, limit] of Object.entries(picked.limits)) for (const side of ['min', 'max']) if (limit[side] != null) out.append(`${side}.${key}`, limit[side]);
+  if (picked.sort) out.append(picked.sort.down ? 'highest' : 'lowest', picked.sort.key);
+  for (const key of SHARED_COSTS) if (costs[key] !== usual[key]) out.append(`cost.${key}`, costs[key]);
+  if (costs.price === 'msrp') out.append('cost.price', 'msrp');
+  return String(out);
+}
+
+// Anyone can write such a link, so only known columns and real numbers count.
+function readView(text) {
+  const from = new URLSearchParams(text);
+  const number = (key) => {
+    const typed = from.get(key);
+    return typed && Number.isFinite(Number(typed)) && Number(typed) >= 0 ? Number(typed) : null;
+  };
+  const view = { checks: {}, limits: {}, sort: null, costs: {} };
+  for (const key of CHECKS) if (from.has(key)) view.checks[key] = from.getAll(key);
+  for (const key of LIMITS) {
+    const [min, max] = [number(`min.${key}`), number(`max.${key}`)];
+    if (min != null || max != null) view.limits[key] = { min, max };
+  }
+  for (const side of ['lowest', 'highest']) if (SORTS.includes(from.get(side))) view.sort = { key: from.get(side), down: side === 'highest' };
+  for (const key of SHARED_COSTS) if (number(`cost.${key}`) != null) view.costs[key] = number(`cost.${key}`);
+  if (from.get('cost.price') === 'msrp') view.costs.price = 'msrp';
+  return view;
+}
+
+// Opens the view in a link once, so that later changes are not undone.
+function openView(text) {
+  if (picks.view === text) return false;
+  Object.assign(picks, readView(text), { view: text, left: 0, top: 0, shown: PAGE });
+  return true;
+}
+
+function openShare(topic) {
+  const page = location.protocol === 'https:' ? location.href.split('#')[0] : SITE;
+  const link = `${page}#/topic/${topic.id}/${viewText(picks, currentCosts(), state.dashboard.costs)}`;
+  const field = el('input', { type: 'text', readOnly: true, value: link, dir: 'ltr', 'aria-label': 'Link to this view', onfocus: (e) => e.target.select() });
+  const status = el('p', { class: 'hint', role: 'status' });
+  const own = Object.keys(state.edits?.rows ?? {}).length > 0 || state.edits?.removed?.length > 0;
+  const dialog = el('dialog', { class: 'choices', 'aria-label': 'Share this view' });
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      status.textContent = 'Link copied.';
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = 'Press and hold the link, or press Ctrl+C, to copy it.';
+    }
+  };
+  dialog.append(el('h2', {}, 'Share this view'),
+    el('p', { class: 'hint' }, 'Anyone with this link sees the dashboard with your filters, order and costs. They can change them without changing yours.'),
+    own ? el('p', { class: 'hint' }, 'Rows, values and sources that you added or changed are only in your browser, so they are not in the link.') : '',
+    field, status,
+    el('div', { class: 'actions' }, el('button', { class: 'button', type: 'button', onclick: copy }, 'Copy link'),
+      navigator.share ? el('button', { class: 'button quiet', type: 'button', onclick: () => navigator.share({ title: `${topic.name} dashboard`, url: link }).catch(() => {}) }, 'Send…') : '',
+      el('button', { class: 'button quiet', type: 'button', onclick: () => dialog.close() }, 'Close')));
+  dialog.addEventListener('close', () => { dialog.remove(); document.getElementById('share-view')?.focus({ preventScroll: true }); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.body.append(dialog);
+  dialog.showModal();
+}
 
 function openChoices(key, redraw) {
   const dialog = el('dialog', { class: 'choices', 'aria-label': `Filter by ${labelOf(key)}` });
@@ -224,6 +299,7 @@ function dashboardView(topic, redraw) {
     const n = Number(e.target.value);
     if (e.target.value !== '' && (key === 'egp' ? n > 0 : n >= 0)) {
       state.costs = { ...state.costs, [key]: n };
+      delete picks.costs[key];
       save();
     }
   }, onchange: () => setTimeout(redraw) })); // After the focus has moved on.
@@ -237,6 +313,11 @@ function dashboardView(topic, redraw) {
     }
     const c = row[key];
     if (!c) return el('td', {}, el('span', { class: 'none' }, 'Not stated'));
+    // The article gives the values, but not which trim has which.
+    if (c.differs) {
+      const link = c.links.map((l) => ({ ...l, source: sources[l.id] })).find((l) => l.source);
+      return el('td', { dir: 'auto' }, el('small', {}, 'Not stated for this trim. ', link && openSource(link, /^on some/.test(c.differs) ? 'Article: on some trims' : `Article: ${c.differs}`)));
+    }
     const usd = MONEY.has(key) ? inUsd(c, costs) : null;
     const shown = key === 'launch' ? day(c.v) : c.cur === 'EGP' ? `${amount(c.v)} EGP` : MONEY.has(key) ? `${c.from ? 'from ' : ''}${amount(c.v)}` : typeof c.v === 'number' ? [c.v, c.to].filter((n) => n != null).map((n) => n.toLocaleString('en-US')).join('–') : c.v;
     const [first, ...more] = c.links.map((l) => ({ ...l, source: sources[l.id] })).filter((l) => l.source);
@@ -245,7 +326,7 @@ function dashboardView(topic, redraw) {
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
       official && el('small', {}, 'BYD site'),
-      c.calc && el('small', {}, /^(?:launch year|article date)$/.test(c.calc) ? c.calc : 'calculated'),
+      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim)$/.test(c.calc) ? c.calc : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
       c.mine && !c.copied && el('small', {}, 'yours'),
@@ -259,27 +340,30 @@ function dashboardView(topic, redraw) {
     ...Object.entries(picks.checks).filter(([, v]) => v.length).map(([key, v]) => [`${labelOf(key)}: ${v.length > 3 ? `${v.length} chosen` : v.join(', ')}`, () => delete picks.checks[key]]),
     ...Object.entries(picks.limits).filter(([, { min, max }]) => min != null || max != null).map(([key, { min, max }]) => [`${labelOf(key)}: ${min != null && max != null ? `${amount(min)} to ${amount(max)}` : min != null ? `from ${amount(min)}` : `up to ${amount(max)}`}`, () => delete picks.limits[key]]),
     ...(picks.sort ? [[`${picks.sort.down ? 'Highest' : 'Lowest'} first: ${labelOf(picks.sort.key)}`, () => { picks.sort = null; }]] : []),
+    ...(Object.keys(picks.costs).length ? [['Costs from the link', () => { picks.costs = {}; }]] : []),
   ];
 
   return [
     el('details', { class: 'costs', open: picks.costsOpen }, el('summary', { onclick: (e) => { picks.costsOpen = !e.currentTarget.parentNode.open; } }, `Costs: ${amount(costs.shipping)} shipping, ${costs.vat}% customs/VAT, ${amount(costs.clearance)} clearance`),
       el('div', { class: 'picks' }, cost('shipping', 'Shipping (USD)'), cost('vat', 'Customs/VAT (%)'), cost('clearance', 'Clearance (USD)'), cost('egp', 'EGP for 1 USD'),
-        el('label', {}, 'Price used', el('select', { id: 'cost-price', onchange: (e) => { state.costs = { ...state.costs, price: e.target.value }; save(); redraw(); } },
+        el('label', {}, 'Price used', el('select', { id: 'cost-price', onchange: (e) => { state.costs = { ...state.costs, price: e.target.value }; delete picks.costs.price; save(); redraw(); } },
           el('option', { value: 'promo', selected: costs.price !== 'msrp' }, 'Promo, else MSRP'), el('option', { value: 'msrp', selected: costs.price === 'msrp' }, 'MSRP only')))),
       rateNote(redraw),
       el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for prices in EGP.')),
-    el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article.'),
-    el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`)),
+    el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
+    el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
+      el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),
     el('div', { class: 'quick' }, ['company', 'model', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
     active.length > 0 && el('div', { class: 'quick' }, active.map(([text, clear]) => el('button', { type: 'button', class: 'chip', 'aria-label': `Remove: ${text}`, onclick: () => { clear(); redraw(); } }, text, ' ✕')),
-      el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, limits: {}, sort: null }); redraw(); } }, 'Clear all')),
-    el('p', { class: 'meta', role: 'status' }, `Showing ${rows.length} of ${table.length} rows, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
+      el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, limits: {}, sort: null, costs: {} }); redraw(); } }, 'Clear all')),
+    el('p', { class: 'meta', role: 'status' }, `${rows.length} of ${table.length} rows match, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
     el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
-      el('tbody', {}, rows.map((r) => {
+      el('tbody', {}, rows.slice(0, picks.shown).map((r) => {
         const sum = costOf(r, costs);
         return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), r.auto && el('small', {}, r.edited ? 'read automatically, edited by you' : 'read automatically')), COLUMNS.map(([key]) => cell(r, key)));
       })))),
+    rows.length > picks.shown && el('div', { class: 'actions' }, el('button', { type: 'button', class: 'button quiet', id: 'more-rows', onclick: () => { picks.shown += PAGE; redraw(); } }, `Show ${Math.min(PAGE, rows.length - picks.shown)} more rows (${rows.length - picks.shown} left)`)),
     !rows.length && el('p', { class: 'empty' }, 'No rows match these filters.'),
     noted && el('p', { class: 'hint' }, 'A "trade-in price" is only for buyers in China who hand in an old car. If you can\'t get it, open Costs and set "Price used" to MSRP only.'),
     state.auto && el('p', { class: 'meta' }, `The update job last looked for new launch articles ${moment(state.auto.updated)}.`),

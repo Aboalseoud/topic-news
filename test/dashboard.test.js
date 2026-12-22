@@ -25,7 +25,7 @@ test('every number in the dashboard is in the article it links to', () => {
   assert.ok(checked > 300);
 });
 
-const { costOf, tableRows, rowId } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId };`)();
+const { costOf, tableRows, rowId, viewText, readView } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId, viewText, readView };`)();
 
 test('total cost: tax on the promo price, or on the MSRP without a promo', () => {
   const costs = { shipping: 2700, vat: 14, clearance: 1000 };
@@ -55,4 +55,18 @@ test('own changes: removed sources, edited values and own rows', () => {
   const linked = find({ rows: { [id]: { cells: { range: { v: base.range.v, links: [base.range.s, 'u1'] } } } } });
   assert.deepEqual([linked.range.mine, linked.range.links.length, linked.range.links[0].q], [undefined, 2, base.range.q]);
   assert.equal(tableRows(dashboard, { rows: { u5: { own: true, version: 'Egypt', company: 'BYD', model: 'X', trim: 'Y', cells: {} } } }).length, plain.length + 1);
+});
+
+test('changes to a row that the update job has replaced stay visible', () => {
+  const edit = { version: 'Chinese', company: 'Zeekr', model: '7X', trim: 'All trims', cells: { range: { v: 700, links: [] } } };
+  const row = tableRows(dashboard, { rows: { 'Zeekr|7X|All trims|2026': edit } }).at(-1);
+  assert.deepEqual([row.model, row.range.v, row.own], ['7X', 700, true]);
+});
+
+test('a shared link gives the same filters, order and costs', () => {
+  const usual = { shipping: 2700, vat: 14, clearance: 1000 };
+  const picked = { checks: { company: ['BYD', 'Lynk & Co'], lidar: ['Yes'] }, limits: { range: { min: 500, max: null }, total: { max: 30000 } }, sort: { key: 'total', down: false } };
+  const view = readView(viewText(picked, { ...usual, vat: 0, price: 'msrp' }, usual));
+  assert.deepEqual(view, { checks: picked.checks, limits: { range: { min: 500, max: null }, total: { min: null, max: 30000 } }, sort: picked.sort, costs: { vat: 0, price: 'msrp' } });
+  assert.deepEqual(readView('view=1&__proto__=x&min.range=abc&highest=trim&cost.vat=-5'), { checks: {}, limits: {}, sort: null, costs: {} });
 });

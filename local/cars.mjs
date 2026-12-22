@@ -36,6 +36,8 @@ async function fromFeed(origin, robots) {
 
 export async function readCars(websites) {
   const cars = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  // Rows from before there was one for each trim are read again.
+  const unread = (url) => !cars.articles[url] || (cars.articles[url].row && !cars.articles[url].row.trims);
   const robots = robotsChecker();
   let worked = 0;
   for (const origin of new Set(websites.map((w) => new URL(w).origin))) {
@@ -49,7 +51,7 @@ export async function readCars(websites) {
     worked++;
     let read = 0;
     let cells = 0;
-    for (const item of items.filter((i) => i.date && !cars.articles[i.url] && isLaunch(i.title)).slice(0, MAX_PAGES)) {
+    for (const item of items.filter((i) => i.date && unread(i.url) && isLaunch(i.title)).slice(0, MAX_PAGES)) {
       try {
         const text = item.text ? item.text() : await getText(item.url, { checkUrl: robots.check }).then((p) => extractArticle(p.text, p.url).text);
         const row = readSpecs({ ...item, text });
