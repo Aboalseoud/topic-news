@@ -38,7 +38,7 @@ function save() {
   unsaved = true;
   if (!canStore) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify({ ...state, auto: undefined })); // auto comes with every file.
     unsaved = false;
   } catch {
     canStore = false;
@@ -148,6 +148,7 @@ async function check(topic) {
           status.at = Math.max(...times);
         }
         if (Date.parse(data.dashboard?.reviewed) > (Date.parse(state.dashboard?.reviewed) || 0)) state.dashboard = data.dashboard;
+        if (Date.parse(data.auto?.updated) > (Date.parse(state.auto?.updated) || 0)) state.auto = data.auto;
       } catch {
         // Offline, or nothing collected yet: the saved articles stay.
       }

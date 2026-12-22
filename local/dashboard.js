@@ -28,15 +28,15 @@ function tableRows(data, edits) {
   const fromBase = (c) => {
     if (!c) return null;
     if (removed.has(c.s)) return c.also && !removed.has(c.also.s) ? { v: c.also.v, links: [{ id: c.also.s, q: c.also.q }] } : null;
-    return { ...c, also: c.also && !removed.has(c.also.s) ? c.also : null, links: [{ id: c.s, q: c.q }] };
+    return { ...c, also: c.also && !removed.has(c.also.s) ? c.also : null, links: [{ id: c.s, q: c.q }, ...(c.more ?? []).filter((m) => !removed.has(m.s)).map((m) => ({ id: m.s, q: m.q }))] };
   };
   const fromEdit = (c, base) => {
     if (c.v == null) return null;
-    const same = base && base.v === c.v && !c.cur;
+    const same = base && base.v === c.v && base.to === c.to && !c.cur;
     return { ...(same ? { ...fromBase(base) } : { mine: true }), ...c, links: c.links.filter((id) => !removed.has(id)).map((id) => ({ id, q: same && id === base.s ? base.q : null })) };
   };
   const build = (id, base, edit) => {
-    const row = { id, own: !base, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
+    const row = { id, own: !base, auto: base?.auto, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
     let filled = 0;
     for (const key of FIELDS) {
       const change = edit?.cells?.[key];
@@ -70,11 +70,65 @@ function sourceLink(cell, source) {
   return `${source.url}#:~:text=${encodeURIComponent(cell.q).replace(/-/g, '%2D')}`;
 }
 
-// Articles that came in after the table was last read through and look like
-// they hold specs or prices.
-function waitingArticles(dashboard, articles) {
-  return articles.filter((a) => Date.parse(a.date) > Date.parse(dashboard.reviewed) && /kWh|CLTC|\d ?km\b/.test(articleText(a)) && /yuan|USD|\$\d/.test(articleText(a)))
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+// ---- filters and order ----
+
+const CHECKS = ['version', 'year', 'company', 'model', 'fridge', 'lidar', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const LIMITS = ['range', 'battery', 'total', 'trunkfold', 'trunk', 'frunk'];
+const SORTS = ['range', 'total', 'power', 'energy'];
+const picks = { checks: {}, limits: {}, sort: null, left: 0, top: 0 };
+const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
+
+// The checkbox that a row belongs to.
+function choiceOf(row, key) {
+  if (NAMES.includes(key)) return row[key];
+  const value = row[key]?.v;
+  if (value == null) return 'Not stated';
+  const text = String(value);
+  if (key === 'year') return text;
+  if (/^(?:no|none)\b/i.test(text)) return 'No';
+  if (key === 'seats') {
+    const heat = /heat/i.test(text);
+    const air = /ventilat/i.test(text);
+    return heat && air ? 'Heated and ventilated' : heat ? 'Heated' : air ? 'Ventilated' : 'Yes';
+  }
+  return /\b(?:some|optional|option|top trim|higher trims?)\b/i.test(text) ? 'Some trims' : 'Yes';
+}
+
+// The lowest and highest number of a value, or null when there is none.
+function span(row, key, costs) {
+  if (key === 'total') {
+    const total = costOf(row, costs)?.total;
+    return total == null ? null : [total, total];
+  }
+  const c = row[key];
+  if (!c) return null;
+  if (/^(?:no|none)\b/i.test(c.v)) return [0, 0];
+  if (typeof c.v === 'number') return [c.v, c.to ?? c.v];
+  const found = String(c.v).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g)?.map(Number);
+  return found ? [Math.min(...found), Math.max(...found)] : null;
+}
+
+function passes(row, picked, costs, except) {
+  for (const [key, chosen] of Object.entries(picked.checks)) {
+    if (key !== except && chosen.length && !chosen.includes(choiceOf(row, key))) return false;
+  }
+  for (const [key, { min, max }] of Object.entries(picked.limits)) {
+    if (min == null && max == null) continue;
+    const has = span(row, key, costs);
+    if (!has || (min != null && has[1] < min) || (max != null && has[0] > max)) return false;
+  }
+  return true;
+}
+
+// Newest launch first, or by a column. Rows without that number come last.
+function inOrder(rows, sort, costs) {
+  if (!sort) return [...rows].sort((a, b) => (b.launch?.v ?? '').localeCompare(a.launch?.v ?? ''));
+  const value = (row) => span(row, sort.key, costs)?.[sort.down ? 1 : 0];
+  return [...rows].sort((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    if (x == null || y == null) return (x == null) - (y == null);
+    return sort.down ? y - x : x - y;
+  });
 }
 
 // The EGP rate used until the person types their own. The service allows a page
@@ -99,8 +153,6 @@ async function refreshRate(redraw) {
   askingRate = false;
 }
 
-const picks = { company: 'BYD', model: 'Yuan Up', year: '', version: '', sort: 'launch', left: 0, top: 0 };
-
 function rateNote(redraw) {
   const own = state.costs?.egp;
   const { rate } = state;
@@ -111,30 +163,63 @@ function rateNote(redraw) {
     el('a', { href: 'https://www.google.com/finance/quote/USD-EGP', target: '_blank', rel: 'noreferrer' }, "Compare with Google's rate"));
 }
 
+// The rows checked by hand, then the ones that the update job read by itself.
+const dashboardData = () => ({ ...state.dashboard, rows: [...state.dashboard.rows, ...(state.auto?.rows ?? [])], sources: { ...state.auto?.sources, ...state.dashboard.sources } });
+const currentCosts = () => ({ ...state.dashboard.costs, egp: state.rate?.egp, ...state.costs });
+
+function openChoices(key, redraw) {
+  const dialog = el('dialog', { class: 'choices', 'aria-label': `Filter by ${labelOf(key)}` });
+  const costs = currentCosts();
+  const rows = tableRows(dashboardData(), state.edits).filter((r) => passes(r, picks, costs, key));
+  const count = new Map(key === 'version' ? VERSIONS.map((v) => [v, 0]) : []);
+  for (const row of rows) count.set(choiceOf(row, key), (count.get(choiceOf(row, key)) ?? 0) + 1);
+  for (const chosen of picks.checks[key] ?? []) if (!count.has(chosen)) count.set(chosen, 0);
+  const rank = (v) => ['Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Some trims', 'No', 'Not stated'].indexOf(v);
+  const options = [...count].sort(([a], [b]) => (key === 'year' ? b.localeCompare(a) : key === 'version' ? 0 : rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })));
+  const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.checks[key]?.includes(value), onchange: () => {
+    picks.checks[key] = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => b.value);
+    redraw();
+  } }), `${value} (${n})`));
+  const close = () => dialog.close();
+  dialog.append(
+    el('h2', {}, labelOf(key)),
+    options.length > 12 ? el('input', { type: 'search', placeholder: 'Find', 'aria-label': `Find in ${labelOf(key)}`, oninput: (e) => {
+      const wanted = e.target.value.trim().toLowerCase();
+      boxes.forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(wanted); });
+    } }) : '',
+    el('div', { class: 'checklist' }, boxes),
+    el('div', { class: 'actions' }, el('button', { class: 'button', type: 'button', onclick: close }, 'Done'),
+      el('button', { class: 'button quiet', type: 'button', onclick: () => { delete picks.checks[key]; redraw(); close(); } }, 'Clear')));
+  dialog.addEventListener('close', () => { dialog.remove(); document.getElementById(`pick-${key}`)?.focus({ preventScroll: true }); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function columnHead([key, label], redraw) {
+  const arrow = (down) => {
+    const on = picks.sort?.key === key && picks.sort.down === down;
+    return el('button', { type: 'button', class: 'arrow', id: `sort-${key}-${down ? 'down' : 'up'}`, 'aria-pressed': String(on), 'aria-label': `${label}: ${down ? 'highest' : 'lowest'} first`, onclick: () => { picks.sort = on ? null : { key, down }; redraw(); } }, down ? '▼' : '▲');
+  };
+  const limit = (side) => el('input', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', id: `${side}-${key}`, placeholder: side, 'aria-label': `${label}: ${side === 'min' ? 'minimum' : 'maximum'}`, value: picks.limits[key]?.[side], onchange: (e) => {
+    picks.limits[key] = { ...picks.limits[key], [side]: e.target.value === '' ? null : Number(e.target.value) };
+    setTimeout(redraw); // After the focus has moved on.
+  } });
+  const chosen = picks.checks[key]?.length;
+  return el('th', { scope: 'col', 'aria-sort': picks.sort?.key === key ? (picks.sort.down ? 'descending' : 'ascending') : null },
+    el('div', { class: 'head' }, el('span', {}, label), SORTS.includes(key) && el('span', { class: 'arrows' }, arrow(false), arrow(true))),
+    CHECKS.includes(key) && el('button', { type: 'button', class: chosen ? 'pick on' : 'pick', id: `pick-${key}`, 'aria-label': `Filter by ${label}`, onclick: () => openChoices(key, redraw) }, chosen ? `${chosen} chosen` : 'All', ' ▾'),
+    LIMITS.includes(key) && el('div', { class: 'limits' }, limit('min'), limit('max')));
+}
+
 function dashboardView(topic, redraw) {
-  const data = state.dashboard;
+  const data = dashboardData();
   const table = tableRows(data, state.edits);
   const sources = allSources();
-  const costs = { ...data.costs, egp: state.rate?.egp, ...state.costs };
+  const costs = currentCosts();
   refreshRate(redraw);
-  const year = (r) => r.year?.v ?? '';
-  const values = (key, rows) => [...new Set(rows.map(key))].filter(Boolean).sort();
-  const inVersion = table.filter((r) => !picks.version || r.version === picks.version);
-  if (picks.company && !inVersion.some((r) => r.company === picks.company)) picks.company = '';
-  const inCompany = inVersion.filter((r) => !picks.company || r.company === picks.company);
-  if (picks.model && !inCompany.some((r) => r.model === picks.model)) picks.model = '';
-  const inModel = inCompany.filter((r) => !picks.model || r.model === picks.model);
-  if (picks.year && !inModel.some((r) => year(r) === picks.year)) picks.year = '';
-  const last = (n) => (typeof n === 'number' ? n : Number.MAX_VALUE);
-  const order = {
-    launch: (a, b) => (b.launch?.v ?? '').localeCompare(a.launch?.v ?? ''),
-    total: (a, b) => last(costOf(a, costs)?.total) - last(costOf(b, costs)?.total),
-    range: (a, b) => (parseInt(String(b.range?.v).match(/\d+/)?.[0] ?? 0, 10)) - (parseInt(String(a.range?.v).match(/\d+/)?.[0] ?? 0, 10)),
-  }[picks.sort];
-  const rows = inModel.filter((r) => !picks.year || year(r) === picks.year).sort(order);
+  const rows = inOrder(table.filter((r) => passes(r, picks, costs)), picks.sort, costs);
 
-  const select = (key, label, options) => el('label', {}, label, el('select', { onchange: (e) => { picks[key] = e.target.value; if (key === 'company') picks.model = ''; redraw(); } },
-    options.map(([value, text]) => el('option', { value, selected: picks[key] === value }, text))));
   const cost = (key, label) => el('label', {}, label, el('input', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', id: `cost-${key}`, value: costs[key], oninput: (e) => {
     const n = Number(e.target.value);
     if (e.target.value !== '' && (key === 'egp' ? n > 0 : n >= 0)) {
@@ -153,52 +238,50 @@ function dashboardView(topic, redraw) {
     const c = row[key];
     if (!c) return el('td', {}, el('span', { class: 'none' }, 'Not stated'));
     const usd = MONEY.has(key) ? inUsd(c, costs) : null;
-    const shown = key === 'launch' ? day(c.v) : c.cur === 'EGP' ? `${amount(c.v)} EGP` : MONEY.has(key) ? amount(c.v) : typeof c.v === 'number' ? c.v.toLocaleString('en-US') : c.v;
+    const shown = key === 'launch' ? day(c.v) : c.cur === 'EGP' ? `${amount(c.v)} EGP` : MONEY.has(key) ? `${c.from ? 'from ' : ''}${amount(c.v)}` : typeof c.v === 'number' ? [c.v, c.to].filter((n) => n != null).map((n) => n.toLocaleString('en-US')).join('–') : c.v;
     const [first, ...more] = c.links.map((l) => ({ ...l, source: sources[l.id] })).filter((l) => l.source);
     const official = first?.source.official;
     return el('td', { class: typeof c.v === 'number' ? 'num' : key === 'other' ? 'long' : null, dir: typeof c.v === 'number' ? null : 'auto' },
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
       official && el('small', {}, 'BYD site'),
-      c.calc && el('small', {}, key === 'year' ? c.calc : 'calculated'),
+      c.calc && el('small', {}, /^(?:launch year|article date)$/.test(c.calc) ? c.calc : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
       c.mine && !c.copied && el('small', {}, 'yours'),
       c.copied && el('small', {}, `copied from ${c.copied}`),
-      more.map((l) => el('small', {}, 'also: ', openSource(l, l.source.name))),
+      more.map((l) => el('small', {}, 'also: ', openSource(l, l.id === first.id ? 'same article' : l.source.name))),
       // Another source that says something else.
       c.also && el('small', {}, `${sources[c.also.s].name} says: `, openSource({ ...c.also, source: sources[c.also.s] }, c.also.v)));
   };
-  const waiting = waitingArticles(data, state.articles.filter((a) => a.topic === topic.id));
   const noted = rows.some((r) => r.promo?.note);
+  const active = [
+    ...Object.entries(picks.checks).filter(([, v]) => v.length).map(([key, v]) => [`${labelOf(key)}: ${v.length > 3 ? `${v.length} chosen` : v.join(', ')}`, () => delete picks.checks[key]]),
+    ...Object.entries(picks.limits).filter(([, { min, max }]) => min != null || max != null).map(([key, { min, max }]) => [`${labelOf(key)}: ${min != null && max != null ? `${amount(min)} to ${amount(max)}` : min != null ? `from ${amount(min)}` : `up to ${amount(max)}`}`, () => delete picks.limits[key]]),
+    ...(picks.sort ? [[`${picks.sort.down ? 'Highest' : 'Lowest'} first: ${labelOf(picks.sort.key)}`, () => { picks.sort = null; }]] : []),
+  ];
 
   return [
-    el('div', { class: 'picks' },
-      select('company', 'Company', [['', 'All companies'], ...values((r) => r.company, inVersion).map((v) => [v, v])]),
-      select('model', 'Model', [['', 'All models'], ...values((r) => r.model, inCompany).map((v) => [v, v])]),
-      select('version', 'Version', [['', 'All versions'], ...VERSIONS.map((v) => [v, v])]),
-      select('year', 'Year', [['', 'All years'], ...values(year, inModel).reverse().map((v) => [v, v])]),
-      select('sort', 'Order', [['launch', 'Newest launch'], ['total', 'Lowest total cost'], ['range', 'Longest range']])),
     el('details', { class: 'costs', open: picks.costsOpen }, el('summary', { onclick: (e) => { picks.costsOpen = !e.currentTarget.parentNode.open; } }, `Costs: ${amount(costs.shipping)} shipping, ${costs.vat}% customs/VAT, ${amount(costs.clearance)} clearance`),
       el('div', { class: 'picks' }, cost('shipping', 'Shipping (USD)'), cost('vat', 'Customs/VAT (%)'), cost('clearance', 'Clearance (USD)'), cost('egp', 'EGP for 1 USD'),
         el('label', {}, 'Price used', el('select', { id: 'cost-price', onchange: (e) => { state.costs = { ...state.costs, price: e.target.value }; save(); redraw(); } },
           el('option', { value: 'promo', selected: costs.price !== 'msrp' }, 'Promo, else MSRP'), el('option', { value: 'msrp', selected: costs.price === 'msrp' }, 'MSRP only')))),
       rateNote(redraw),
       el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for prices in EGP.')),
-    el('p', { class: 'meta', role: 'status' }, `Showing ${rows.length} of ${table.length} trims. Swipe the table sideways. Tap a value to open its source.`),
+    el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`)),
-    noted && el('p', { class: 'hint' }, 'A "trade-in price" is only for buyers in China who hand in an old car. If you can\'t get it, open Costs and set "Price used" to MSRP only.'),
-    !rows.length && el('p', { class: 'empty' }, 'No rows match these filters. Add one with "Add a row", or choose "All versions".'),
-    rows.length > 0 && el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map(([, label]) => el('th', { scope: 'col' }, label)))),
+    el('div', { class: 'quick' }, ['company', 'model', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
+    active.length > 0 && el('div', { class: 'quick' }, active.map(([text, clear]) => el('button', { type: 'button', class: 'chip', 'aria-label': `Remove: ${text}`, onclick: () => { clear(); redraw(); } }, text, ' ✕')),
+      el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, limits: {}, sort: null }); redraw(); } }, 'Clear all')),
+    el('p', { class: 'meta', role: 'status' }, `Showing ${rows.length} of ${table.length} rows, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
+    el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
       el('tbody', {}, rows.map((r) => {
         const sum = costOf(r, costs);
-        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit')), COLUMNS.map(([key]) => cell(r, key)));
+        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), r.auto && el('small', {}, r.edited ? 'read automatically, edited by you' : 'read automatically')), COLUMNS.map(([key]) => cell(r, key)));
       })))),
-    el('section', {}, el('h2', {}, 'Articles waiting to be added'),
-      el('p', { class: 'meta' }, waiting.length
-        ? `${waiting.length} newer ${waiting.length === 1 ? 'article has' : 'articles have'} specs or prices that are not in the table yet:`
-        : `None. The table covers articles up to ${moment(data.reviewed)}.`),
-      waiting.length > 0 && el('ul', { class: 'plain' }, waiting.slice(0, 20).map((a) => el('li', {}, el('a', { href: `#/article/${topic.id}/${encodeURIComponent(a.url)}` }, a.title), ' ', el('span', { class: 'meta' }, day(a.date)))))),
+    !rows.length && el('p', { class: 'empty' }, 'No rows match these filters.'),
+    noted && el('p', { class: 'hint' }, 'A "trade-in price" is only for buyers in China who hand in an old car. If you can\'t get it, open Costs and set "Price used" to MSRP only.'),
+    state.auto && el('p', { class: 'meta' }, `The update job last looked for new launch articles ${moment(state.auto.updated)}.`),
   ];
 }

@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { closeDb, query } from '../lib/db.js';
+import { specTable } from '../lib/specs.js';
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const plain = (file) => read(file).replace(/^export /gm, '');
@@ -15,6 +16,25 @@ const COLLECTED = 'https://raw.githubusercontent.com/Aboalseoud/topic-news/main/
 // The same topic keeps the same id in every new file.
 const topicId = (name) => crypto.createHash('sha256').update(name).digest('hex').slice(0, 10);
 
+// The rows read by the job, without the cars that were checked by hand.
+export function automaticRows(dashboard) {
+  const { checked, articles } = JSON.parse(read('../cars.json'));
+  const byHand = new Set(Object.values(dashboard.sources).map((s) => s.url));
+  const known = new Set(dashboard.rows.map((r) => `${r.model}|${r.year?.v}`.toLowerCase()));
+  const sources = {};
+  const cite = (c) => {
+    const a = articles[c.s];
+    const id = `a${topicId(c.s)}`;
+    sources[id] = { url: c.s, name: SITE_NAMES[new URL(c.s).hostname.replace(/^www\./, '')] ?? new URL(c.s).hostname, date: a.date, title: a.title };
+    c.s = id;
+  };
+  const rows = specTable(Object.entries(articles).map(([url, a]) => ({ url, ...a })))
+    .filter((r) => !known.has(`${r.model}|${r.year.v}`.toLowerCase()) && !Object.values(r).some((c) => c?.s && byHand.has(c.s)));
+  for (const row of rows) for (const c of Object.values(row)) if (c?.s) [c, ...(c.more ?? [])].forEach(cite);
+  return { updated: checked, rows, sources };
+}
+const SITE_NAMES = { 'cnevpost.com': 'CnEVPost', 'carnewschina.com': 'CarNewsChina' };
+
 export async function writeHtml(file, collectedFile) {
 const topics = await query('SELECT * FROM topics ORDER BY id');
 const sites = await query('SELECT * FROM sites ORDER BY id');
@@ -23,10 +43,12 @@ const articles = await query(`
     SELECT *, row_number() OVER (PARTITION BY topic_id, matched IS NULL ORDER BY published_at DESC NULLS LAST) AS n FROM articles WHERE title <> ''
   ) a WHERE matched IS NOT NULL OR n <= 200 ORDER BY published_at DESC NULLS LAST`);
 
+const dashboard = JSON.parse(read('../dashboard.json'));
 const data = {
   id: 'main',
   source: COLLECTED,
-  dashboard: JSON.parse(read('../dashboard.json')),
+  dashboard,
+  auto: automaticRows(dashboard),
   topics: topics.map((t) => ({
     id: topicId(t.name), name: t.name, must: t.must_terms, any: t.any_terms, exclude: t.exclude_terms, sort: t.sort,
     checkedAt: null,
@@ -51,6 +73,25 @@ css += `
 .sheet thead th { position: sticky; top: 0; z-index: 1; background: var(--field); line-height: 1.3; }
 .sheet .pin { position: sticky; inset-inline-start: 0; z-index: 2; min-width: 8.5rem; max-width: 8.5rem; background: var(--field); border-inline-end: 1px solid var(--line); }
 .sheet thead .pin { z-index: 3; }
+.sheet .head { display: flex; justify-content: space-between; gap: .4rem; }
+.arrows { display: inline-flex; flex-shrink: 0; }
+.arrow { width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: .3rem; background: none; color: var(--soft); font-size: .8rem; cursor: pointer; }
+.arrow[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pick, .chip { min-height: 2.25rem; padding: .2rem .7rem; border: 1px solid var(--soft); border-radius: .4rem; background: var(--field); color: var(--ink); font: inherit; font-size: .9rem; font-weight: 400; white-space: nowrap; cursor: pointer; }
+.sheet th .pick { margin-top: .4rem; }
+.pick.on, .chip { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.quick .pick, .quick .chip { min-height: 2.75rem; }
+.quick .chip { white-space: normal; text-align: start; }
+.limits { display: flex; gap: .3rem; margin-top: .4rem; }
+.limits input { width: 5.2rem; padding: .3rem .4rem; }
+.choices { width: min(24rem, calc(100vw - 2rem)); max-height: 85vh; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--ink); }
+.choices::backdrop { background: rgb(0 0 0 / .45); }
+.choices h2 { margin: 0 0 .5rem; }
+.checklist { max-height: 50vh; overflow: auto; margin: .5rem 0; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
+.check[hidden] { display: none; }
+.check input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent); }
 .sheet .num { text-align: end; }
 .sheet .long { min-width: 17rem; max-width: 17rem; }
 .sheet .total { font-weight: 700; }

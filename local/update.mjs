@@ -8,6 +8,7 @@ import { headlineMatches, matchArticle } from '../lib/match.js';
 import { blocksText } from '../lib/blocks.js';
 import { refreshTopic } from '../lib/refresh.js';
 import { writeHtml } from './build.mjs';
+import { readCars } from './cars.mjs';
 
 const file = process.argv[2];
 const wanted = JSON.parse(fs.readFileSync(new URL('../topics.json', import.meta.url), 'utf8'));
@@ -48,6 +49,7 @@ for (const t of wanted) {
     }
   }
 }
+await readCars(wanted.flatMap((t) => t.websites));
 await writeHtml(file, process.argv[3]);
 await closeDb();
 if (failed) console.log(`::warning::${failed} website(s) could not be read. Their earlier articles were kept.`);

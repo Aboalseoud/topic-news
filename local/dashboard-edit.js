@@ -15,7 +15,7 @@ function edits() {
   state.edits.rows ??= {};
   return state.edits;
 }
-const allSources = () => ({ ...state.dashboard.sources, ...state.edits?.sources });
+const allSources = () => ({ ...dashboardData().sources, ...state.edits?.sources });
 const activeSources = () => Object.entries(allSources()).filter(([id]) => !state.edits?.removed?.includes(id));
 
 function openSource(link, shown, calc) {
@@ -136,7 +136,7 @@ function sourcesScreen(topic) {
   show = 'dashboard'; // Where Back leads.
   const e = edits();
   const uses = {};
-  for (const row of tableRows(state.dashboard, { ...e, removed: [] })) {
+  for (const row of tableRows(dashboardData(), { ...e, removed: [] })) {
     for (const key of FIELDS) for (const link of row[key]?.links ?? []) uses[link.id] = (uses[link.id] ?? 0) + 1;
   }
   const count = (id) => (uses[id] ? `${uses[id]} ${uses[id] === 1 ? 'value' : 'values'}` : 'no values yet');
@@ -219,7 +219,7 @@ async function importEdits(file) {
   for (const [id, r] of Object.entries(data.edits.rows)) {
     const cells = {};
     for (const [key, c] of Object.entries(r.cells)) {
-      if (FIELDS.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String) };
+      if (FIELDS.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined };
     }
     rows[id] = { own: Boolean(r.own), version: VERSIONS.includes(r.version) ? r.version : 'Chinese', company: String(r.company), model: String(r.model), trim: String(r.trim), cells };
   }
@@ -241,21 +241,25 @@ async function importEdits(file) {
 const NUMBERS = new Set(['range', 'battery', 'msrp', 'promo', 'power', 'accel', 'dcpeak', 'energy', 'curb', 'wheelbase', 'frunk', 'trunk', 'trunkfold']);
 const latinDigits = (t) => t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/٬/g, ',');
 
-// What was typed, as it is stored: a number, a text, or null for nothing.
+// What was typed, as it is stored: a number, a range of numbers, a text, or null for nothing.
 function readValue(key, typed) {
   const text = typed.trim();
-  if (!text) return null;
+  if (!text) return { v: null };
   const plain = latinDigits(text);
-  const number = /^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(plain) ? Number(plain.replace(/,/g, '')) : null;
-  if (NUMBERS.has(key) && number != null) return number;
+  const one = '((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)';
+  const found = new RegExp(`^${one}(?:\\s*[–-]\\s*${one})?$`).exec(plain)?.slice(1).filter(Boolean).map((n) => Number(n.replace(/,/g, '')));
+  if (NUMBERS.has(key) && found?.length === 1) return { v: found[0] };
+  if (NUMBERS.has(key) && !MONEY.has(key) && found && found[0] <= found[1]) return { v: found[0], to: found[1] };
   if (MONEY.has(key)) throw new Error(`${COLUMNS.find(([k]) => k === key)[1]} must be a number, such as 12,500`);
-  return key === 'year' || key === 'level' ? plain : text;
+  return { v: key === 'year' || key === 'level' ? plain : text };
 }
+
+const typed = (c) => (c.v == null ? '' : c.to != null ? `${c.v}–${c.to}` : String(c.v));
 
 function rowScreen(topic, id) {
   if (!state.dashboard) return missing();
   show = 'dashboard'; // Where Back leads.
-  const rows = tableRows(state.dashboard, state.edits);
+  const rows = tableRows(dashboardData(), state.edits);
   const row = id === 'new' ? null : rows.find((r) => r.id === id);
   if (id !== 'new' && !row) return missing();
   let usual = ''; // The source for every value typed here, unless another is chosen.
@@ -286,9 +290,9 @@ function rowScreen(topic, id) {
     const money = (key === 'msrp' || key === 'promo') && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
     const chips = el('ul', { class: 'chips' });
     const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
-    f.changed = () => input.value.trim() !== (start.v == null ? '' : String(start.v)) || Boolean(money && input.value.trim() && money.value !== start.cur);
+    f.changed = () => input.value.trim() !== typed(start) || Boolean(money && input.value.trim() && money.value !== start.cur);
     f.now = () => f.links ?? (f.changed() ? (usual ? [usual] : []) : start.links);
-    f.read = () => ({ v: readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
+    f.read = () => ({ ...readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
     f.draw = () => {
       const sources = allSources();
       more.hidden = !input.value.trim();
@@ -296,9 +300,9 @@ function rowScreen(topic, id) {
         el('button', { class: 'link', type: 'button', 'aria-label': `Remove this source from ${label}`, onclick: () => { f.links = f.now().filter((l) => l !== s); f.draw(); } }, 'Remove'))));
     };
     f.set = (cell, copied) => {
-      Object.assign(start, { v: cell?.v ?? null, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
+      Object.assign(start, { v: cell?.v ?? null, to: cell?.to, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
       f.links = null;
-      input.value = start.v ?? '';
+      input.value = typed(start);
       if (money) money.value = start.cur;
       f.draw();
     };
@@ -310,7 +314,7 @@ function rowScreen(topic, id) {
     return el('div', { class: 'field' },
       el('label', {}, label, money ? el('span', { class: 'pair' }, input, money) : input), chips,
       more,
-      base && el('button', { class: 'link', type: 'button', onclick: () => { delete state.edits.rows[id].cells[key]; save(); f.set(tableRows(state.dashboard, state.edits).find((r) => r.id === id)?.[key]); } }, 'Restore the original'));
+      base && el('button', { class: 'link', type: 'button', onclick: () => { delete state.edits.rows[id].cells[key]; save(); f.set(tableRows(dashboardData(), state.edits).find((r) => r.id === id)?.[key]); } }, 'Restore the original'));
   };
 
   const name = (key, label) => el('label', {}, label, el('input', { name: key, dir: 'auto', maxlength: 80, required: true, value: row?.[key] ?? '' }));
@@ -337,7 +341,7 @@ function rowScreen(topic, id) {
       e.rows[target] = { own: !row || row.own, version: form.version, ...names, cells };
       save();
       // Make sure that the row can be seen in the table.
-      Object.assign(picks, { company: names.company, model: names.model, year: '', version: '' });
+      Object.assign(picks, { checks: { company: [names.company], model: [names.model] }, limits: {}, top: 0 });
       show = 'dashboard';
       location.hash = `#/topic/${topic.id}`;
     } catch (err) {
@@ -345,7 +349,7 @@ function rowScreen(topic, id) {
     }
   };
   const undo = (label, text) => el('details', { class: 'danger' }, el('summary', {}, label), el('p', {}, text),
-    el('button', { class: 'button red', type: 'button', onclick: () => { delete edits().rows[id]; picks.version = ''; save(); location.hash = `#/topic/${topic.id}`; } }, label));
+    el('button', { class: 'button red', type: 'button', onclick: () => { delete edits().rows[id]; picks.checks = {}; save(); location.hash = `#/topic/${topic.id}`; } }, label));
 
   return [
     back(`#/topic/${topic.id}`, 'Dashboard'),
