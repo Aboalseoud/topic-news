@@ -1271,6 +1271,11 @@
     "s": "bqin",
     "q": "哨兵模式: ●"
    },
+   "fatigue": {
+    "v": "No",
+    "s": "bqin",
+    "q": "DMS驾驶员疲劳监测: —"
+   },
    "wireless": {
     "v": "No",
     "s": "bqin",
@@ -1403,6 +1408,11 @@
     "v": "Yes",
     "s": "bqin",
     "q": "哨兵模式: ●"
+   },
+   "fatigue": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "DMS驾驶员疲劳监测: ●"
    },
    "wireless": {
     "v": 50,

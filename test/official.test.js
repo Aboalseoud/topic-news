@@ -21,6 +21,13 @@ test('the distance of a five-minute charge and phone charging are not mistaken f
   assert.deepEqual(values([['充电5分钟续航(km)', '400'], ['手机无线充电功率（W）', '50']]), { wireless: 50 });
 });
 
+test('fatigue monitoring: named, only driver monitoring, or missing', () => {
+  assert.deepEqual(values([['驾驶员疲劳监测', '●'], ['驾驶员分心监测', '●']]), { fatigue: 'Yes (fatigue and distraction)' });
+  assert.deepEqual(values([['DMS疲劳监测', '●']]), { fatigue: 'Yes' });
+  assert.deepEqual(values([['DMS驾驶员状态监测系统', '●']]), { fatigue: 'Yes (driver monitoring)' });
+  assert.deepEqual(values([['驾驶员疲劳监测', '-']]), { fatigue: 'No' });
+});
+
 test('cars with an engine are recognised', () => {
   assert.equal(hasEngine([['', '油箱容积（L）', '60']]), true);
   assert.equal(hasEngine([['', '能源类型', '增程式混动']]), true);
