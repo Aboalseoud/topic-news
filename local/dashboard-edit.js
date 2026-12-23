@@ -142,10 +142,12 @@ function sourcesScreen(topic) {
   const count = (id) => (uses[id] ? `${uses[id]} ${uses[id] === 1 ? 'value' : 'values'}` : 'no values yet');
   const change = (work) => () => { work(); save(); render(true); };
   const item = (id, s, ...buttons) => el('li', {},
-    el('div', {}, openSource({ id, source: s }, s.title || s.name), el('span', { class: 'meta' }, [s.title && s.name, s.url && host(s.url) !== s.name && !s.title && host(s.url), s.pdf && (pdfUrls.has(id) ? 'PDF on this device' : 'PDF, not on this device'), s.date && day(s.date), count(id), e.sources[id] && 'yours'].filter(Boolean).join(' · '))),
+    el('div', {}, openSource({ id, source: s }, s.title || s.name), el('span', { class: 'meta' }, [s.title && s.name, s.url && host(s.url) !== s.name && !s.title && host(s.url), s.pdf && (pdfUrls.has(id) ? 'PDF on this device' : 'PDF, not on this device'), s.date && day(s.date), (uses[id] || !s.website) && count(id), e.sources[id] && 'yours'].filter(Boolean).join(' · '))),
     el('div', {}, buttons));
   const all = Object.entries(allSources()).sort(([a], [b]) => Boolean(e.sources[b]) - Boolean(e.sources[a]));
   const removed = all.filter(([id]) => e.removed.includes(id));
+  const websites = all.filter(([id, s]) => s.website && !e.removed.includes(id)).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'en'));
+  const remover = ([id, s]) => item(id, s, el('button', { class: 'link', type: 'button', 'aria-label': `Remove ${s.title || s.name}`, onclick: change(() => e.removed.push(id)) }, 'Remove'));
   const forget = (id) => {
     delete e.sources[id];
     e.removed = e.removed.filter((r) => r !== id);
@@ -161,10 +163,12 @@ function sourcesScreen(topic) {
     el('h2', {}, 'Add a source'),
     el('p', { class: 'hint' }, 'The page can\'t read numbers out of a link or PDF. After adding it, open a row with Edit, type the value and choose this source.'),
     sourceAdder(() => render(true)),
-    el('h2', {}, `In use (${all.length - removed.length})`),
+    el('h2', {}, `Carmakers' official websites in China (${websites.length})`),
+    el('p', { class: 'hint' }, 'The main website of each carmaker, to look up or check a car. A link listed here has not necessarily been read for the table: the values that come from a carmaker\'s site name its specification table below.'),
+    el('ul', { class: 'rows sourcelist' }, websites.map(remover)),
+    el('h2', {}, `Articles, tables and your own sources (${all.length - removed.length - websites.length})`),
     el('p', { class: 'hint' }, 'Removing a source hides the table\'s values that came only from it. Values you typed stay, without that link.'),
-    el('ul', { class: 'rows sourcelist' }, all.filter(([id]) => !e.removed.includes(id)).map(([id, s]) => item(id, s,
-      el('button', { class: 'link', type: 'button', 'aria-label': `Remove ${s.title || s.name}`, onclick: change(() => e.removed.push(id)) }, 'Remove')))),
+    el('ul', { class: 'rows sourcelist' }, all.filter(([id, s]) => !s.website && !e.removed.includes(id)).map(remover)),
     removed.length > 0 && el('h2', {}, `Removed (${removed.length})`),
     removed.length > 0 && el('ul', { class: 'rows sourcelist' }, removed.map(([id, s]) => item(id, s,
       el('button', { class: 'link', type: 'button', 'aria-label': `Put back ${s.title || s.name}`, onclick: change(() => { e.removed = e.removed.filter((r) => r !== id); }) }, 'Put back'),

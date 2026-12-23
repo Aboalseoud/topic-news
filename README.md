@@ -55,6 +55,9 @@ article rows of the same trims; articles only fill the columns that a site leave
 or powertrain where the other files don't say them. It fills gaps; only a cell with `"fix": true` replaces
 what an article says.
 
+`websites.json` lists the main China website of each carmaker. They are shown under Sources and can be chosen
+as the source of a value; the job doesn't read them.
+
 `cars.json` holds what the job read by itself from launch articles (`local/cars.mjs`, with the rules in
 `lib/specs.js`): one row for each trim. A value that differs by trim, where the article does not say
 which trim has which, is shown as not stated, with the article's values beside it. Rows in `dashboard.json` win over it. Each article is read once, so after changing the
