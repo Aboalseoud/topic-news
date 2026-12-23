@@ -215,8 +215,9 @@ function siteStatus(topic, site) {
 
 function topicScreen(topic) {
   const all = matches(topic);
+  const keywords = topic.must.length + topic.any.length > 0;
   const headline = all.filter((m) => headlineMatches(rules(topic), m.a.title));
-  const shown = show === 'headline' ? headline : all;
+  const shown = show === 'headline' && keywords ? headline : all;
   const hasTable = state.dashboard?.rows.length > 0 && state.dashboard.topic === topic.name;
   const table = hasTable && show === 'dashboard';
   const filter = [
@@ -233,7 +234,7 @@ function topicScreen(topic) {
     el('div', { class: 'refresh' },
       el('span', { role: 'status' }, busy ? 'Checking the websites…' : topic.checkedAt ? `Checked ${moment(topic.checkedAt)}` : 'Not checked yet'),
       el('button', { class: 'link', type: 'button', disabled: busy, onclick: () => check(topic) }, 'Check now')),
-    (topic.must.length + topic.any.length > 0) && all.length > 0 && el('div', { class: 'tabs' }, tab('all', 'All mentions', all.length), tab('headline', 'In the headline', headline.length), hasTable && tab('dashboard', 'Dashboard')),
+    (hasTable || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, tab('all', keywords ? 'All mentions' : 'All articles', all.length), keywords && tab('headline', 'In the headline', headline.length), hasTable && tab('dashboard', 'Dashboard')),
     table && el('div', { class: 'dashboard' }, dashboardView(topic, () => render())),
     !table && !shown.length && !busy && el('p', { class: 'empty' }, all.length ? 'No headline has these keywords. See All mentions.' : 'No articles match. Check the websites below, or loosen the keywords with Edit.'),
     !table && el('ul', { class: 'rows' }, shown.slice(0, 200).map(({ a }) => el('li', {}, el('a', { class: 'row', href: `#/article/${topic.id}/${encodeURIComponent(a.url)}` },
@@ -316,8 +317,8 @@ function formScreen(topic) {
     el('form', { class: 'form', onsubmit: submit },
       el('label', {}, 'Topic name', el('input', { name: 'name', dir: 'auto', maxlength: 80, required: true, value: topic?.name ?? '' })),
       area('sites', 'Websites', 'One address per line. Only sites that allow reading from a local file can update here.', lines(topic?.sites), 4, { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', required: true }),
-      area('must', 'Must include all of these', 'Every article shown has each of these keywords. One per line.', lines(topic?.must), 2),
-      area('any', 'Include at least one of these', 'One of them is enough. Good for other names of the same thing.', lines(topic?.any), 4),
+      area('must', 'Must include all of these', 'Every article shown has each of these keywords. One per line.', lines(topic?.must), 2, { placeholder: 'Example: BYD' }),
+      area('any', 'Include at least one of these', 'One of them is enough. Good for other names of the same thing.', lines(topic?.any), 4, { placeholder: 'Example:\nYuan Up\nSeagull' }),
       area('exclude', 'Exclude', 'Articles with any of these are hidden', lines(topic?.exclude), 2),
       el('p', { class: 'hint' }, 'Put a keyword in "quotes" to match capital letters exactly. Leave all keywords empty to see every article.'),
       el('label', {}, 'Order', el('select', { name: 'sort' }, option('newest', 'Newest first'), option('oldest', 'Oldest first'))),

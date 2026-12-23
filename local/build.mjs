@@ -84,6 +84,7 @@ let css = `${read('../app/globals.css')}
 .tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
 `;
 css += `
+::placeholder { color: var(--soft); opacity: .75; font-style: italic; }
 .wide { max-width: 90rem; }
 .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1rem 0; }
 .picks label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600; }
