@@ -16,6 +16,7 @@ try {
 } catch {
   canStore = false;
 }
+withLanguages(state.edits?.rows);
 let unsaved = false;
 
 // Adds what is new in this file to what the browser kept from an earlier one.

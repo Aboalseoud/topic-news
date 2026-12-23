@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { hasEngine, officialCells, trimInLatin, withOfficial } from '../lib/official.js';
+import { officialCells, powertrain, trimInLatin, withOfficial } from '../lib/official.js';
 import { readByd } from '../local/makers.mjs';
 
 const values = (lines) => Object.fromEntries(Object.entries(officialCells(lines.map(([label, value]) => ['', label, value]))).map(([k, c]) => [k, c.v]));
@@ -29,8 +29,17 @@ test('fatigue monitoring: named, only driver monitoring, or missing', () => {
 });
 
 test('English menus count, an English voice assistant does not', () => {
-  assert.deepEqual(values([['车机系统语言（中文/英文）', '●']]), { english: 'Yes' });
+  assert.deepEqual(values([['车机系统语言（中文/英文）', '●']]), { languages: 'Chinese, English' });
   assert.deepEqual(values([['语音系统语言（中文/英文）', '●']]), {});
+});
+
+test('what drives the car: the stated type, a range extender, an engine, or neither', () => {
+  const type = (lines) => powertrain(lines.map(([l, v]) => ['', l, v]))?.v;
+  assert.equal(type([['能源类型', '增程式混动']]), 'REEV');
+  assert.equal(type([['动力形式', '插电混动'], ['驾驶模式', '智能/纯电/增程']]), 'PHEV');
+  assert.equal(type([['1.5L深蓝超级增程2.0', '●'], ['燃油标号', '92号']]), 'REEV');
+  assert.equal(type([['1.5L深蓝超级增程2.0', '-'], ['CLTC纯电续航里程', '530']]), 'EV');
+  assert.equal(type([['驾驶模式', '智能/纯电/增程'], ['油箱容积（L）', '60']]), 'PHEV');
 });
 
 test('tire sizes: standard, optional, front and rear, or only the wheels', () => {
@@ -41,12 +50,6 @@ test('tire sizes: standard, optional, front and rear, or only the wheels', () =>
   assert.deepEqual(values([['前轮胎规格', '225/50 R18'], ['后轮胎规格', '225/50 R18']]), { tires: '225/50 R18' });
   assert.deepEqual(values([['17寸轮辋（225/60R17轮胎）', '-'], ['19寸轮辋（235/45R19轮胎）', '●']]), { tires: '235/45 R19' });
   assert.deepEqual(values([['19英寸轮毂', '●'], ['20英寸轮毂', '-']]), { tires: '19 in wheels' });
-});
-
-test('cars with an engine are recognised', () => {
-  assert.equal(hasEngine([['', '油箱容积（L）', '60']]), true);
-  assert.equal(hasEngine([['', '能源类型', '增程式混动']]), true);
-  assert.equal(hasEngine([['', '油箱容积（L）', '-'], ['', '能源类型', '纯电动']]), false);
 });
 
 test('trim names are readable and keep the original', () => {

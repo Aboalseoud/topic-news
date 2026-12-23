@@ -2,10 +2,10 @@
    article it came from and the words there that say it. */
 
 const COLUMNS = [
-  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
+  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['tires', 'Tire size'],
-  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['english', 'English system language'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
+  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['languages', 'System languages'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
   ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['fatigue', 'Driver fatigue monitoring'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
 ];
@@ -38,7 +38,7 @@ function tableRows(data, edits) {
     return { ...(same ? { ...fromBase(base) } : { mine: true }), ...c, links: c.links.filter((id) => !removed.has(id)).map((id) => ({ id, q: same && id === base.s ? base.q : null })) };
   };
   const build = (id, base, edit) => {
-    const row = { id, own: !base, auto: base?.auto, site: base?.site, engine: base?.engine, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
+    const row = { id, own: !base, auto: base?.auto, site: base?.site, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
     let filled = 0;
     for (const key of EDITABLE) {
       const change = edit?.cells?.[key];
@@ -78,23 +78,31 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'tires', 'english', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'topspeed', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
-const picks = { checks: {}, limits: {}, sort: null, costs: {}, view: null, left: 0, top: 0, shown: PAGE };
+const picks = { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {}, view: null, left: 0, top: 0, shown: PAGE };
 const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
 
-// The checkbox that a row belongs to.
+// The checkboxes that a row belongs to: one, or one for each of its languages.
+function choicesOf(row, key) {
+  const text = row[key]?.v;
+  if (key !== 'languages' || text == null) return [choiceOf(row, key)];
+  const each = String(text).split(/\s*(?:[,،;/+&]|\band\b)\s*/).filter(Boolean).map((l) => l[0].toUpperCase() + l.slice(1));
+  return each.length ? [...new Set(each)] : ['Not stated'];
+}
+
 function choiceOf(row, key) {
   if (NAMES.includes(key)) return row[key];
   const value = row[key]?.v;
-  if (row[key]?.differs) return 'Some trims';
+  if (row[key]?.differs) return key === 'powertype' ? 'EV or hybrid, not stated which' : 'Some trims';
   if (value == null) return 'Not stated';
   const text = String(value);
   // By the wheel diameter: "235/50 R19" and "19 in wheels" are both 19 in.
   if (key === 'tires') return /R\d\d|\d\d in\b/.test(text) ? `${/R(\d\d)|(\d\d) in\b/.exec(text).slice(1).find(Boolean)} in` : 'Not stated';
-  if (key === 'year') return text;
+  if (key === 'year' || key === 'body') return text;
+  if (key === 'powertype') return text.split(',')[0].trim(); // "PHEV, methanol"
   if (/^(?:no|none)\b/i.test(text)) return 'No';
   if (key === 'seats') {
     const heat = /heat/i.test(text);
@@ -121,7 +129,7 @@ function span(row, key, costs) {
 
 function passes(row, picked, costs, except) {
   for (const [key, chosen] of Object.entries(picked.checks)) {
-    if (key !== except && chosen.length && !chosen.includes(choiceOf(row, key))) return false;
+    if (key !== except && chosen.length && !choicesOf(row, key).some((c) => chosen.includes(c))) return false;
   }
   for (const [key, { min, max }] of Object.entries(picked.limits)) {
     if (min == null && max == null) continue;
@@ -203,6 +211,8 @@ function readView(text) {
   };
   const view = { checks: {}, limits: {}, sort: null, costs: {} };
   for (const key of CHECKS) if (from.has(key)) view.checks[key] = from.getAll(key);
+  // Links from before the list of languages.
+  if (from.get('english') === 'Yes') view.checks.languages ??= ['English'];
   for (const key of LIMITS) {
     const [min, max] = [number(`min.${key}`), number(`max.${key}`)];
     if (min != null || max != null) view.limits[key] = { min, max };
@@ -216,7 +226,7 @@ function readView(text) {
 // Opens the view in a link once, so that later changes are not undone.
 function openView(text) {
   if (picks.view === text) return false;
-  Object.assign(picks, readView(text), { view: text, left: 0, top: 0, shown: PAGE });
+  Object.assign(picks, readView(text), { whole: new Set(), view: text, left: 0, top: 0, shown: PAGE });
   return true;
 }
 
@@ -255,24 +265,48 @@ function openChoices(key, redraw) {
   const costs = currentCosts();
   const rows = tableRows(dashboardData(), state.edits).filter((r) => passes(r, picks, costs, key));
   const count = new Map(key === 'version' ? VERSIONS.map((v) => [v, 0]) : []);
-  for (const row of rows) count.set(choiceOf(row, key), (count.get(choiceOf(row, key)) ?? 0) + 1);
+  for (const row of rows) for (const choice of choicesOf(row, key)) count.set(choice, (count.get(choice) ?? 0) + 1);
   for (const chosen of picks.checks[key] ?? []) if (!count.has(chosen)) count.set(chosen, 0);
-  const rank = (v) => ['Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'No', 'Not stated'].indexOf(v);
+  const rank = (v) => ['EV', 'REEV', 'PHEV', 'HEV', 'EV or hybrid, not stated which', 'Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'No', 'Not stated'].indexOf(v);
   const options = [...count].sort(([a], [b]) => (key === 'year' ? b.localeCompare(a) : key === 'version' ? 0 : rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })));
-  const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.checks[key]?.includes(value), onchange: () => {
-    picks.checks[key] = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => b.value);
+  const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.whole.has(key) || picks.checks[key]?.includes(value), onchange: apply }), `${value} (${n})`));
+  // With every box ticked nothing is left out, so it is not a filter: cars that
+  // the update job adds later are shown too.
+  function apply() {
+    const chosen = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => b.value);
+    const whole = chosen.length === boxes.length;
+    picks.whole[whole ? 'add' : 'delete'](key);
+    if (whole || !chosen.length) delete picks.checks[key];
+    else picks.checks[key] = chosen;
+    showAll();
     redraw();
-  } }), `${value} (${n})`));
+  }
+  const everything = el('input', { type: 'checkbox', onchange: () => {
+    for (const b of boxes) if (!b.hidden) b.firstChild.checked = everything.checked;
+    apply();
+  } });
+  const allText = el('span', {});
+  function showAll() {
+    const seen = boxes.filter((b) => !b.hidden);
+    const on = seen.filter((b) => b.firstChild.checked).length;
+    everything.checked = on > 0 && on === seen.length;
+    everything.indeterminate = on > 0 && on < seen.length;
+    everything.disabled = !seen.length;
+    allText.textContent = seen.length < boxes.length ? `Select all ${seen.length} found` : 'Select all';
+  }
+  showAll();
   const close = () => dialog.close();
   dialog.append(
     el('h2', {}, labelOf(key)),
     options.length > 12 ? el('input', { type: 'search', placeholder: 'Find', 'aria-label': `Find in ${labelOf(key)}`, oninput: (e) => {
       const wanted = e.target.value.trim().toLowerCase();
       boxes.forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(wanted); });
+      showAll();
     } }) : '',
+    el('label', { class: 'check all' }, everything, allText),
     el('div', { class: 'checklist' }, boxes),
     el('div', { class: 'actions' }, el('button', { class: 'button', type: 'button', onclick: close }, 'Done'),
-      el('button', { class: 'button quiet', type: 'button', onclick: () => { delete picks.checks[key]; redraw(); close(); } }, 'Clear')));
+      el('button', { class: 'button quiet', type: 'button', onclick: () => { delete picks.checks[key]; picks.whole.delete(key); redraw(); close(); } }, 'Clear')));
   dialog.addEventListener('close', () => { dialog.remove(); document.getElementById(`pick-${key}`)?.focus({ preventScroll: true }); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
   document.body.append(dialog);
@@ -318,7 +352,7 @@ function dashboardView(topic, redraw) {
       const sum = costOf(row, costs);
       if (sum && sum[key] == null) return el('td', { class: 'num' }, el('span', { class: 'none' }, 'Not added'));
       return el('td', { class: key === 'total' ? 'num total' : 'num' }, sum ? amount(sum[key]) : el('span', { class: 'none' }, 'No price'),
-        key === 'vat' && sum && el('small', {}, `${costs.vat}%${row.engine ? ', has an engine: likely higher' : ''}`));
+        key === 'vat' && sum && el('small', {}, `${costs.vat}%${/REEV|PHEV|HEV/.test(row.powertype?.v) ? ', has an engine: likely higher' : ''}`));
     }
     const c = row[key];
     if (!c) return el('td', {}, el('span', { class: 'none' }, 'Not stated'));
@@ -337,7 +371,7 @@ function dashboardView(topic, redraw) {
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
       from && el('small', {}, from),
-      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim)$/.test(c.calc) ? c.calc : 'calculated'),
+      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
       c.mine && !c.copied && el('small', {}, 'yours'),
@@ -366,9 +400,9 @@ function dashboardView(topic, redraw) {
     el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
       el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),
-    el('div', { class: 'quick' }, ['company', 'model', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
+    el('div', { class: 'quick' }, ['company', 'model', 'body', 'powertype', 'languages', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
     active.length > 0 && el('div', { class: 'quick' }, active.map(([text, clear]) => el('button', { type: 'button', class: 'chip', 'aria-label': `Remove: ${text}`, onclick: () => { clear(); redraw(); } }, text, ' ✕')),
-      el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, limits: {}, sort: null, costs: {} }); redraw(); } }, 'Clear all')),
+      el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {} }); redraw(); } }, 'Clear all')),
     el('p', { class: 'meta', role: 'status' }, `${rows.length} of ${table.length} rows match, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
     el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),

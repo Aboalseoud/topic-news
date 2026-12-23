@@ -74,3 +74,11 @@ test('two articles about one launch become one set of rows', () => {
   assert.deepEqual(table.map((r) => r.trim), ['450 Pro', '610 Max', '610 Ultra']);
   assert.equal(table[0].range.s, 'https://b.com/2');
 });
+
+test('car type and powertrain come with the sentence that says them', () => {
+  const said = (title, text = '') => { const t = readSpecs({ ...named, title, text: `${named.text}\n${text}` }).trims[0].cells; return [t.body?.v, t.powertype?.v]; };
+  assert.deepEqual(said('Leapmotor launches C98 electric SUV from $15,000'), ['SUV', 'EV']);
+  assert.deepEqual(said('Leapmotor launches C98 from $15,000', 'The C98 is a compact all-electric hatchback for the city.'), ['Hatchback', 'EV']);
+  assert.deepEqual(said('Leapmotor launches C98 from $15,000', 'It joins the sedans of the brand.'), [undefined, 'EV']);
+  assert.equal(said('Leapmotor launches C98 EREV shooting brake from $15,000')[1], 'REEV');
+});

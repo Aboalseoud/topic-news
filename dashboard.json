@@ -137,6 +137,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "301KM Linghang",
+   "body": {
+    "v": "SUV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
    "year": {
     "v": "2027",
     "s": "yu27",
@@ -258,6 +268,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "401KM Linghang",
+   "body": {
+    "v": "SUV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
    "year": {
     "v": "2027",
     "s": "yu27",
@@ -380,6 +400,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "401KM Huoli",
+   "body": {
+    "v": "SUV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
    "year": {
     "v": "2027",
     "s": "yu27",
@@ -502,6 +532,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "501KM Chaoyue",
+   "body": {
+    "v": "SUV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
    "year": {
     "v": "2027",
     "s": "yu27",
@@ -624,6 +664,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "501KM Zhuoyue",
+   "body": {
+    "v": "SUV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu27",
+    "q": "BYD (HKEX: 1211) has launched an updated Yuan Up battery electric SUV (sport utility vehicle) in China, adding longer-range options and lowering entry prices for some range configurations."
+   },
    "year": {
     "v": "2027",
     "s": "yu27",
@@ -746,6 +796,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "301KM Pilot Edition",
+   "body": {
+    "v": "SUV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
    "year": {
     "v": "2025",
     "s": "yu25",
@@ -829,6 +889,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "301km lower trim",
+   "body": {
+    "v": "SUV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
    "year": {
     "v": "2024",
     "s": "yu24n",
@@ -907,6 +977,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "401km lower trim",
+   "body": {
+    "v": "SUV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
    "year": {
     "v": "2024",
     "s": "yu24n",
@@ -985,6 +1065,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "401km upper trim",
+   "body": {
+    "v": "SUV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
    "year": {
     "v": "2024",
     "s": "yu24n",
@@ -1088,6 +1178,16 @@
    "company": "BYD",
    "model": "Yuan Up",
    "trim": "401km Vitality Edition",
+   "body": {
+    "v": "SUV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "yu24",
+    "q": "BYD launches compact electric SUV Yuan Up with starting price of $13,400"
+   },
    "year": {
     "v": "2024",
     "s": "yu24vn",
@@ -1176,6 +1276,16 @@
    "company": "BYD",
    "model": "Qin Plus EV (3rd gen)",
    "trim": "505KM Chaoyue",
+   "body": {
+    "v": "Sedan",
+    "s": "qin",
+    "q": "The 5-seat all-electric sedan has a top speed of 170 km/h and a curb weight of 1,545 kg."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "qin",
+    "q": "The 5-seat all-electric sedan has a top speed of 170 km/h and a curb weight of 1,545 kg."
+   },
    "year": {
     "v": "2026",
     "s": "qin",
@@ -1322,6 +1432,16 @@
    "company": "BYD",
    "model": "Qin Plus EV (3rd gen)",
    "trim": "505KM Zhuoyue",
+   "body": {
+    "v": "Sedan",
+    "s": "qin",
+    "q": "The 5-seat all-electric sedan has a top speed of 170 km/h and a curb weight of 1,545 kg."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "qin",
+    "q": "The 5-seat all-electric sedan has a top speed of 170 km/h and a curb weight of 1,545 kg."
+   },
    "year": {
     "v": "2026",
     "s": "qin",
@@ -1465,6 +1585,16 @@
    "company": "Leapmotor",
    "model": "A10",
    "trim": "Variant 1 of 4",
+   "body": {
+    "v": "SUV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
    "year": {
     "v": "2026",
     "s": "a10",
@@ -1541,6 +1671,16 @@
    "company": "Leapmotor",
    "model": "A10",
    "trim": "Variant 2 of 4",
+   "body": {
+    "v": "SUV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
    "year": {
     "v": "2026",
     "s": "a10",
@@ -1617,6 +1757,16 @@
    "company": "Leapmotor",
    "model": "A10",
    "trim": "Variant 3 of 4",
+   "body": {
+    "v": "SUV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "a10",
+    "q": "The Leapmotor A10 is a 5-seater compact pure electric SUV"
+   },
    "year": {
     "v": "2026",
     "s": "a10",
@@ -1693,6 +1843,16 @@
    "company": "Leapmotor",
    "model": "A10",
    "trim": "Variant 4 of 4 (with LiDAR)",
+   "body": {
+    "v": "SUV",
+    "s": "a10s",
+    "q": "has launched the A10s, a small battery-electric SUV that expands its A10 lineup"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "a10s",
+    "q": "has launched the A10s, a small battery-electric SUV that expands its A10 lineup"
+   },
    "year": {
     "v": "2026",
     "s": "a10",
@@ -1772,6 +1932,16 @@
    "company": "Nio",
    "model": "ET5 Touring",
    "trim": "Long Range Version",
+   "body": {
+    "v": "Wagon",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
    "year": {
     "v": "2026",
     "s": "et5",
@@ -1855,6 +2025,16 @@
    "company": "Nio",
    "model": "ET5 Touring",
    "trim": "Performance Signature Version",
+   "body": {
+    "v": "Wagon",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
    "year": {
     "v": "2026",
     "s": "et5",
@@ -1934,6 +2114,16 @@
    "company": "Nio",
    "model": "ET5 Touring",
    "trim": "Contour Edition",
+   "body": {
+    "v": "Wagon",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "et5",
+    "q": "hoping the electric wagon will succeed the third-generation ES8 SUV"
+   },
    "year": {
     "v": "2026",
     "s": "et5",
@@ -2003,6 +2193,16 @@
    "company": "GWM Wey",
    "model": "V8X EV",
    "trim": "Luxury Family Ultra",
+   "body": {
+    "v": "SUV",
+    "s": "wey",
+    "q": "The Wey V9X EV (left) and Wey V8X EV electric SUVs."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "wey",
+    "q": "The Wey V9X EV (left) and Wey V8X EV electric SUVs."
+   },
    "year": {
     "v": "2026",
     "s": "wey",
@@ -2083,6 +2283,16 @@
    "company": "GWM Wey",
    "model": "V9X EV",
    "trim": "Executive Long-Wheelbase",
+   "body": {
+    "v": "SUV",
+    "s": "wey",
+    "q": "The Wey V9X EV (left) and Wey V8X EV electric SUVs."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "wey",
+    "q": "The Wey V9X EV (left) and Wey V8X EV electric SUVs."
+   },
    "year": {
     "v": "2026",
     "s": "wey",
@@ -2163,6 +2373,16 @@
    "company": "Zeekr",
    "model": "009 Grand",
    "trim": "Standard",
+   "body": {
+    "v": "MPV",
+    "s": "z009",
+    "q": "Zeekr launches updated 009 Grand MPV from $119,100 with 900V platform and exclusive emblem"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "z009",
+    "q": "Upgrades to the electric powertrain are at the core of the refresh."
+   },
    "year": {
     "v": "2026",
     "s": "z009",
@@ -2256,6 +2476,16 @@
    "company": "Zeekr",
    "model": "009 Grand",
    "trim": "Collector's Edition",
+   "body": {
+    "v": "MPV",
+    "s": "z009",
+    "q": "Zeekr launches updated 009 Grand MPV from $119,100 with 900V platform and exclusive emblem"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "z009",
+    "q": "Upgrades to the electric powertrain are at the core of the refresh."
+   },
    "year": {
     "v": "2026",
     "s": "z009",
@@ -2325,6 +2555,16 @@
    "company": "Zeekr",
    "model": "009 Grand",
    "trim": "Dunhuang limited edition",
+   "body": {
+    "v": "MPV",
+    "s": "z009",
+    "q": "Zeekr launches updated 009 Grand MPV from $119,100 with 900V platform and exclusive emblem"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "z009",
+    "q": "Upgrades to the electric powertrain are at the core of the refresh."
+   },
    "year": {
     "v": "2026",
     "s": "z009",
@@ -2393,6 +2633,16 @@
    "company": "FAW-Volkswagen",
    "model": "ID. AURA L5",
    "trim": "580 Plus",
+   "body": {
+    "v": "Sedan",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
    "year": {
     "v": "2026",
     "s": "l5",
@@ -2483,6 +2733,16 @@
    "company": "FAW-Volkswagen",
    "model": "ID. AURA L5",
    "trim": "580 Pro",
+   "body": {
+    "v": "Sedan",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
    "year": {
     "v": "2026",
     "s": "l5",
@@ -2557,6 +2817,16 @@
    "company": "FAW-Volkswagen",
    "model": "ID. AURA L5",
    "trim": "580 Max LiDAR",
+   "body": {
+    "v": "Sedan",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "l5",
+    "q": "The 4,883-mm long mid-size electric sedan comes in 3 variants"
+   },
    "year": {
     "v": "2026",
     "s": "l5",
@@ -2653,6 +2923,16 @@
    "company": "Aito",
    "model": "M7 (battery electric)",
    "trim": "Max, 5 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -2722,6 +3002,16 @@
    "company": "Aito",
    "model": "M7 (battery electric)",
    "trim": "Max, 6 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -2791,6 +3081,16 @@
    "company": "Aito",
    "model": "M7 (battery electric)",
    "trim": "Ultra, 5 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -2865,6 +3165,16 @@
    "company": "Aito",
    "model": "M7 (battery electric)",
    "trim": "Ultra, 6 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "EV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -2939,6 +3249,16 @@
    "company": "Aito",
    "model": "M7 (range extender)",
    "trim": "Max, 5 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -3008,6 +3328,16 @@
    "company": "Aito",
    "model": "M7 (range extender)",
    "trim": "Max, 6 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -3078,6 +3408,16 @@
    "company": "Aito",
    "model": "M7 (range extender)",
    "trim": "Ultra, 5 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -3153,6 +3493,16 @@
    "company": "Aito",
    "model": "M7 (range extender)",
    "trim": "Ultra, 6 seats",
+   "body": {
+    "v": "SUV",
+    "s": "m7",
+    "q": "Aito launched the new M7 SUV on December 15 with a starting price of 289,800 yuan ($43,210)."
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "m7",
+    "q": "The new M7 continues to offer extended-range electric vehicle (EREV) and battery electric vehicle (BEV) options, both available in Max and Ultra trims."
+   },
    "year": {
     "v": "2026",
     "s": "m7",
@@ -3228,6 +3578,16 @@
    "company": "IM Motors",
    "model": "LS9 2.0 (range extender)",
    "trim": "52 Ultra Hangdun",
+   "body": {
+    "v": "SUV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
    "year": {
     "v": "2026",
     "s": "ls9",
@@ -3314,6 +3674,16 @@
    "company": "IM Motors",
    "model": "LS9 2.0 (range extender)",
    "trim": "52 Ultra Xiaoyao",
+   "body": {
+    "v": "SUV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
    "year": {
     "v": "2026",
     "s": "ls9",
@@ -3394,6 +3764,16 @@
    "company": "IM Motors",
    "model": "LS9 2.0 (range extender)",
    "trim": "66 Ultra Xiaoyao",
+   "body": {
+    "v": "SUV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
    "year": {
     "v": "2026",
     "s": "ls9",
@@ -3474,6 +3854,16 @@
    "company": "IM Motors",
    "model": "LS9 2.0 (range extender)",
    "trim": "Hyper",
+   "body": {
+    "v": "SUV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
+   "powertype": {
+    "v": "REEV",
+    "s": "ls9",
+    "q": "IM Motors launches updated LS9 2.0 large EREV SUV starting at $47,670"
+   },
    "year": {
     "v": "2026",
     "s": "ls9",

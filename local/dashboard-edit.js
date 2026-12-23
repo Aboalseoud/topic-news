@@ -216,7 +216,7 @@ async function importEdits(file) {
     sources[id] = { name: String(s.name), added: s.added, ...(s.pdf ? { pdf: true } : { url: webAddress(s.url) }) };
   }
   const rows = {};
-  for (const [id, r] of Object.entries(data.edits.rows)) {
+  for (const [id, r] of Object.entries(withLanguages(data.edits.rows))) {
     const cells = {};
     for (const [key, c] of Object.entries(r.cells)) {
       if (EDITABLE.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined };
@@ -234,6 +234,17 @@ async function importEdits(file) {
   const costs = Object.entries(data.costs ?? {}).filter(([k, v]) => (k === 'price' ? v === 'msrp' || v === 'promo' : ['shipping', 'vat', 'clearance', 'egp'].includes(k) && v >= 0));
   state.costs = { ...state.costs, ...Object.fromEntries(costs) };
   save();
+}
+
+// Earlier versions had a column "English system language" with Yes or No.
+function withLanguages(rows) {
+  for (const row of Object.values(rows ?? {})) {
+    const { english, ...cells } = row.cells;
+    if (!english) continue;
+    const v = english.v == null ? null : /^no\b/i.test(english.v) ? 'Chinese' : 'Chinese, English';
+    row.cells = { ...cells, languages: cells.languages ?? { ...english, v } };
+  }
+  return rows;
 }
 
 // ---- adding and editing a row ----
@@ -321,7 +332,7 @@ const isChanged = (id, key) => !state.edits?.rows?.[id]?.own && Boolean(state.ed
 
 // The values that can be changed without leaving the table.
 const IN_TABLE = {
-  english: { name: 'English system language', label: 'English system language', hint: 'Type Yes or No, then choose its source: a link or a PDF. This is about the car\'s own menus, not the voice assistant. The change stays in this browser.' },
+  languages: { name: 'system languages', label: 'System languages', hint: 'Type every language of the car\'s own menus with commas between them, such as Chinese, English. The voice assistant does not count. Then choose the source: a link or a PDF. The change stays in this browser.' },
   promo: { name: 'promo price', label: 'Promo price', hint: 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.' },
   vat: { name: 'customs/VAT', label: 'Customs/VAT amount', hint: 'Type the exact amount for this car in USD or EGP, then choose its source: a link or a PDF. Leave it empty to use the percentage in Costs. The change stays in this browser.' },
 };

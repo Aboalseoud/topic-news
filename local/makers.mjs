@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { specTable } from '../lib/specs.js';
-import { hasEngine, officialCells, trimInLatin } from '../lib/official.js';
+import { officialCells, powertrain, trimInLatin } from '../lib/official.js';
 
 const plain = (html) => html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[\u200b\u2060]/g, '').trim();
 
@@ -161,7 +161,7 @@ const CARS = {
   'geely-YHTT': { model: 'TT', year: '2026' }, 'geely-YHV900': { model: 'V900', year: '2026' }, 'geely-ZJ700': { model: 'Cruiser 700', year: '2026' },
   'geely-e145': { model: 'Starship 7 EV', launch: ['2026-06-10', `${NEWS}2026/06/11/geely-starship-7-ev-hits-market/`, 'officially launched the Starship 7 EV on Wednesday'] },
   'geely-p145': { model: 'Starship 7 EM-i', launch: ['2025-11-19', `${NEWS}2025/11/19/geely-galaxy-launches-2026-starship-7-em-i/`, 'today launched the 2026 Starship 7 EM-i'], year: '2026' },
-  'geely-l6': { model: 'L6 EM-i' }, 'geely-quanxinE5': { model: 'E5', year: '2026' }, 'geely-xingyao6': { model: 'Starshine 6', year: '2025' }, 'geely-xingyao6ef': { model: 'Starshine 6 EF (methanol)' },
+  'geely-l6': { model: 'L6 EM-i' }, 'geely-quanxinE5': { model: 'E5', year: '2026' }, 'geely-xingyao6': { model: 'Starshine 6', year: '2025' }, 'geely-xingyao6ef': { model: 'Starshine 6 EF (methanol)', fuel: 'methanol' },
   'geely-xingyao7': { model: 'Starshine 7', year: '2026' },
   'geely-xingyuan': { model: 'Xingyuan', launch: ['2026-05-28', `${NEWS}2026/05/29/geely-launches-updated-xingyuan-ev/`, 'The updated Xingyuan officially went on sale on Thursday'] },
   // BYD. The Yuan Up and the third Qin Plus EV are in dashboard.json, checked by hand.
@@ -207,6 +207,8 @@ export function officialRows(cars, rate, checked, launches = new Map()) {
     trims.forEach((t, i) => {
       const lines = rows.map(([group, label, values]) => [group, label, String(values[i] ?? '')]);
       const cells = officialCells(lines);
+      const power = powertrain(lines);
+      if (power) cells.powertype = { ...power, ...(about.fuel && { v: `${power.v}, ${about.fuel}` }) };
       // BYD names its trims by their CLTC range and leaves it out of most tables.
       const km = maker === 'byd' && /(?:^|[LT] )(\d{3,4})(?=\D)/.exec(t.name);
       if (km) cells.range = { v: Number(km[1]), q: t.name, calc: 'from the name of the trim' };
@@ -217,7 +219,7 @@ export function officialRows(cars, rate, checked, launches = new Map()) {
       const launch = launched && news(launched);
       const year = named ? { v: named.slice(0, 4), q: named } : newer ? { v: '2027', s: launch.s, q: launch.q } : about.year ? { v: about.year, s: launch.s, q: launch.q, calc: 'launch year' } : launch ? { v: launch.v.slice(0, 4), s: launch.s, q: launch.q, calc: 'launch year' } : null;
       const row = {
-        version: 'Chinese', site: true, ...(hasEngine(lines) && { engine: true }), ...(about.was?.[given] && { was: about.was[given] }), company, model, trim: [about.prefix, trimInLatin(t.name)].filter(Boolean).join(' '),
+        version: 'Chinese', site: true, ...(about.was?.[given] && { was: about.was[given] }), company, model, trim: [about.prefix, trimInLatin(t.name)].filter(Boolean).join(' '),
         ...(year && { year }), ...(launch && { launch }),
         ...(t.msrp && { msrp: usd(t.msrp, t.name, '指导价') }), ...(t.promo && { promo: { ...usd(t.promo, t.name, t.offer ?? '限时价'), ...(/置换/.test(t.offer) && { note: 'trade-in' }) } }), ...cells,
       };

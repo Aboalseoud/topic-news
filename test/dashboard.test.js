@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { addFacts } from '../local/build.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const dashboard = read('../dashboard.json');
@@ -25,7 +26,7 @@ test('every number in the dashboard is in the article it links to', () => {
   assert.ok(checked > 300);
 });
 
-const { costOf, tableRows, rowId, viewText, readView } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId, viewText, readView };`)();
+const { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; ${fs.readFileSync(new URL('../local/dashboard-edit.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages };`)();
 
 test('total cost: tax on the promo price, or on the MSRP without a promo', () => {
   const costs = { shipping: 2700, vat: 14, clearance: 1000 };
@@ -82,4 +83,35 @@ test('a shared link gives the same filters, order and costs', () => {
   const view = readView(viewText(picked, { ...usual, vat: 0, price: 'msrp' }, usual));
   assert.deepEqual(view, { checks: picked.checks, limits: { range: { min: 500, max: null }, total: { min: null, max: 30000 } }, sort: picked.sort, costs: { vat: 0, price: 'msrp' } });
   assert.deepEqual(readView('view=1&__proto__=x&min.range=abc&highest=trim&cost.vat=-5'), { checks: {}, limits: {}, sort: null, costs: {} });
+});
+
+test('a car with two system languages is found by each of them', () => {
+  const row = { languages: { v: 'Chinese, english' } };
+  assert.deepEqual(choicesOf(row, 'languages'), ['Chinese', 'English']);
+  assert.deepEqual(choicesOf({}, 'languages'), ['Not stated']);
+  const found = (chosen) => passes(row, { checks: { languages: chosen }, limits: {} }, {});
+  assert.deepEqual([found(['English']), found(['Arabic', 'Chinese']), found(['Arabic'])], [true, true, false]);
+});
+
+test('Yes and No of the old English column become languages, also in links', () => {
+  const cell = (v) => ({ english: { v, links: ['u1'] } });
+  const rows = withLanguages({ a: { cells: cell('Yes') }, b: { cells: cell('No') }, c: { cells: { range: { v: 1, links: [] } } } });
+  assert.deepEqual(rows.a.cells, { languages: { v: 'Chinese, English', links: ['u1'] } });
+  assert.equal(rows.b.cells.languages.v, 'Chinese');
+  assert.deepEqual(readView('view=1&english=Yes').checks, { languages: ['English'] });
+});
+
+test('what was looked up fills gaps and quotes its article', () => {
+  const facts = read('../facts.json');
+  const { articles } = read('../articles.json');
+  const texts = new Map(articles.map((a) => [a.url, squash(`${a.title} \n ${a.blocks.filter((b) => b.text).map((b) => b.text).join(' \n ')}`)]));
+  for (const { company, models, year, fix, ...cells } of facts.cells) {
+    for (const cell of Object.values(cells)) {
+      const text = texts.get(facts.sources[cell.s].url);
+      if (text) assert.ok(text.includes(squash(cell.q)), `${company} ${models[0]}`);
+    }
+  }
+  const rows = [{ company: 'A', model: 'X', body: { v: 'SUV' } }, { company: 'A', model: 'X' }];
+  addFacts(rows, { cells: [{ company: 'A', models: ['X'], body: { v: 'Sedan' } }] });
+  assert.deepEqual(rows.map((r) => r.body.v), ['SUV', 'Sedan']);
 });

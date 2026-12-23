@@ -35,9 +35,24 @@ export function automaticRows(dashboard) {
   // The tables on the carmakers' own sites come before the articles.
   const official = JSON.parse(read('../official.json'));
   const all = withOfficial(official, rows);
+  // The type of a car is the same for all its trims and years.
+  const types = new Map(rows.filter((r) => r.body).map((r) => [`${r.company}|${r.model}`, r.body]));
+  for (const row of all) if (!row.body && types.has(`${row.company}|${row.model}`)) row.body = { ...types.get(`${row.company}|${row.model}`) };
+  const facts = JSON.parse(read('../facts.json'));
+  addFacts(all, facts);
   for (const row of all) for (const key of ['from', 'yuan', 'rate']) delete row[key];
   const used = new Set(all.flatMap((r) => Object.values(r).flatMap((c) => [c?.s, c?.also?.s])));
-  return { updated: checked, official: official.checked, rows: all, sources: Object.fromEntries(Object.entries({ ...sources, ...official.sources }).filter(([id]) => used.has(id))) };
+  return { updated: checked, official: official.checked, rows: all, sources: Object.fromEntries(Object.entries({ ...sources, ...facts.sources, ...official.sources }).filter(([id]) => used.has(id))) };
+}
+// facts.json: what was looked up by hand for a whole model, such as its body
+// type. It fills gaps, and only replaces a value that it marks with "fix".
+export function addFacts(rows, facts) {
+  for (const { company, models, year, fix, ...cells } of facts.cells) {
+    for (const row of rows) {
+      if (row.company !== company || !models.includes(row.model) || (year && row.year?.v !== year)) continue;
+      for (const [key, cell] of Object.entries(cells)) if (fix ? !row.site : row[key]?.v == null) row[key] = { ...cell };
+    }
+  }
 }
 const SITE_NAMES = { 'cnevpost.com': 'CnEVPost', 'carnewschina.com': 'CarNewsChina' };
 
@@ -94,6 +109,7 @@ css += `
 .choices { width: min(24rem, calc(100vw - 2rem)); max-height: 85vh; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--ink); }
 .choices::backdrop { background: rgb(0 0 0 / .45); }
 .choices h2 { margin: 0 0 .5rem; }
+.check.all { border-bottom: 1px solid var(--line); font-weight: 600; }
 .checklist { max-height: 50vh; overflow: auto; margin: .5rem 0; }
 .check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
 .check[hidden] { display: none; }

@@ -51,6 +51,10 @@ Changan Nevo, Deepal, Avatr). The job doesn't refresh it: save the pages in a fo
 `node local/makers.mjs <folder> <date read> <yuan per dollar> <date of the rate>`. Its rows replace the
 article rows of the same trims; articles only fill the columns that a site leaves out.
 
+`facts.json` holds what was looked up by hand for a whole model: its body type, and its system languages
+or powertrain where the other files don't say them. It fills gaps; only a cell with `"fix": true` replaces
+what an article says.
+
 `cars.json` holds what the job read by itself from launch articles (`local/cars.mjs`, with the rules in
 `lib/specs.js`): one row for each trim. A value that differs by trim, where the article does not say
 which trim has which, is shown as not stated, with the article's values beside it. Rows in `dashboard.json` win over it. Each article is read once, so after changing the
