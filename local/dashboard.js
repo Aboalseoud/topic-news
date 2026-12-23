@@ -4,8 +4,8 @@
 const COLUMNS = [
   ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
-  ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'],
-  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
+  ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['tires', 'Tire size'],
+  ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['english', 'English system language'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
   ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['fatigue', 'Driver fatigue monitoring'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
 ];
@@ -78,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'tires', 'english', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'topspeed', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -92,6 +92,8 @@ function choiceOf(row, key) {
   if (row[key]?.differs) return 'Some trims';
   if (value == null) return 'Not stated';
   const text = String(value);
+  // By the wheel diameter: "235/50 R19" and "19 in wheels" are both 19 in.
+  if (key === 'tires') return /R\d\d|\d\d in\b/.test(text) ? `${/R(\d\d)|(\d\d) in\b/.exec(text).slice(1).find(Boolean)} in` : 'Not stated';
   if (key === 'year') return text;
   if (/^(?:no|none)\b/i.test(text)) return 'No';
   if (key === 'seats') {

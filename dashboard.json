@@ -192,6 +192,11 @@
     "s": "yu27",
     "q": "wheelbase of 2,620 mm"
    },
+   "tires": {
+    "v": "215/65 R16",
+    "s": "b27",
+    "q": "轮胎规格: 215/65 R16"
+   },
    "seats": {
     "v": "No",
     "s": "b27",
@@ -308,6 +313,11 @@
     "v": 2620,
     "s": "yu27",
     "q": "wheelbase of 2,620 mm"
+   },
+   "tires": {
+    "v": "215/65 R16",
+    "s": "b27",
+    "q": "轮胎规格: 215/65 R16"
    },
    "seats": {
     "v": "No",
@@ -426,6 +436,11 @@
     "s": "yu27",
     "q": "wheelbase of 2,620 mm"
    },
+   "tires": {
+    "v": "215/65 R16",
+    "s": "b27",
+    "q": "轮胎规格: 215/65 R16"
+   },
    "seats": {
     "v": "No",
     "s": "b27",
@@ -543,6 +558,11 @@
     "s": "yu27",
     "q": "wheelbase of 2,620 mm"
    },
+   "tires": {
+    "v": "215/60 R17",
+    "s": "b27",
+    "q": "轮胎规格: 215/60 R17（低滚阻）"
+   },
    "seats": {
     "v": "Yes, both (front)",
     "s": "b27",
@@ -659,6 +679,11 @@
     "v": 2620,
     "s": "yu27",
     "q": "wheelbase of 2,620 mm"
+   },
+   "tires": {
+    "v": "215/60 R17",
+    "s": "b27",
+    "q": "轮胎规格: 215/60 R17（低滚阻）"
    },
    "seats": {
     "v": "Yes, both (front)",
@@ -1115,6 +1140,11 @@
     "s": "yu24vn",
     "q": "2620 mm wheelbase"
    },
+   "tires": {
+    "v": "215/65 R16",
+    "s": "yu24vn",
+    "q": "The car runs on 215/65 R16 tires and 16-inch carbon steel rims."
+   },
    "other": {
     "v": "head-up display, 15 W wireless charging, digital key",
     "s": "yu24vn",
@@ -1206,6 +1236,11 @@
     "v": 2800,
     "s": "qin",
     "q": "wheelbase of 2,800 mm"
+   },
+   "tires": {
+    "v": "215/60 R17",
+    "s": "bqin",
+    "q": "轮胎规格: 215/60 R17"
    },
    "frunk": {
     "v": 105,
@@ -1349,6 +1384,11 @@
     "v": 2800,
     "s": "qin",
     "q": "wheelbase of 2,800 mm"
+   },
+   "tires": {
+    "v": "215/60 R17",
+    "s": "bqin",
+    "q": "轮胎规格: 215/60 R17"
    },
    "frunk": {
     "v": 105,

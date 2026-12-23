@@ -28,6 +28,21 @@ test('fatigue monitoring: named, only driver monitoring, or missing', () => {
   assert.deepEqual(values([['驾驶员疲劳监测', '-']]), { fatigue: 'No' });
 });
 
+test('English menus count, an English voice assistant does not', () => {
+  assert.deepEqual(values([['车机系统语言（中文/英文）', '●']]), { english: 'Yes' });
+  assert.deepEqual(values([['语音系统语言（中文/英文）', '●']]), {});
+});
+
+test('tire sizes: standard, optional, front and rear, or only the wheels', () => {
+  assert.deepEqual(values([['轮胎规格', '●225/55 R18\n○245/45 R19']]), { tires: '225/55 R18; optional 245/45 R19' });
+  assert.deepEqual(values([['轮胎规格', '前255/50 R20\n后275/45 R20']]), { tires: '255/50 R20 front, 275/45 R20 rear' });
+  assert.deepEqual(values([['轮胎规格', '前245/45R21  后265/45R21']]), { tires: '245/45 R21 front, 265/45 R21 rear' });
+  assert.deepEqual(values([['轮胎规格', '前/后：265/45 R21']]), { tires: '265/45 R21' });
+  assert.deepEqual(values([['前轮胎规格', '225/50 R18'], ['后轮胎规格', '225/50 R18']]), { tires: '225/50 R18' });
+  assert.deepEqual(values([['17寸轮辋（225/60R17轮胎）', '-'], ['19寸轮辋（235/45R19轮胎）', '●']]), { tires: '235/45 R19' });
+  assert.deepEqual(values([['19英寸轮毂', '●'], ['20英寸轮毂', '-']]), { tires: '19 in wheels' });
+});
+
 test('cars with an engine are recognised', () => {
   assert.equal(hasEngine([['', '油箱容积（L）', '60']]), true);
   assert.equal(hasEngine([['', '能源类型', '增程式混动']]), true);

@@ -321,6 +321,7 @@ const isChanged = (id, key) => !state.edits?.rows?.[id]?.own && Boolean(state.ed
 
 // The values that can be changed without leaving the table.
 const IN_TABLE = {
+  english: { name: 'English system language', label: 'English system language', hint: 'Type Yes or No, then choose its source: a link or a PDF. This is about the car\'s own menus, not the voice assistant. The change stays in this browser.' },
   promo: { name: 'promo price', label: 'Promo price', hint: 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.' },
   vat: { name: 'customs/VAT', label: 'Customs/VAT amount', hint: 'Type the exact amount for this car in USD or EGP, then choose its source: a link or a PDF. Leave it empty to use the percentage in Costs. The change stays in this browser.' },
 };
