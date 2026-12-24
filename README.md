@@ -52,9 +52,9 @@ Changan Nevo, Deepal, Avatr, and 22 more brands). `local/readers.mjs` reads the 
 `node local/makers.mjs <folder> <date read> <yuan per dollar> <date of the rate>`. Its rows replace the
 article rows of the same trims; articles only fill the columns that a site leaves out.
 
-`facts.json` holds what was looked up by hand for a whole model: its body type, and its system languages
+`facts.json` holds what was looked up by hand for a whole model: its body type, its battery type and maker, and its system languages
 or powertrain where the other files don't say them. It fills gaps; only a cell with `"fix": true` replaces
-what an article says.
+what an article says, and `"when"` limits it to one powertrain or battery size.
 
 `websites.json` lists the main China website of each carmaker. They are shown under Sources and can be chosen
 as the source of a value; the job doesn't read them.

@@ -105,7 +105,7 @@ test('what was looked up fills gaps and quotes its article', () => {
   const facts = read('../facts.json');
   const { articles } = read('../articles.json');
   const texts = new Map(articles.map((a) => [a.url, squash(`${a.title} \n ${a.blocks.filter((b) => b.text).map((b) => b.text).join(' \n ')}`)]));
-  for (const { company, models, year, fix, ...cells } of facts.cells) {
+  for (const { company, models, year, fix, when, ...cells } of facts.cells) {
     for (const cell of Object.values(cells)) {
       const text = texts.get(facts.sources[cell.s].url);
       if (text) assert.ok(text.includes(squash(cell.q)), `${company} ${models[0]}`);
@@ -114,4 +114,8 @@ test('what was looked up fills gaps and quotes its article', () => {
   const rows = [{ company: 'A', model: 'X', body: { v: 'SUV' } }, { company: 'A', model: 'X' }];
   addFacts(rows, { cells: [{ company: 'A', models: ['X'], body: { v: 'Sedan' } }] });
   assert.deepEqual(rows.map((r) => r.body.v), ['SUV', 'Sedan']);
+  // Only for one powertrain and one size of battery.
+  const cars = [['EV', 95], ['EV', 103], ['PHEV', 95]].map(([fuel, kwh]) => ({ company: 'A', model: 'X', powertype: { v: fuel }, battery: { v: kwh } }));
+  addFacts(cars, { cells: [{ company: 'A', models: ['X'], when: { fuel: 'EV', battery: [95, 95] }, chem: { v: 'LFP' } }] });
+  assert.deepEqual(cars.map((r) => r.chem?.v), ['LFP', undefined, undefined]);
 });

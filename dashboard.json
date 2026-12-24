@@ -123,6 +123,27 @@
    "date": "2026-10-18",
    "title": "Leapmotor launches A10s with LiDAR for about $13,800",
    "aside": true
+  },
+  "byd21": {
+   "url": "https://cnevpost.com/2021/08/05/byd-establishes-new-battery-company-in-anhui/",
+   "name": "CnEVPost",
+   "date": "2021-08-05",
+   "title": "BYD establishes new battery company in Anhui",
+   "aside": true
+  },
+  "a10f": {
+   "url": "https://cnevpost.com/2026/01/09/leapmotor-files-for-a10-compact-suv/",
+   "name": "CnEVPost",
+   "date": "2026-01-09",
+   "title": "Leapmotor files for A10 compact electric SUV, launch expected within months",
+   "aside": true
+  },
+  "ls9c": {
+   "url": "https://carnewschina.com/2026/12/18/updated-im-ls9-erev-suv-launched-in-china-from-47700-usd-with-three-lidars/",
+   "name": "CarNewsChina",
+   "date": "2026-12-18",
+   "title": "Updated IM LS9 EREV SUV launched in China from 47,700 USD with three LiDARs",
+   "aside": true
   }
  },
  "rows": [
@@ -255,6 +276,18 @@
     "v": "No",
     "s": "b27",
     "q": "50W手机无线充电（风冷）: —"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
    }
   },
   {
@@ -387,6 +420,18 @@
     "v": "No",
     "s": "b27",
     "q": "50W手机无线充电（风冷）: —"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
    }
   },
   {
@@ -519,6 +564,18 @@
     "v": "No",
     "s": "b27",
     "q": "50W手机无线充电（风冷）: —"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
    }
   },
   {
@@ -651,6 +708,18 @@
     "v": "No",
     "s": "b27",
     "q": "50W手机无线充电（风冷）: —"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
    }
   },
   {
@@ -783,6 +852,18 @@
     "v": 50,
     "s": "b27",
     "q": "50W手机无线充电（风冷）: ●"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "byd21",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
    }
   },
   {
@@ -876,6 +957,18 @@
     "v": 10.1,
     "s": "yu25",
     "q": "10.1-inch central control screen"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "yu25",
+    "q": "32 kWh Blade battery pack",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "yu25",
+    "q": "32 kWh Blade battery pack",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -964,6 +1057,18 @@
     "v": "Yes, 8 in W-HUD",
     "s": "yu24o",
     "q": "an 8-inch W-HUD"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "yu24",
+    "q": "Its entry-level version is powered by a 32-kWh blade battery",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "yu24",
+    "q": "Its entry-level version is powered by a 32-kWh blade battery",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1052,6 +1157,18 @@
     "v": "Yes, 8 in W-HUD",
     "s": "yu24o",
     "q": "an 8-inch W-HUD"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "yu24",
+    "q": "The other two versions both carry blade batteries",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "yu24",
+    "q": "The other two versions both carry blade batteries",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1165,6 +1282,18 @@
     "v": "Yes, 8 in W-HUD",
     "s": "yu24o",
     "q": "an 8-inch W-HUD"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "yu24",
+    "q": "The other two versions both carry blade batteries",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "yu24",
+    "q": "The other two versions both carry blade batteries",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1263,6 +1392,18 @@
     "v": "Yes, W-HUD",
     "s": "yu24vn",
     "q": "a W-HUD"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "yu24vn",
+    "q": "45.12 kWh Blade battery pack",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "yu24vn",
+    "q": "45.12 kWh Blade battery pack",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1419,6 +1560,17 @@
     "v": "No",
     "s": "bqin",
     "q": "前排50W手机无线快充（带风冷）: —"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "qin",
+    "q": "BYD's lithium iron phosphate (LFP) Blade Battery"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "qin",
+    "q": "BYD's lithium iron phosphate (LFP) Blade Battery",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1572,6 +1724,17 @@
     "v": 50,
     "s": "bqin",
     "q": "前排50W手机无线快充（带风冷）: ●"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "qin",
+    "q": "BYD's lithium iron phosphate (LFP) Blade Battery"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "qin",
+    "q": "BYD's lithium iron phosphate (LFP) Blade Battery",
+    "calc": "the Blade battery is made by BYD's FinDreams"
    }
   },
   {
@@ -1658,6 +1821,16 @@
     "v": 14.6,
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
    }
   },
   {
@@ -1744,6 +1917,16 @@
     "v": 14.6,
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
    }
   },
   {
@@ -1830,6 +2013,16 @@
     "v": 14.6,
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
    }
   },
   {
@@ -1919,6 +2112,16 @@
     "v": 14.6,
     "s": "a10",
     "q": "14.6-inch 2.5K resolution floating central control screen"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "a10f",
+    "q": "It utilizes lithium iron phosphate (LFP) batteries supplied by Gotion High-tech"
    }
   },
   {
@@ -2270,6 +2473,17 @@
     "v": 17.3,
     "s": "wey",
     "q": "dual 17.3-inch connected screens"
+   },
+   "chem": {
+    "v": "Semi-solid-state",
+    "s": "wey",
+    "q": "hybrid solid-liquid fast-charging battery, which has a 100-kWh capacity",
+    "calc": "hybrid solid-liquid, also called semi-solid; its cells are ternary"
+   },
+   "cellmaker": {
+    "v": "SVOLT",
+    "s": "wey",
+    "q": "The ternary lithium battery is supplied by Svolt Energy"
    }
   },
   {
@@ -2360,6 +2574,17 @@
     "v": 29.6,
     "s": "wey",
     "q": "29.6-inch 6.4K integrated full-width display"
+   },
+   "chem": {
+    "v": "Semi-solid-state",
+    "s": "wey",
+    "q": "hybrid solid-liquid fast-charging battery, which has a 100-kWh capacity",
+    "calc": "hybrid solid-liquid, also called semi-solid; its cells are ternary"
+   },
+   "cellmaker": {
+    "v": "SVOLT",
+    "s": "wey",
+    "q": "The ternary lithium battery is supplied by Svolt Energy"
    }
   },
   {
@@ -2463,6 +2688,11 @@
     "v": 220,
     "s": "z009",
     "q": "top speed of 220 km/h"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "z009",
+    "q": "115-kWh ternary lithium battery pack"
    }
   },
   {
@@ -2542,6 +2772,11 @@
     "v": 220,
     "s": "z009",
     "q": "top speed of 220 km/h"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "z009",
+    "q": "115-kWh ternary lithium battery pack"
    }
   },
   {
@@ -2620,6 +2855,11 @@
     "v": 220,
     "s": "z009",
     "q": "top speed of 220 km/h"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "z009",
+    "q": "115-kWh ternary lithium battery pack"
    }
   },
   {
@@ -2720,6 +2960,16 @@
     "v": 50,
     "s": "l5c",
     "q": "50W ventilated wireless phone charging"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "l5",
+    "q": "All variants come with lithium iron phosphate (LFP) batteries"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "l5c",
+    "q": "Every L5 has a 58.5 kWh LFP battery with Gotion cells"
    }
   },
   {
@@ -2804,6 +3054,16 @@
     "v": 50,
     "s": "l5c",
     "q": "50W ventilated wireless phone charging"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "l5",
+    "q": "All variants come with lithium iron phosphate (LFP) batteries"
+   },
+   "cellmaker": {
+    "v": "Gotion",
+    "s": "l5c",
+    "q": "Every L5 has a 58.5 kWh LFP battery with Gotion cells"
    }
   },
   {
@@ -2910,6 +3170,16 @@
     "v": 50,
     "s": "l5c",
     "q": "50W ventilated wireless phone charging"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "l5",
+    "q": "All variants come with lithium iron phosphate (LFP) batteries"
+   },
+   "cellmaker": {
+    "v": "Gotion; optional CATL",
+    "s": "l5c",
+    "q": "On the top trim, buyers will receive a limited-time free upgrade to CATL cells"
    }
   },
   {
@@ -3006,7 +3276,17 @@
     "s": "ls9",
     "q": "30-inch 6K continuous display"
    },
-   "engine": true
+   "engine": true,
+   "chem": {
+    "v": "LFP",
+    "s": "ls9",
+    "q": "The 52-kWh variants use lithium iron phosphate (LFP) cells"
+   },
+   "cellmaker": {
+    "v": "Zenergy",
+    "s": "ls9c",
+    "q": "They differ only in cell supplier: the cheapest uses Zenergy cells"
+   }
   },
   {
    "version": "Chinese",
@@ -3096,7 +3376,17 @@
     "s": "ls9",
     "q": "30-inch 6K continuous display"
    },
-   "engine": true
+   "engine": true,
+   "chem": {
+    "v": "LFP",
+    "s": "ls9",
+    "q": "The 52-kWh variants use lithium iron phosphate (LFP) cells"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "ls9c",
+    "q": "CATL cells cost 8,000 yuan (1,190 USD) more"
+   }
   },
   {
    "version": "Chinese",
@@ -3186,7 +3476,17 @@
     "s": "ls9",
     "q": "30-inch 6K continuous display"
    },
-   "engine": true
+   "engine": true,
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "ls9",
+    "q": "The 66-kWh variants use ternary lithium cells"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "ls9c",
+    "q": "The second-to-top trim has a 66 kWh CATL NMC battery"
+   }
   },
   {
    "version": "Chinese",
@@ -3283,7 +3583,12 @@
     "s": "ls9",
     "q": "30-inch 6K continuous display"
    },
-   "engine": true
+   "engine": true,
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "ls9",
+    "q": "The 66-kWh variants use ternary lithium cells"
+   }
   }
  ]
 }

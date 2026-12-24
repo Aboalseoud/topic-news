@@ -48,10 +48,12 @@ export function automaticRows(dashboard) {
 }
 // facts.json: what was looked up by hand for a whole model, such as its body
 // type. It fills gaps, and only replaces a value that it marks with "fix".
+// "when" keeps a fact to one powertrain or to one size of battery (kWh).
 export function addFacts(rows, facts) {
-  for (const { company, models, year, fix, ...cells } of facts.cells) {
+  for (const { company, models, year, fix, when, ...cells } of facts.cells) {
     for (const row of rows) {
       if (row.company !== company || !models.includes(row.model) || (year && row.year?.v !== year)) continue;
+      if ((when?.fuel && row.powertype?.v?.split(',')[0] !== when.fuel) || (when?.battery && !(row.battery?.v >= when.battery[0] && row.battery.v <= when.battery[1]))) continue;
       for (const [key, cell] of Object.entries(cells)) if (fix ? !row.site : row[key]?.v == null) row[key] = { ...cell };
     }
   }

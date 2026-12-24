@@ -87,3 +87,12 @@ test('official.json: every value has a source and plausible numbers', () => {
     }
   }
 });
+
+test('battery type and maker: said, optional, or known from the name of the battery', () => {
+  assert.deepEqual(values([['电池类型', '磷酸铁锂电池，选装 75.4 kWh 时，三元锂电池'], ['电芯品牌', '●中创新航 ○宁德时代']]), { chem: 'LFP; optional NMC (ternary)', cellmaker: 'CALB; optional CATL' });
+  assert.deepEqual(values([['电池类型', '第二代刀片电池']]), { chem: 'LFP', cellmaker: 'FinDreams (BYD)' });
+  assert.deepEqual(values([['动力电池形式', '国轩高科-磷酸铁锂']]), { chem: 'LFP', cellmaker: 'Gotion' });
+  assert.deepEqual(values([['电池品牌', '时代吉利']]), { cellmaker: 'CATL–Geely joint venture' });
+  // A carmaker's own name for its battery is not the company that makes it.
+  assert.deepEqual(values([['电池技术', '金钟罩电池'], ['宁德时代电芯', '○']]), {});
+});

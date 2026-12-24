@@ -492,9 +492,361 @@
    "url": "https://en.wikipedia.org/wiki/XPeng",
    "name": "Wikipedia",
    "title": "XPeng"
+  },
+  "b898191e1": {
+   "url": "https://cnevpost.com/2021/08/05/byd-establishes-new-battery-company-in-anhui/",
+   "name": "CnEVPost",
+   "date": "2021-08-05",
+   "title": "BYD establishes new battery company in Anhui"
+  },
+  "b581b0842": {
+   "url": "https://cnevpost.com/2026/03/06/byd-launches-seal-07-ev-updated-sealion-06-ev/",
+   "name": "CnEVPost",
+   "date": "2026-03-06",
+   "title": "BYD launches Seal 07 EV and updated Sealion 06 EV, both equipped with 2nd-gen blade battery and flash-charging"
+  },
+  "b96cf0da6": {
+   "url": "https://cnevpost.com/2025/06/07/byd-launches-seal-06-ev/",
+   "name": "CnEVPost",
+   "date": "2025-06-07",
+   "title": "BYD launches Seal 06 EV sedan, starting at $15,270"
+  },
+  "be7184c18": {
+   "url": "https://cnevpost.com/2025/03/25/byd-launches-sealion-05-ev/",
+   "name": "CnEVPost",
+   "date": "2025-03-25",
+   "title": "BYD officially launches compact electric SUV Sealion 05 EV, starting at $16,230"
+  },
+  "be10a8740": {
+   "url": "https://cnevpost.com/2026/05/26/byd-launches-2026-sealion-06-dm-i/",
+   "name": "CnEVPost",
+   "date": "2026-05-26",
+   "title": "BYD launches 2026 Sealion 06 DM-i to strengthen plug-in hybrid lineup"
+  },
+  "bee3d579d": {
+   "url": "https://cnevpost.com/2025/12/05/byd-files-qin-max-sedan/",
+   "name": "CnEVPost",
+   "date": "2025-12-05",
+   "title": "BYD files for Qin Max electric sedan as latest addition to Qin family"
+  },
+  "b99abdb2b": {
+   "url": "https://cnevpost.com/2025/05/08/byd-launches-sealion-07-dm-i/",
+   "name": "CnEVPost",
+   "date": "2025-05-08",
+   "title": "BYD launches hybrid Sealion 07 DM-i, starts at $23,460"
+  },
+  "bc68a57fc": {
+   "url": "https://cnevpost.com/2025/01/08/byd-launches-xia/",
+   "name": "CnEVPost",
+   "date": "2025-01-08",
+   "title": "BYD officially launches Xia MPV, prices start at $34,070"
+  },
+  "bb2b8afc8": {
+   "url": "https://cnevpost.com/2025/02/18/byd-denza-launches-2025-n7/",
+   "name": "CnEVPost",
+   "date": "2025-02-18",
+   "title": "BYD Denza launches 2025 N7 SUV with upgraded smart driving system"
+  },
+  "b3f82a395": {
+   "url": "https://cnevpost.com/2025/10/28/denza-launches-n8l/",
+   "name": "CnEVPost",
+   "date": "2025-10-28",
+   "title": "BYD Denza launches N8L 6-seat SUV in latest push in China's premium market"
+  },
+  "b68d85bce": {
+   "url": "https://cnevpost.com/2026/09/14/byd-denza-launches-all-electric-n8l/",
+   "name": "CnEVPost",
+   "date": "2026-09-14",
+   "title": "BYD Denza launches all-electric N8L with 960-km range"
+  },
+  "b639d2134": {
+   "url": "https://cnevpost.com/2026/11/19/byd-fang-cheng-bao-launches-tai-9/",
+   "name": "CnEVPost",
+   "date": "2026-11-19",
+   "title": "BYD Fang Cheng Bao launches its largest SUV Tai 9 with foldable steering wheel on top trim"
+  },
+  "b98b07429": {
+   "url": "https://cnevpost.com/2025/12/19/ford-launches-electric-bronco-china/",
+   "name": "CnEVPost",
+   "date": "2025-12-19",
+   "title": "Ford launches electric Bronco in China starting at $32,640"
+  },
+  "bf36987e0": {
+   "url": "https://carnewschina.com/2026/06/17/baics-arcfox-launches-refreshed-beta-t1-a-geely-xingyuan-challenger-starting-at-9200-usd/",
+   "name": "CarNewsChina",
+   "date": "2026-06-17",
+   "title": "BAIC's Arcfox launches refreshed Beta T1, a Geely Xingyuan challenger, starting at 9,200 USD"
+  },
+  "bf61f9990": {
+   "url": "https://cnevpost.com/2025/09/24/aito-adds-4-seat-variants-to-m9-suv/",
+   "name": "CnEVPost",
+   "date": "2025-09-24",
+   "title": "Huawei-backed Aito adds 4-seat variants to M9 SUV, starting at $78,670"
+  },
+  "b8a2049ac": {
+   "url": "https://cnevpost.com/2025/08/25/aito-launches-bev-variant-m8-suv/",
+   "name": "CnEVPost",
+   "date": "2025-08-25",
+   "title": "Huawei-backed Aito launches BEV variant of M8 SUV, secures 7,000 orders in 2 hours"
+  },
+  "b43cccb42": {
+   "url": "https://cnevpost.com/2024/12/02/avatr-launches-updated-11/",
+   "name": "CnEVPost",
+   "date": "2024-12-02",
+   "title": "Avatr launches updated Avatr 11 SUV, adds hybrid variants on top of BEVs"
+  },
+  "b7a79fd0c": {
+   "url": "https://cnevpost.com/2025/10/28/avatr-launches-4-lidar-version-12-sedan/",
+   "name": "CnEVPost",
+   "date": "2025-10-28",
+   "title": "Avatr launches 4-LiDAR version of Avatr 12 sedan starting at $38,020"
+  },
+  "b84c2f569": {
+   "url": "https://cnevpost.com/2026/10/30/gac-inpow-starts-production-thailand-plant/",
+   "name": "CnEVPost",
+   "date": "2026-10-30",
+   "title": "GAC's battery unit Inpow starts production at Thailand plant, its first overseas pack facility"
+  },
+  "b0e520aaf": {
+   "url": "https://cnevpost.com/2025/08/20/gac-hyptec-launches-hl-erev/",
+   "name": "CnEVPost",
+   "date": "2025-08-20",
+   "title": "GAC Hyptec launches EREV version of Hyptec HL with 350 km battery range"
+  },
+  "b5d5cf491": {
+   "url": "https://cnevpost.com/2026/09/29/hyundai-launches-china-tailored-ioniq-v/",
+   "name": "CnEVPost",
+   "date": "2026-09-29",
+   "title": "Hyundai launches China-tailored Ioniq V electric sedan from under $15,000"
+  },
+  "b2c1250ee": {
+   "url": "https://cnevpost.com/2025/08/14/changan-deepal-launches-updated-l07-sedan/",
+   "name": "CnEVPost",
+   "date": "2025-08-14",
+   "title": "Changan Deepal launches updated L07 sedan featuring Huawei's smart driving system"
+  },
+  "b2c6cfd35": {
+   "url": "https://cnevpost.com/2025/09/19/changan-deepal-launches-updated-s07-suv/",
+   "name": "CnEVPost",
+   "date": "2025-09-19",
+   "title": "Changan Deepal launches updated S07 SUV equipped with Huawei driver assist system"
+  },
+  "b6d8d2d1c": {
+   "url": "https://carnewschina.com/2026/11/27/dongfengs-epicland-x9-bev-version-launched-in-china-102-kwh-lfp-battery-starting-at-41800-usd/",
+   "name": "CarNewsChina",
+   "date": "2026-11-27",
+   "title": "Dongfeng's Epicland X9 BEV version launched in China: 102 kWh LFP battery, starting at 41,800 USD"
+  },
+  "b05c934cf": {
+   "url": "https://cnevpost.com/2025/04/28/dongfeng-nissan-launches-n7/",
+   "name": "CnEVPost",
+   "date": "2025-04-28",
+   "title": "Dongfeng Nissan launches N7 all-electric sedan with surprisingly low prices"
+  },
+  "bd56618fa": {
+   "url": "https://cnevpost.com/2025/02/26/hongqi-launches-tiangong-05/",
+   "name": "CnEVPost",
+   "date": "2025-02-26",
+   "title": "Hongqi launches Tiangong 05 all-electric sedan starting at $22,020"
+  },
+  "b0f9eb30f": {
+   "url": "https://cnevpost.com/2025/11/12/im-motors-launches-ls9/",
+   "name": "CnEVPost",
+   "date": "2025-11-12",
+   "title": "IM Motors launches LS9 large extended-range SUV with up to 402-km battery range"
+  },
+  "b12e97ce4": {
+   "url": "https://cnevpost.com/2025/07/24/leapmotor-launches-b01-sedan/",
+   "name": "CnEVPost",
+   "date": "2025-07-24",
+   "title": "Leapmotor launches B01 electric sedan with starting price of $12,550"
+  },
+  "b5b716396": {
+   "url": "https://cnevpost.com/2025/05/15/leapmotor-launches-updated-c10/",
+   "name": "CnEVPost",
+   "date": "2025-05-15",
+   "title": "Leapmotor launches updated C10 SUV with starting price of $17,040"
+  },
+  "b9111c7cb": {
+   "url": "https://cnevpost.com/2026/01/09/leapmotor-files-for-d19-suv/",
+   "name": "CnEVPost",
+   "date": "2026-01-09",
+   "title": "Leapmotor files for D19 large SUV, set for Apr launch"
+  },
+  "b097a03b6": {
+   "url": "https://cnevpost.com/2026/11/11/leapmotor-launch-updated-lafa-5-guangzhou-auto-show/",
+   "name": "CnEVPost",
+   "date": "2026-11-11",
+   "title": "Leapmotor to launch updated Lafa 5 electric hatchback at Guangzhou Auto Show"
+  },
+  "b2de65125": {
+   "url": "https://cnevpost.com/2025/09/26/li-auto-launches-i6-suv/",
+   "name": "CnEVPost",
+   "date": "2025-09-26",
+   "title": "Li Auto launches i6 in latest push in pure-electric SUV market following i8"
+  },
+  "bd99b34d6": {
+   "url": "https://carnewschina.com/2026/06/03/new-lynk-co-08-em-p-variant-with-230-km-ev-range-launched-in-china/",
+   "name": "CarNewsChina",
+   "date": "2026-06-03",
+   "title": "Lynk & Co 08 EM-P with 230 km EV range launched in China"
+  },
+  "bd3af58cc": {
+   "url": "https://carnewschina.com/2026/09/27/mazda-cx-6e-refreshed-with-lidar-self-driving-launches-at-21700-usd-in-china/",
+   "name": "CarNewsChina",
+   "date": "2026-09-27",
+   "title": "Mazda CX-6e refreshed with LiDAR “self driving”, launches at 21,700 USD in China"
+  },
+  "b4e5c9b49": {
+   "url": "https://cnevpost.com/2025/09/26/mazda-ez-60-launched-in-china/",
+   "name": "CnEVPost",
+   "date": "2025-09-26",
+   "title": "Mazda EZ-60 SUV launched in China, starting at $16,810"
+  },
+  "b0b762410": {
+   "url": "https://carnewschina.com/2026/09/30/cherys-icaur-v27-erev-with-300-km-ev-range-launched-in-china-starting-at-28300-usd/",
+   "name": "CarNewsChina",
+   "date": "2026-09-30",
+   "title": "Chery's iCaur V27 EREV with 300 km EV range launched in China, starting at 28,300 USD"
+  },
+  "b06230bbf": {
+   "url": "https://cnevpost.com/2026/12/15/nio-firefly-allows-upgrade-standard-range-batteries-long-range/",
+   "name": "CnEVPost",
+   "date": "2026-12-15",
+   "title": "Nio Firefly now allows existing owners to upgrade standard-range batteries to long-range packs"
+  },
+  "bd96115e0": {
+   "url": "https://cnevpost.com/2026/09/04/voyah-dream-9-pre-sales-sept-5/",
+   "name": "CnEVPost",
+   "date": "2026-09-04",
+   "title": "Voyah Dream 9 MPV to open for pre-sales on September 5"
+  },
+  "b81d5b3b7": {
+   "url": "https://cnevpost.com/2025/11/18/voyah-launches-taishan-suv/",
+   "name": "CnEVPost",
+   "date": "2025-11-18",
+   "title": "Voyah launches Taishan large hybrid SUV starting at $53,420"
+  },
+  "b43e18c46": {
+   "url": "https://cnevpost.com/2024/06/18/voyah-to-launch-new-suv-q3-take-on-tesla-model-y/",
+   "name": "CnEVPost",
+   "date": "2024-06-18",
+   "title": "Voyah to launch new SUV in Q3 to take on Tesla Model Y, report says"
+  },
+  "ba02c6568": {
+   "url": "https://cnevpost.com/2025/11/20/xpeng-launches-x9-erev/",
+   "name": "CnEVPost",
+   "date": "2025-11-20",
+   "title": "Xpeng launches X9 EREV with 1,602-km range, formally kicking off EREV super cycle"
+  },
+  "b1f72d4a3": {
+   "url": "https://cnevpost.com/2026/05/20/xpeng-gx-hits-market-pricing-comparable-to-onvo-l90/",
+   "name": "CnEVPost",
+   "date": "2026-05-20",
+   "title": "Xpeng GX hits market with aggressive pricing comparable to Onvo L90"
+  },
+  "b69d4afe0": {
+   "url": "https://cnevpost.com/2025/10/11/zeekr-launches-2026-001/",
+   "name": "CnEVPost",
+   "date": "2025-10-11",
+   "title": "Zeekr launches updated 001 with enhanced powertrain, ultra-fast charging"
+  },
+  "baedaf865": {
+   "url": "https://cnevpost.com/2026/03/10/zeekr-8x-pre-sales-mar-16-q2-launch/",
+   "name": "CnEVPost",
+   "date": "2026-03-10",
+   "title": "Zeekr 8X hybrid SUV set to start pre-sales on Mar 16 ahead of Q2 launch"
+  },
+  "be0a15ee6": {
+   "url": "https://cnevpost.com/2025/08/08/zeekr-files-for-9x-suv/",
+   "name": "CnEVPost",
+   "date": "2025-08-08",
+   "title": "Zeekr files for 9X hybrid SUV, pre-sales to begin by end of this month"
+  },
+  "b88890a3a": {
+   "url": "https://cnevpost.com/2025/11/05/zeekr-launches-updated-x-suv/",
+   "name": "CnEVPost",
+   "date": "2025-11-05",
+   "title": "Zeekr launches updated X compact SUV with longer range and lower prices"
+  },
+  "bd4e50cf5": {
+   "url": "https://cnevpost.com/2025/04/28/lynk-co-900-launched/",
+   "name": "CnEVPost",
+   "date": "2025-04-28",
+   "title": "Lynk & Co 900 officially launched to target large SUV market"
+  },
+  "b540d4f3b": {
+   "url": "https://cnevpost.com/2025/08/08/geely-galaxy-launches-a7-sedan/",
+   "name": "CnEVPost",
+   "date": "2025-08-08",
+   "title": "Geely Galaxy launches A7 hybrid sedan, starting at $12,500"
+  },
+  "b02334d50": {
+   "url": "https://cnevpost.com/2026/11/13/aistaland-adds-erev-variant-gt7/",
+   "name": "CnEVPost",
+   "date": "2026-11-13",
+   "title": "GAC-Huawei brand Aistaland adds EREV variant to GT7 amid slow sales ramp-up"
   }
  },
  "cells": [
+  {
+   "company": "BYD",
+   "models": [
+    "Sealion 05"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "be7184c18",
+    "q": "The Sealion 05 EV comes standard with BYD's lithium iron phosphate (LFP)-based blade battery."
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "be7184c18",
+    "q": "The Sealion 05 EV comes standard with BYD's lithium iron phosphate (LFP)-based blade battery.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Seal 06"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b96cf0da6",
+    "q": "All three variants are equipped with BYD's lithium iron phosphate (LFP) blade batteries, with capacities of 46.08 kWh, 56.64 kWh, and 56.64 kWh, respectively, and CLTC ranges of 470 km, 545 km, and 545 km."
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b96cf0da6",
+    "q": "All three variants are equipped with BYD's lithium iron phosphate (LFP) blade batteries, with capacities of 46.08 kWh, 56.64 kWh, and 56.64 kWh, respectively, and CLTC ranges of 470 km, 545 km, and 545 km.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Seal 07 EV (1st gen)",
+    "Sealion 06 EV"
+   ],
+   "chem": {
+    "v": "LFP",
+    "s": "b581b0842",
+    "q": "BYD (HKEX: 1211, OTCMKTS: BYDDY) has launched the Seal 07 EV and the 2026 Sealion 06 EV, both featuring the second-generation blade battery and flash-charging technology, making them among its first models to be equipped with these new technologies.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b581b0842",
+    "q": "BYD (HKEX: 1211, OTCMKTS: BYDDY) has launched the Seal 07 EV and the 2026 Sealion 06 EV, both featuring the second-generation blade battery and flash-charging technology, making them among its first models to be equipped with these new technologies.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
   {
    "company": "Changan Nevo",
    "models": [
@@ -1875,6 +2227,972 @@
     "v": "Sedan",
     "s": "f86",
     "q": "P7+: Full-size sedan"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Qin Plus EV (2nd gen)",
+    "Qin L",
+    "e7",
+    "Seal 06",
+    "Seal 07 EV (1st gen)",
+    "Sealion 05",
+    "Sealion 06 EV"
+   ],
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b898191e1",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries and the company is actively expanding its production capacity to cope with increased sales of subsequent models and supplies for external customers.",
+    "calc": "BYD said this in 2021 of all its electric cars; the Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b898191e1",
+    "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries and the company is actively expanding its production capacity to cope with increased sales of subsequent models and supplies for external customers.",
+    "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Sealion 06"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "PHEV",
+    "battery": [
+     38,
+     38
+    ]
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "be10a8740",
+    "q": "The new model is powered by a 38-kilowatt-hour lithium iron phosphate (LFP) Blade Battery pack."
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "be10a8740",
+    "q": "The new model is powered by a 38-kilowatt-hour lithium iron phosphate (LFP) Blade Battery pack.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Qin Max"
+   ],
+   "year": "2026",
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "bee3d579d",
+    "q": "The model is equipped with batteries from BYD's battery manufacturing division, FinDreams Battery, though capacity details remain undisclosed."
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Sealion 07 DM-i"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b99abdb2b",
+    "q": "The Sealion 07 DM-i comes standard with a blade battery pack with a capacity of 26.6 kWh and a CLTC battery range of 135 km to 150 km.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b99abdb2b",
+    "q": "The Sealion 07 DM-i comes standard with a blade battery pack with a capacity of 26.6 kWh and a CLTC battery range of 135 km to 150 km.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "BYD",
+   "models": [
+    "Xia"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "bc68a57fc",
+    "q": "The two pricier variants are powered by a blade battery pack with a capacity of 36.6 kWh, capable of delivering a CLTC battery range of 180 kilometers.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "bc68a57fc",
+    "q": "The two pricier variants are powered by a blade battery pack with a capacity of 36.6 kWh, capable of delivering a CLTC battery range of 180 kilometers.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Denza",
+   "models": [
+    "N7"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "bb2b8afc8",
+    "q": "The 2025 Denza N7 comes standard with a BYD blade battery pack based on lithium iron phosphate (LFP) chemistry with a capacity of 91.3 kWh, giving the three variants CLTC ranges of 702 km, 702 km and 630 km respectively."
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "bb2b8afc8",
+    "q": "The 2025 Denza N7 comes standard with a BYD blade battery pack based on lithium iron phosphate (LFP) chemistry with a capacity of 91.3 kWh, giving the three variants CLTC ranges of 702 km, 702 km and 630 km respectively.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Denza",
+   "models": [
+    "N8L"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b3f82a395",
+    "q": "The N8L utilizes BYD's blade battery specifically designed for PHEVs, with a capacity of 46.99 kWh, delivering a CLTC battery range of 230 kilometers.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b3f82a395",
+    "q": "The N8L utilizes BYD's blade battery specifically designed for PHEVs, with a capacity of 46.99 kWh, delivering a CLTC battery range of 230 kilometers.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Denza",
+   "models": [
+    "N8L"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b68d85bce",
+    "q": "The all-electric version features a 130.15-kWh second-generation Blade Battery, flash charging and a 208-liter powered frunk.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b68d85bce",
+    "q": "The all-electric version features a 130.15-kWh second-generation Blade Battery, flash charging and a 208-liter powered frunk.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Denza",
+   "models": [
+    "Z9S"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "f43",
+    "q": "All Z9S variants feature BYD's second-generation Blade Battery and flash charging technology, allowing the battery to charge from 10% to 70% in 5 minutes, and from 10% to 97% in 9 minutes.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "f43",
+    "q": "All Z9S variants feature BYD's second-generation Blade Battery and flash charging technology, allowing the battery to charge from 10% to 70% in 5 minutes, and from 10% to 97% in 9 minutes.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Fang Cheng Bao",
+   "models": [
+    "Tai 7 DM Long-Range"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "f16",
+    "q": "The key upgrade is the battery, with both versions equipped with a 50-kWh BYD Blade Battery, significantly extending their battery-only range.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "f16",
+    "q": "The key upgrade is the battery, with both versions equipped with a 50-kWh BYD Blade Battery, significantly extending their battery-only range.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Fang Cheng Bao",
+   "models": [
+    "Tai 9"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "b639d2134",
+    "q": "Equipped with a 66.48 kWh second-generation Blade Battery supporting BYD's flash charging technology, the Tai 9 offers a CLTC pure electric range of up to 400 kilometers, a combined range of 1,630 kilometers on a full tank and full charge, and a depleted-battery fuel consumption of 6.4 liters per 100 kilometers.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b639d2134",
+    "q": "Equipped with a 66.48 kWh second-generation Blade Battery supporting BYD's flash charging technology, the Tai 9 offers a CLTC pure electric range of up to 400 kilometers, a combined range of 1,630 kilometers on a full tank and full charge, and a depleted-battery fuel consumption of 6.4 liters per 100 kilometers.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Ford",
+   "models": [
+    "Bronco"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b98b07429",
+    "q": "The BEV variant features BYD's blade batteries with a capacity of 105.4 kWh, achieving a CLTC range of 650 km.",
+    "calc": "BYD's Blade battery is LFP"
+   },
+   "cellmaker": {
+    "v": "FinDreams (BYD)",
+    "s": "b98b07429",
+    "q": "The BEV variant features BYD's blade batteries with a capacity of 105.4 kWh, achieving a CLTC range of 650 km.",
+    "calc": "the Blade battery is made by BYD's FinDreams"
+   }
+  },
+  {
+   "company": "Arcfox",
+   "models": [
+    "Alpha S5"
+   ],
+   "year": "2027",
+   "cellmaker": {
+    "v": "CATL",
+    "s": "f59",
+    "q": "All variants come standard with batteries from CATL (HKEX: 3750), offering CLTC ranges of 650 kilometers or 750 kilometers."
+   }
+  },
+  {
+   "company": "Arcfox",
+   "models": [
+    "Beta T1"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "bf36987e0",
+    "q": "Equipped with 36.4 kWh or 42.3 kWh lithium iron phosphate (LFP) battery packs, the Beta T1 offers CLTC ranges of 350 km and 450 km, respectively, with an energy consumption rate of 11.2 kWh/100km."
+   }
+  },
+  {
+   "company": "Aito",
+   "models": [
+    "M9"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "bf61f9990",
+    "q": "Built on an 800-volt high-voltage platform, the four-seat M9 BEV utilizes a 100-kWh ternary lithium battery supplied by CATL, delivering a CLTC range of 605 kilometers."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "bf61f9990",
+    "q": "Built on an 800-volt high-voltage platform, the four-seat M9 BEV utilizes a 100-kWh ternary lithium battery supplied by CATL, delivering a CLTC range of 605 kilometers."
+   }
+  },
+  {
+   "company": "Aito",
+   "models": [
+    "M8"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b8a2049ac",
+    "q": "The BEV variant is built on Huawei's Giant Whale 800-volt high-voltage platform, featuring a standard 100-kWh battery pack from CATL, with a CLTC range of up to 705 kilometers."
+   }
+  },
+  {
+   "company": "Avatr",
+   "models": [
+    "11"
+   ],
+   "year": "2024",
+   "when": {
+    "fuel": "REEV"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b43cccb42",
+    "q": "The Avatr 11 EREV is powered by the Freevoy battery from CATL, which was launched on October 24 and is a hybrid-specific battery pack."
+   }
+  },
+  {
+   "company": "Avatr",
+   "models": [
+    "12"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "REEV"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b7a79fd0c",
+    "q": "Both are equipped with CATL's 52.01-kWh Freevoy Super Hybrid Battery, delivering a CLTC battery range of 356 kilometers."
+   }
+  },
+  {
+   "company": "GAC Aion",
+   "models": [
+    "Aion i60"
+   ],
+   "year": "2027",
+   "when": {
+    "fuel": "EV",
+    "battery": [
+     77,
+     78
+    ]
+   },
+   "cellmaker": {
+    "v": "Inpow (GAC)",
+    "s": "b84c2f569",
+    "q": "The 2027 Aion i60 equipped with Inpow batteries offers a range of 700 kilometers."
+   }
+  },
+  {
+   "company": "Hyptec",
+   "models": [
+    "HL"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "b0e520aaf",
+    "q": "It comes standard with a 60-kWh nickel-cobalt-manganese chemistry battery supplied by CATL, known as the Freevoy Super Hybrid Battery, with a CLTC battery range of 350 kilometers."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b0e520aaf",
+    "q": "It comes standard with a 60-kWh nickel-cobalt-manganese chemistry battery supplied by CATL, known as the Freevoy Super Hybrid Battery, with a CLTC battery range of 350 kilometers."
+   }
+  },
+  {
+   "company": "Hyundai",
+   "models": [
+    "Ioniq V"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "b5d5cf491",
+    "q": "CATL (HKEX: 3750) supplies the lithium iron phosphate (LFP) batteries, available in capacities of 53.48 kWh and 66.85 kWh."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b5d5cf491",
+    "q": "CATL (HKEX: 3750) supplies the lithium iron phosphate (LFP) batteries, available in capacities of 53.48 kWh and 66.85 kWh."
+   }
+  },
+  {
+   "company": "Deepal",
+   "models": [
+    "L06"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "f18",
+    "q": "The L06 utilizes lithium iron phosphate (LFP) batteries from CATL (HKEX: 3750, SHE: 300750), offering 56.12-kWh and 68.82-kWh capacity options for CLTC ranges of 560 km or 670 km."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "f18",
+    "q": "The L06 utilizes lithium iron phosphate (LFP) batteries from CATL (HKEX: 3750, SHE: 300750), offering 56.12-kWh and 68.82-kWh capacity options for CLTC ranges of 560 km or 670 km."
+   }
+  },
+  {
+   "company": "Deepal",
+   "models": [
+    "L07"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b2c1250ee",
+    "q": "The model offers lithium iron phosphate (LFP) batteries with capacities of 56.12 kWh and 68.82 kWh, with a CLTC pure electric range of 550 km or 660 km."
+   }
+  },
+  {
+   "company": "Deepal",
+   "models": [
+    "S07"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b2c6cfd35",
+    "q": "They feature a 68.82-kWh lithium iron phosphate (LFP) battery pack, offering a CLTC pure electric range of 550 kilometers."
+   }
+  },
+  {
+   "company": "Dongfeng",
+   "models": [
+    "Epicland X9"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b6d8d2d1c",
+    "q": "The Epicland X9 EV offers both single-motor and dual-motor configurations, both powered by CATL 102.15 kWh lithium iron phosphate (LFP) battery packs capable of charging from 10% to 80% in 14 minutes."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b6d8d2d1c",
+    "q": "The Epicland X9 EV offers both single-motor and dual-motor configurations, both powered by CATL 102.15 kWh lithium iron phosphate (LFP) battery packs capable of charging from 10% to 80% in 14 minutes."
+   }
+  },
+  {
+   "company": "Dongfeng Nissan",
+   "models": [
+    "N7"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b05c934cf",
+    "q": "Three variants of the N7 with a range of 510 km are powered by lithium iron phosphate (LFP) battery packs with a capacity of 58 kWh, while the other two variants with a range of 625 km are powered by LFP battery packs with a capacity of 73 kWh."
+   }
+  },
+  {
+   "company": "Hongqi",
+   "models": [
+    "Tiangong 05"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "bd56618fa",
+    "q": "The other two variants are powered by LFP packs with a capacity of 85 kWh and both have a CLTC range of 750 kilometers."
+   }
+  },
+  {
+   "company": "IM Motors",
+   "models": [
+    "LS9"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     52,
+     52
+    ]
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b0f9eb30f",
+    "q": "The 52-kWh pack utilizes lithium iron phosphate (LFP) cells, while the 66-kWh pack employs ternary lithium cells."
+   }
+  },
+  {
+   "company": "IM Motors",
+   "models": [
+    "LS9"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     66,
+     66
+    ]
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "b0f9eb30f",
+    "q": "The 52-kWh pack utilizes lithium iron phosphate (LFP) cells, while the 66-kWh pack employs ternary lithium cells."
+   }
+  },
+  {
+   "company": "LEVC",
+   "models": [
+    "L380"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     140,
+     140
+    ]
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "f26",
+    "q": "The 140-kWh pack is a Qilin Battery from CATL (SHE: 300750), which is also used in Zeekr's (NYSE: ZK) Zeekr 009 MPV."
+   }
+  },
+  {
+   "company": "Leapmotor",
+   "models": [
+    "B01"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b12e97ce4",
+    "q": "It comes standard with lithium iron phosphate (LFP) battery packs, with the entry-level variant featuring a capacity of 43.9 kWh."
+   }
+  },
+  {
+   "company": "Leapmotor",
+   "models": [
+    "C10"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b5b716396",
+    "q": "It is powered by lithium iron phosphate (LFP) battery packs with capacity options of 69.9 kWh, 74.9 kWh, and is capable of delivering CLTC ranges of 530 km and 605 km."
+   }
+  },
+  {
+   "company": "Leapmotor",
+   "models": [
+    "D19"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b9111c7cb",
+    "q": "The EREV version utilizes lithium iron phosphate (LFP) batteries, while the BEV version employs LFP batteries alongside ternary lithium-ion batteries."
+   }
+  },
+  {
+   "company": "Leapmotor",
+   "models": [
+    "D19"
+   ],
+   "year": "2026",
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b9111c7cb",
+    "q": "CATL (HKEX: 3750, SHE: 300750) is listed as the sole battery supplier on the D19's filing page."
+   }
+  },
+  {
+   "company": "Leapmotor",
+   "models": [
+    "Lafa 5"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "b097a03b6",
+    "q": "All these variants use lithium iron phosphate batteries and offer optional LiDAR."
+   }
+  },
+  {
+   "company": "Li Auto",
+   "models": [
+    "i6"
+   ],
+   "year": "2025",
+   "chem": {
+    "v": "LFP",
+    "s": "b2de65125",
+    "q": "The vehicle is equipped with an 87.3-kWh lithium iron phosphate (LFP) battery pack, providing a CLTC range of 720 kilometers."
+   }
+  },
+  {
+   "company": "Lynk & Co",
+   "models": [
+    "08 EM-P"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "bd99b34d6",
+    "q": "It offers a fuel consumption of 4.5 liters per 100 km with a depleted LFP 38.2 kWh."
+   }
+  },
+  {
+   "company": "Mazda",
+   "models": [
+    "CX-6e"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "EV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "bd3af58cc",
+    "q": "EV trims feature a 77.94 kWh LFP pack from CALB, good for a CLTC range of 585 (~474 km WLTP) to 600 km (~486 km WLTP)."
+   },
+   "cellmaker": {
+    "v": "CALB",
+    "s": "bd3af58cc",
+    "q": "EV trims feature a 77.94 kWh LFP pack from CALB, good for a CLTC range of 585 (~474 km WLTP) to 600 km (~486 km WLTP)."
+   }
+  },
+  {
+   "company": "Mazda",
+   "models": [
+    "CX-6e"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "bd3af58cc",
+    "q": "A smaller 31.73 kWh LFP pack from CATL–Changan allows for 200 km of CLTC range (~162 km WLTP)."
+   },
+   "cellmaker": {
+    "v": "CATL–Changan joint venture",
+    "s": "bd3af58cc",
+    "q": "A smaller 31.73 kWh LFP pack from CATL–Changan allows for 200 km of CLTC range (~162 km WLTP)."
+   }
+  },
+  {
+   "company": "Mazda",
+   "models": [
+    "EZ-60"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b4e5c9b49",
+    "q": "These variants feature a 31.73-kWh lithium iron phosphate (LFP) battery pack, delivering a CLTC pure electric range of 200 kilometers."
+   }
+  },
+  {
+   "company": "Chery",
+   "models": [
+    "V27"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "b0b762410",
+    "q": "Equipped with a 51.2 kWh CATL LFP battery pack, the vehicle offers a pure electric CLTC range of 300 km (~243 km WLTP)."
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b0b762410",
+    "q": "Equipped with a 51.2 kWh CATL LFP battery pack, the vehicle offers a pure electric CLTC range of 300 km (~243 km WLTP)."
+   }
+  },
+  {
+   "company": "Nio Firefly",
+   "models": [
+    "Halo"
+   ],
+   "year": "2026",
+   "when": {
+    "battery": [
+     42,
+     43
+    ]
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b06230bbf",
+    "q": "Firefly's original 42-kWh battery is supplied by Sunwoda (SZSE: 300207) and uses lithium iron phosphate (LFP) cells."
+   },
+   "cellmaker": {
+    "v": "Sunwoda",
+    "s": "b06230bbf",
+    "q": "Firefly's original 42-kWh battery is supplied by Sunwoda (SZSE: 300207) and uses lithium iron phosphate (LFP) cells."
+   }
+  },
+  {
+   "company": "Voyah",
+   "models": [
+    "Passion S"
+   ],
+   "year": "2026",
+   "chem": {
+    "v": "LFP",
+    "s": "f48",
+    "q": "All trims are 5-seat BEV coupe SUVs on an 800V SiC platform with LFP batteries, Huawei Qiankun ADS 5 with four LiDAR units (one 896-channel + three solid-state), HarmonySpace 5.2 cockpit, and aluminum double-wishbone front / five-link rear suspension."
+   }
+  },
+  {
+   "company": "Voyah",
+   "models": [
+    "Dream 9"
+   ],
+   "year": "2026",
+   "cellmaker": {
+    "v": "CATL",
+    "s": "bd96115e0",
+    "q": "The new model will offer plug-in hybrid and battery electric versions, with an 800-volt high-voltage platform and batteries from CATL (HKEX: 3750) standard across the lineup."
+   }
+  },
+  {
+   "company": "Voyah",
+   "models": [
+    "Taishan"
+   ],
+   "when": {
+    "fuel": "PHEV",
+    "battery": [
+     65,
+     65
+    ]
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "b81d5b3b7",
+    "q": "The Voyah Taishan comes standard with a 65-kWh ternary lithium battery pack, offering a CLTC range of 350 kilometers."
+   }
+  },
+  {
+   "company": "Voyah",
+   "models": [
+    "Zhiyin (1st version)"
+   ],
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b43e18c46",
+    "q": "The Voyah Zhiyin is powered by batteries supplied by CATL with pack capacities ranging from 76.9 kWh to 108.7 kWh, providing a CLTC range of up to 901 kilometers."
+   }
+  },
+  {
+   "company": "Xpeng",
+   "models": [
+    "X9"
+   ],
+   "year": "2025",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "ba02c6568",
+    "q": "The model features a 63.3-kWh lithium iron phosphate (LFP) battery pack from CALB, delivering a CLTC range of 452 kilometers."
+   },
+   "cellmaker": {
+    "v": "CALB",
+    "s": "ba02c6568",
+    "q": "The model features a 63.3-kWh lithium iron phosphate (LFP) battery pack from CALB, delivering a CLTC range of 452 kilometers."
+   }
+  },
+  {
+   "company": "Xpeng",
+   "models": [
+    "GX"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "REEV"
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b1f72d4a3",
+    "q": "The EREV version is equipped with a 1.5T engine as a range extender and features a 63.3 kWh lithium iron phosphate (LFP) battery pack."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "001"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     95,
+     95
+    ]
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b69d4afe0",
+    "q": "It offers two battery options: the 95-kWh Zeekr Golden Battery and the 103-kWh CATL (HKEX: 3750) Qilin Battery.",
+    "calc": "Zeekr's Golden Battery is LFP"
+   },
+   "cellmaker": {
+    "v": "Geely (own Golden Battery)",
+    "s": "b69d4afe0",
+    "q": "It offers two battery options: the 95-kWh Zeekr Golden Battery and the 103-kWh CATL (HKEX: 3750) Qilin Battery."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "001"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     103,
+     103
+    ]
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b69d4afe0",
+    "q": "It offers two battery options: the 95-kWh Zeekr Golden Battery and the 103-kWh CATL (HKEX: 3750) Qilin Battery."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "8X"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "PHEV"
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "baedaf865",
+    "q": "The model is powered by ternary lithium battery packs supplied by a joint venture between CATL and Geely Automobile, offering consumers two capacity options: 55.1 kWh and 70 kWh."
+   },
+   "cellmaker": {
+    "v": "CATL–Geely joint venture",
+    "s": "baedaf865",
+    "q": "The model is powered by ternary lithium battery packs supplied by a joint venture between CATL and Geely Automobile, offering consumers two capacity options: 55.1 kWh and 70 kWh."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "9X"
+   ],
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "be0a15ee6",
+    "q": "It uses ternary lithium batteries supplied by a joint venture between CATL (SHE: 300750) and Geely."
+   },
+   "cellmaker": {
+    "v": "CATL–Geely joint venture",
+    "s": "be0a15ee6",
+    "q": "It uses ternary lithium batteries supplied by a joint venture between CATL (SHE: 300750) and Geely."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "X"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     61,
+     62
+    ]
+   },
+   "chem": {
+    "v": "LFP",
+    "s": "b88890a3a",
+    "q": "The single-motor versions feature a 61.47-kWh lithium iron phosphate (LFP) battery pack, delivering a CLTC range of 530 kilometers."
+   }
+  },
+  {
+   "company": "Zeekr",
+   "models": [
+    "X"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     66,
+     66
+    ]
+   },
+   "chem": {
+    "v": "NMC (ternary)",
+    "s": "b88890a3a",
+    "q": "The dual-motor version is equipped with a 66-kWh ternary lithium battery pack, offering a CLTC range of 512 kilometers."
+   }
+  },
+  {
+   "company": "Lynk & Co",
+   "models": [
+    "900"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     52,
+     53
+    ]
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "bd4e50cf5",
+    "q": "The other two variants carry the Freevoy Battery with a capacity of 52.38 kWh from CATL for hybrids, with CLTC battery ranges of 280 kilometers and 268 kilometers respectively."
+   }
+  },
+  {
+   "company": "Geely Galaxy",
+   "models": [
+    "A7"
+   ],
+   "year": "2025",
+   "when": {
+    "battery": [
+     8,
+     9
+    ]
+   },
+   "cellmaker": {
+    "v": "CALB",
+    "s": "b540d4f3b",
+    "q": "The battery pack has two options: an 8.5 kWh battery from CALB and an 18.4 kWh battery from CALT, providing 70 kilometers and 150 kilometers of battery range, respectively."
+   }
+  },
+  {
+   "company": "Aistaland",
+   "models": [
+    "GT7"
+   ],
+   "year": "2026",
+   "when": {
+    "fuel": "REEV"
+   },
+   "cellmaker": {
+    "v": "CATL",
+    "s": "b02334d50",
+    "q": "Equipped with CATL's (HKEX: 3750) Freevoy Battery, the EREV variant offers a CLTC battery range of 252 kilometers (157 miles) and a combined range of 1,300 kilometers.",
+    "calc": "the sentence says \"Equipped with CATL's Freevoy Battery\""
    }
   }
  ]

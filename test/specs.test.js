@@ -82,3 +82,12 @@ test('car type and powertrain come with the sentence that says them', () => {
   assert.deepEqual(said('Leapmotor launches C98 from $15,000', 'It joins the sedans of the brand.'), [undefined, 'EV']);
   assert.equal(said('Leapmotor launches C98 EREV shooting brake from $15,000')[1], 'REEV');
 });
+
+test('battery type and maker come from sentences about this car\'s battery', () => {
+  const said = (text) => { const t = readSpecs({ ...named, text: `${named.text}\n${text}` }).trims.map((x) => [x.cells.chem?.v, x.cells.cellmaker?.v]); return new Set(t.map(String)).size === 1 ? t[0] : t; };
+  assert.deepEqual(said('It comes standard with a lithium iron phosphate (LFP) battery from CATL (HKEX: 3750).'), ['LFP', 'CATL']);
+  assert.deepEqual(said('The model uses ternary lithium battery packs from a joint venture between CATL and Geely.'), ['NMC (ternary)', 'CATL–Geely joint venture']);
+  assert.deepEqual(said('The brand, backed by CATL, sells battery cars.'), [undefined, undefined]);
+  // What the two cheaper trims have, the third does not.
+  assert.deepEqual(said('The two lower-priced variants use battery cells from Zenergy.').map((x) => x[1]), ['Zenergy', 'Zenergy', undefined]);
+});

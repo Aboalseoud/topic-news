@@ -2,7 +2,7 @@
    article it came from and the words there that say it. */
 
 const COLUMNS = [
-  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
+  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'], ['chem', 'Battery type'], ['cellmaker', 'Battery maker'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['ground', 'Ground clearance (mm)'], ['tires', 'Tire size'],
   ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['languages', 'System languages'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
@@ -78,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy', 'ground'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -88,6 +88,7 @@ const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
 // The checkboxes that a row belongs to: one, or one for each of its languages.
 function choicesOf(row, key) {
   const text = row[key]?.v;
+  if (text != null && ['chem', 'cellmaker'].includes(key)) return [...new Set(String(text).replace(/optional /gi, '').split(/; ?| or | and | \/ /).map((l) => l.trim()).filter(Boolean))];
   if (key !== 'languages' || text == null) return [choiceOf(row, key)];
   const each = String(text).split(/\s*(?:[,،;/+&]|\band\b)\s*/).filter(Boolean).map((l) => l[0].toUpperCase() + l.slice(1));
   return each.length ? [...new Set(each)] : ['Not stated'];
@@ -96,7 +97,7 @@ function choicesOf(row, key) {
 function choiceOf(row, key) {
   if (NAMES.includes(key)) return row[key];
   const value = row[key]?.v;
-  if (row[key]?.differs) return key === 'powertype' ? 'EV or hybrid, not stated which' : 'Some trims';
+  if (row[key]?.differs) return key === 'powertype' ? 'EV or hybrid, not stated which' : ['chem', 'cellmaker'].includes(key) ? 'Differs by trim, not stated which' : 'Some trims';
   if (value == null) return 'Not stated';
   const text = String(value);
   // By the wheel diameter: "235/50 R19" and "19 in wheels" are both 19 in.
@@ -371,7 +372,7 @@ function dashboardView(topic, redraw) {
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
       from && el('small', {}, from),
-      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : 'calculated'),
+      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : ['chem', 'cellmaker'].includes(key) ? 'see note' : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
       c.mine && !c.copied && el('small', {}, 'yours'),
