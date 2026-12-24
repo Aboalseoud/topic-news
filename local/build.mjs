@@ -44,7 +44,7 @@ export function automaticRows(dashboard) {
   const used = new Set(all.flatMap((r) => Object.values(r).flatMap((c) => [c?.s, c?.also?.s])));
   // The carmakers' main websites, offered as a source even before a value uses them.
   const websites = Object.fromEntries(JSON.parse(read('../websites.json')).map(({ company, url }) => [`w${topicId(company)}`, { url, name: `${company} official website`, official: company, website: true }]));
-  return { updated: checked, official: official.checked, rows: all, sources: Object.fromEntries(Object.entries(websites).concat(Object.entries({ ...sources, ...facts.sources, ...official.sources }).filter(([id]) => used.has(id)))) };
+  return { updated: checked, official: Object.values(official.sources).reduce((last, x) => (x.official && x.date > last ? x.date : last), official.checked), rows: all, sources: Object.fromEntries(Object.entries(websites).concat(Object.entries({ ...sources, ...facts.sources, ...official.sources }).filter(([id]) => used.has(id)))) };
 }
 // facts.json: what was looked up by hand for a whole model, such as its body
 // type. It fills gaps, and only replaces a value that it marks with "fix".

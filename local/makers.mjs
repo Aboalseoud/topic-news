@@ -1,32 +1,15 @@
 // Reads the specification tables that were saved from the carmakers' own
 // sites, and writes official.json: node local/makers.mjs <folder>
 // The folder holds one file per car: geely-<page>.html, aion-<id>.json,
-// avatr-<car>.html, deepal-<car>.json, nevo-<car>.json, nevo-models.json
-// and byd-<goods id>.json.
+// avatr-<car>.html, deepal-<car>.json, nevo-<car>.json, nevo-models.json,
+// byd-<goods id>.json, and the files of the cars in maker-cars.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { specTable } from '../lib/specs.js';
 import { officialCells, powertrain, trimInLatin } from '../lib/official.js';
-
-const plain = (html) => html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[\u200b\u2060]/g, '').trim();
-
-// Each site has its own signs for standard, optional and not available.
-const sign = (v) => String(v ?? '').replace(/\u00a0/g, ' ').trim()
-  .replace(/^(?:true|S)$/, '●').replace(/^(?:false|[-—−━–/]|无)$/, '-').replace(/^(?:[⚪oO○]|o\d)(?=$|[（(\n ])/, '○').replace(/^标配$/, '●').replace(/^选配$/, '○');
-
-// An empty cell continues the cell before it.
-const fill = (list, n) => {
-  const out = [];
-  for (let i = 0; i < n; i++) out.push(list[i] == null || list[i] === '' ? out[i - 1] ?? '' : list[i]);
-  return out.map(sign);
-};
-const yuan = (text) => {
-  const m = /(\d[\d,]*(?:\.\d+)?)\s*(万)?/.exec(String(text ?? ''));
-  if (!m) return null;
-  const n = Number(m[1].replace(/,/g, ''));
-  return Math.round(m[2] || n < 1000 ? n * 10000 : n);
-};
+import { READERS, fill, plain, readWuling, sign, yuan } from './readers.mjs';
+import MORE from './maker-cars.mjs';
 
 const key = (name) => name.toLowerCase().replace(/＋/g, '+').replace(/&nbsp;|\s|km|版/g, '');
 
@@ -131,8 +114,10 @@ export function readFolder(folder) {
   const read = (f) => fs.readFileSync(path.join(folder, f), 'utf8');
   const models = JSON.parse(read('nevo-models.json')).data.flatMap((g) => g.carModels);
   return fs.readdirSync(folder).sort().flatMap((file) => {
-    const [, maker, id] = /^(\w+)-(.+)\.\w+$/.exec(file) ?? [];
+    const [, maker, id] = /^([a-z]+)-(.+)\.\w+$/.exec(file) ?? [];
     if (id === 'models') return [];
+    if (maker === 'sgmw') return [...readWuling(read(file), (name) => MORE[`sgmw-${name}`]?.url.endsWith(id))].map(([name, car]) => ({ maker, id: name, ...car }));
+    if (READERS[maker]) return MORE[`${maker}-${id}`] ? [{ maker, id, ...READERS[maker](file.endsWith('.json') ? JSON.parse(read(file)) : read(file)) }] : [];
     const car = maker === 'geely' ? readGeely(read(file)) : maker === 'aion' ? readAion(JSON.parse(read(file))) : maker === 'avatr' ? readAvatr(read(file))
       : maker === 'deepal' ? readDeepal(JSON.parse(read(file))) : maker === 'nevo' ? readNevo(JSON.parse(read(file)), models.find((m) => m.car_model_name === `长安启源${id}`)) : maker === 'byd' ? readByd(JSON.parse(read(file))) : null;
     return car && CARS[`${maker}-${id}`] ? [{ maker, id, ...car }] : [];
@@ -189,16 +174,23 @@ const PAGE = {
   byd: (id) => `https://www.byd.com/cn/parameter-comparison?goodsId=${id}`,
 };
 
+// The launch article of a car whose site gives no year: the newest one with a
+// price that the table has too.
+const launchOf = (reported, company, model, trims) => {
+  const prices = new Set(trims.flatMap((t) => [t.msrp, t.promo]).filter(Boolean));
+  return reported.filter((r) => r.company === company && r.model === model && prices.has(r.yuan)).sort((a, b) => b.launch[0].localeCompare(a.launch[0])).map((r) => Object.assign([...r.launch], { year: r.year }))[0];
+};
+
 // One row for each trim. rate = { yuan, date }, yuan for a dollar.
-export function officialRows(cars, rate, checked, launches = new Map()) {
+export function officialRows(cars, rate, checked, launches = new Map(), reported = []) {
   const out = { checked, rate, sources: {}, rows: [] };
   const usd = (yuan, name, what) => ({ v: Math.round(yuan / rate.yuan), yuan, q: `${name}: ${what} ${yuan.toLocaleString('en-US')} 元`, calc: `${yuan.toLocaleString('en-US')} yuan at ${rate.yuan} yuan per dollar, the rate in CnEVPost on ${rate.date}` });
   for (const { maker, id, trims, rows } of cars) {
-    const about = CARS[`${maker}-${id}`];
+    const about = CARS[`${maker}-${id}`] ?? MORE[`${maker}-${id}`];
     const model = about.model ?? id;
-    const company = COMPANY[maker];
+    const company = about.company ?? COMPANY[maker];
     const s = `o-${maker}-${id}`;
-    out.sources[s] = { url: PAGE[maker](about.page ?? id), name: `${company} official site`, date: checked, title: `${company} ${model} specification table`, official: company };
+    out.sources[s] = { url: about.url ?? PAGE[maker](about.page ?? id), name: `${company} official site`, date: about.checked ?? checked, title: `${company} ${model} specification table`, official: company };
     const news = (l) => {
       const n = `n-${maker}-${id}-${l[0]}`;
       out.sources[n] = { url: l[1], name: l[1].includes('cnevpost') ? 'CnEVPost' : 'CarNewsChina', date: /\d{4}\/\d\d\/\d\d/.exec(l[1])[0].replace(/\//g, '-'), ...(l[3] && { title: l[3] }) };
@@ -207,25 +199,31 @@ export function officialRows(cars, rate, checked, launches = new Map()) {
     trims.forEach((t, i) => {
       const lines = rows.map(([group, label, values]) => [group, label, String(values[i] ?? '')]);
       const cells = officialCells(lines);
+      // Some makers list their petrol cars in the same table.
+      if (about.url && !cells.range && !cells.battery) return;
       const power = powertrain(lines);
       if (power) cells.powertype = { ...power, ...(about.fuel && { v: `${power.v}, ${about.fuel}` }) };
       // BYD names its trims by their CLTC range and leaves it out of most tables.
       const km = maker === 'byd' && /(?:^|[LT] )(\d{3,4})(?=\D)/.exec(t.name);
       if (km) cells.range = { v: Number(km[1]), q: t.name, calc: 'from the name of the trim' };
-      const named = /20\d\d款/.exec(t.name)?.[0] ?? /20\d\d款/.exec(t.line ?? '')?.[0] ?? about.said;
+      const named = /20\d\d款/.exec(t.name)?.[0] ?? /20\d\d款/.exec(t.line ?? '')?.[0] ?? about.said?.replace(/^(?=\d\d款)/, '20');
       const newer = model === 'M7' && /^251/.test(t.name);
       const given = named?.slice(0, 4);
-      const launched = newer ? M7_2027 : about.launches?.[given] ?? about.launch ?? launches.get(`${company}|${model}|${about.year}`);
+      const launched = newer ? M7_2027 : about.launches?.[given] ?? about.launch ?? launches.get(`${company}|${model}|${about.year}`) ?? (about.url && launchOf(reported.filter((r) => !given || r.year === given), company, about.split?.[0].test(t.name) ? about.split[1] : model, trims));
       const launch = launched && news(launched);
-      const year = named ? { v: named.slice(0, 4), q: named } : newer ? { v: '2027', s: launch.s, q: launch.q } : about.year ? { v: about.year, s: launch.s, q: launch.q, calc: 'launch year' } : launch ? { v: launch.v.slice(0, 4), s: launch.s, q: launch.q, calc: 'launch year' } : null;
+      const year = named ? { v: named.slice(0, 4), q: named } : newer ? { v: '2027', s: launch.s, q: launch.q } : about.year ? { v: about.year, s: launch.s, q: launch.q, calc: 'launch year' } : launch ? { v: launched.year ?? launch.v.slice(0, 4), s: launch.s, q: launch.q, ...((launched.year ?? launch.v.slice(0, 4)) === launch.v.slice(0, 4) && { calc: 'launch year' }) } : null;
       const row = {
-        version: 'Chinese', site: true, ...(about.was?.[given] && { was: about.was[given] }), company, model, trim: [about.prefix, trimInLatin(t.name)].filter(Boolean).join(' '),
+        version: 'Chinese', site: true, ...(about.was?.[given] && { was: about.was[given] }), company, model: about.split?.[0].test(t.name) ? about.split[1] : model, trim: [about.prefix, trimInLatin(t.name.replace(about.drop ?? '', '') || t.name)].filter(Boolean).join(' '),
         ...(year && { year }), ...(launch && { launch }),
         ...(t.msrp && { msrp: usd(t.msrp, t.name, '指导价') }), ...(t.promo && { promo: { ...usd(t.promo, t.name, t.offer ?? '限时价'), ...(/置换/.test(t.offer) && { note: 'trade-in' }) } }), ...cells,
       };
       for (const c of Object.values(row)) if (c?.v != null) c.s ??= s;
       out.rows.push(row);
     });
+    // "Dream Max" is sold as a hybrid and as an EV: the kind of drive tells them apart.
+    const same = new Map();
+    for (const r of out.rows.filter((x) => x.company === company)) same.set(`${r.model}|${r.trim}|${r.year?.v}`, [...(same.get(`${r.model}|${r.trim}|${r.year?.v}`) ?? []), r]);
+    for (const rows of same.values()) if (rows.length > 1) for (const r of rows) if (r.powertype) r.trim = `${r.powertype.v} ${r.trim}`;
   }
   return out;
 }
@@ -235,8 +233,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!rateDate) throw new Error('Use: node local/makers.mjs <folder> <date read> <yuan per dollar> <date of the rate>');
   // When a car was launched, from the articles that the job has read.
   const { articles } = JSON.parse(fs.readFileSync(new URL('../cars.json', import.meta.url), 'utf8'));
-  const launches = new Map(specTable(Object.entries(articles).map(([url, a]) => ({ url, ...a }))).map((r) => [`${r.company}|${r.model}|${r.year.v}`, [r.launch.v, r.launch.s, r.launch.q, articles[r.launch.s].title]]));
-  const found = officialRows(readFolder(folder), { yuan: Number(yuan), date: rateDate }, checked, launches);
+  const reported = specTable(Object.entries(articles).map(([url, a]) => ({ url, ...a }))).map((r) => ({ company: r.company, model: r.model, year: r.year.v, yuan: (r.msrp ?? r.promo)?.yuan ?? r.yuan, launch: [r.launch.v, r.launch.s, r.launch.q, articles[r.launch.s].title] }));
+  const launches = new Map(reported.map((r) => [`${r.company}|${r.model}|${r.year}`, r.launch]));
+  const found = officialRows(readFolder(folder), { yuan: Number(yuan), date: rateDate }, checked, launches, reported);
   fs.writeFileSync(new URL('../official.json', import.meta.url), `${JSON.stringify(found)}\n`);
   console.log(`official.json: ${found.rows.length} trims from ${new Set(found.rows.map((r) => `${r.company}|${r.model}`)).size} cars`);
 }

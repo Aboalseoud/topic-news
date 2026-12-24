@@ -108,3 +108,7 @@ test('sessions', () => {
   process.env.APP_PASSWORD = 'changed password';
   assert.ok(!sessionIsValid(token));
 });
+
+test('the job finds its article reader', async () => {
+  assert.equal(typeof (await import('../local/cars.mjs')).readCars, 'function');
+});

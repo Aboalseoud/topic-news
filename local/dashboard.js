@@ -4,7 +4,7 @@
 const COLUMNS = [
   ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
-  ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['tires', 'Tire size'],
+  ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['ground', 'Ground clearance (mm)'], ['tires', 'Tire size'],
   ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['languages', 'System languages'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
   ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['fatigue', 'Driver fatigue monitoring'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
@@ -79,8 +79,8 @@ function sourceLink(cell, source) {
 // ---- filters and order ----
 
 const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
-const LIMITS = ['range', 'battery', 'topspeed', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
-const SORTS = ['range', 'total', 'power', 'energy'];
+const LIMITS = ['range', 'battery', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
+const SORTS = ['range', 'total', 'power', 'energy', 'ground'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
 const picks = { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {}, view: null, left: 0, top: 0, shown: PAGE };
 const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
@@ -396,7 +396,7 @@ function dashboardView(topic, redraw) {
       rateNote(redraw),
       el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used, unless you type the amount for a car in its Customs/VAT cell. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for amounts in EGP.'),
       el('p', { class: 'hint' }, '14% is the VAT on fully electric cars, which pay no customs duty (', el('a', { href: 'https://www.masrawy.com/autos/autos_news/details/2026/8/10/3030726', target: '_blank', rel: 'noreferrer' }, 'Masrawy, 10 Aug 2026'), '). A car that also has an engine is listed with 30% or 100% customs duty on top, depending on engine size (', el('a', { href: 'https://www.gomruky.com/car-customs', target: '_blank', rel: 'noreferrer' }, 'Gomruky, July 2026, not an official site'), '), so its 14% here is likely too low. Ask customs for the exact amount.')),
-    state.auto?.official && el('p', { class: 'hint' }, `Rows marked "from the … site" are the specification tables on the carmakers' own websites, read on ${day(state.auto.official)}. The trim name there is in Chinese, so it stands in brackets. A value taken from an article instead names it.`),
+    state.auto?.official && el('p', { class: 'hint' }, `Rows marked "from the … site" are the specification tables on the carmakers' own websites, read by ${day(state.auto.official)}. The trim name there is in Chinese, so it stands in brackets. A value taken from an article instead names it.`),
     el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
       el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),

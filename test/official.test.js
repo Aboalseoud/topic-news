@@ -77,7 +77,7 @@ test("the maker's rows replace article rows of the same trims and take what only
 
 test('official.json: every value has a source and plausible numbers', () => {
   const { rows, sources } = JSON.parse(fs.readFileSync(new URL('../official.json', import.meta.url), 'utf8'));
-  const limits = { range: [35, 1100], battery: [5, 180], accel: [1.5, 20], power: [30, 1500], topspeed: [90, 400], cameras: [1, 20], centerscreen: [8, 50] };
+  const limits = { range: [35, 1100], battery: [5, 180], accel: [1.5, 20], power: [18, 1500], topspeed: [90, 400], cameras: [1, 20], centerscreen: [8, 50] };
   assert.ok(rows.length > 380);
   for (const row of rows) {
     for (const [key, c] of Object.entries(row)) {

@@ -47,7 +47,8 @@ there that say it. It is filled in by hand from the articles, and `npm test` che
 against the collected articles. `reviewed` is the date up to which articles have been read.
 
 `official.json` holds the specification tables from the carmakers' own sites (BYD, Geely Galaxy, GAC Aion,
-Changan Nevo, Deepal, Avatr). The job doesn't refresh it: save the pages in a folder and run
+Changan Nevo, Deepal, Avatr, and 22 more brands). `local/readers.mjs` reads the form of each site and
+`local/maker-cars.mjs` says which car a saved file is. The job doesn't refresh it: save the pages in a folder and run
 `node local/makers.mjs <folder> <date read> <yuan per dollar> <date of the rate>`. Its rows replace the
 article rows of the same trims; articles only fill the columns that a site leaves out.
 
