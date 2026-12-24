@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { officialCells, powertrain, trimInLatin, withOfficial } from '../lib/official.js';
 import { readByd } from '../local/makers.mjs';
+import { batteryNames, ratedCycles } from '../local/cycles.mjs';
 
 const values = (lines) => Object.fromEntries(Object.entries(officialCells(lines.map(([label, value]) => ['', label, value]))).map(([k, c]) => [k, c.v]));
 
@@ -76,7 +77,10 @@ test("the maker's rows replace article rows of the same trims and take what only
 });
 
 test('official.json: every value has a source and plausible numbers', () => {
-  const { rows, sources } = JSON.parse(fs.readFileSync(new URL('../official.json', import.meta.url), 'utf8'));
+  const read = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
+  const { rows, sources: tables } = read('../official.json');
+  // The cycle life of a named battery has its source in facts.json.
+  const sources = { ...read('../facts.json').sources, ...tables };
   const limits = { range: [35, 1100], battery: [5, 180], accel: [1.5, 20], power: [18, 1500], topspeed: [90, 400], cameras: [1, 20], centerscreen: [8, 50] };
   assert.ok(rows.length > 380);
   for (const row of rows) {
@@ -95,4 +99,13 @@ test('battery type and maker: said, optional, or known from the name of the batt
   assert.deepEqual(values([['电池品牌', '时代吉利']]), { cellmaker: 'CATL–Geely joint venture' });
   // A carmaker's own name for its battery is not the company that makes it.
   assert.deepEqual(values([['电池技术', '金钟罩电池'], ['宁德时代电芯', '○']]), {});
+});
+
+test('cycle life comes from the name of the battery, and only when it is standard', () => {
+  const cycles = (lines, fuel) => ratedCycles(batteryNames(lines.map(([label, value]) => ['', label, value])), fuel)?.v;
+  assert.equal(cycles([['电池类型', '第二代刀片电池']], 'EV'), 5000);
+  assert.equal(cycles([['高安全刀片电池', '-']], 'EV'), undefined);
+  assert.equal(cycles([['动力电池品牌', '神盾金砖电池']], 'PHEV'), 4500);
+  assert.equal(cycles([['动力电池品牌', '神盾金砖电池']], 'EV'), undefined);
+  assert.equal(ratedCycles("Svolt Energy's second-generation short-blade batteries", 'EV'), undefined);
 });

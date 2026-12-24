@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { closeDb, query } from '../lib/db.js';
 import { withOfficial } from '../lib/official.js';
 import { specTable } from '../lib/specs.js';
+import { ratedCycles } from './cycles.mjs';
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const plain = (file) => read(file).replace(/^export /gm, '');
@@ -40,6 +41,7 @@ export function automaticRows(dashboard) {
   for (const row of all) if (!row.body && types.has(`${row.company}|${row.model}`)) row.body = { ...types.get(`${row.company}|${row.model}`) };
   const facts = JSON.parse(read('../facts.json'));
   addFacts(all, facts);
+  for (const row of all) row.cycles ??= ratedCycles(`${row.chem?.q ?? ''} ${row.cellmaker?.q ?? ''}`, row.powertype?.v);
   for (const row of all) for (const key of ['from', 'yuan', 'rate']) delete row[key];
   const used = new Set(all.flatMap((r) => Object.values(r).flatMap((c) => [c?.s, c?.also?.s])));
   // The carmakers' main websites, offered as a source even before a value uses them.

@@ -2,7 +2,7 @@
    article it came from and the words there that say it. */
 
 const COLUMNS = [
-  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'], ['chem', 'Battery type'], ['cellmaker', 'Battery maker'],
+  ['version', 'Version'], ['year', 'Model year'], ['company', 'Company'], ['model', 'Model'], ['trim', 'Official trim'], ['body', 'Car type'], ['powertype', 'Powertrain'], ['range', 'CLTC range (km)'], ['battery', 'Battery (kWh)'], ['chem', 'Battery type'], ['cellmaker', 'Battery maker'], ['cycles', 'Battery cycle life (cycles)'],
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['ground', 'Ground clearance (mm)'], ['tires', 'Tire size'],
   ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['languages', 'System languages'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
@@ -79,8 +79,8 @@ function sourceLink(cell, source) {
 // ---- filters and order ----
 
 const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
-const LIMITS = ['range', 'battery', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
-const SORTS = ['range', 'total', 'power', 'energy', 'ground'];
+const LIMITS = ['range', 'battery', 'cycles', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
+const SORTS = ['range', 'total', 'power', 'energy', 'ground', 'cycles'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
 const picks = { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {}, view: null, left: 0, top: 0, shown: PAGE };
 const labelOf = (key) => COLUMNS.find(([k]) => k === key)[1];
@@ -372,7 +372,7 @@ function dashboardView(topic, redraw) {
       first ? openSource(first, shown, c.calc) : shown,
       !first && el('small', {}, 'no source'),
       from && el('small', {}, from),
-      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : ['chem', 'cellmaker'].includes(key) ? 'see note' : 'calculated'),
+      c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : ['chem', 'cellmaker', 'cycles'].includes(key) ? 'see note' : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
       c.mine && !c.copied && el('small', {}, 'yours'),

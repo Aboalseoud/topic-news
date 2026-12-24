@@ -144,6 +144,20 @@
    "date": "2026-12-18",
    "title": "Updated IM LS9 EREV SUV launched in China from 47,700 USD with three LiDARs",
    "aside": true
+  },
+  "cycblade": {
+   "url": "https://www.byd.com/uk/technology/byd-blade-battery",
+   "name": "BYD UK official site",
+   "date": "2026-12-24",
+   "title": "BYD Blade Battery",
+   "aside": true
+  },
+  "svolt": {
+   "url": "https://cnevpost.com/2026/10/26/svolt-begins-mass-production-100-kwh-semi-solid-packs/",
+   "name": "CnEVPost",
+   "date": "2026-10-26",
+   "title": "Svolt begins mass production of 100-kWh semi-solid fast-charging battery packs",
+   "aside": true
   }
  },
  "rows": [
@@ -288,6 +302,12 @@
     "s": "byd21",
     "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
     "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -432,6 +452,12 @@
     "s": "byd21",
     "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
     "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -576,6 +602,12 @@
     "s": "byd21",
     "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
     "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -720,6 +752,12 @@
     "s": "byd21",
     "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
     "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -864,6 +902,12 @@
     "s": "byd21",
     "q": "Previously BYD said all of its electric vehicles have been equipped with blade batteries",
     "calc": "BYD said this in 2021 of all its electric cars; FinDreams makes the Blade battery"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -969,6 +1013,12 @@
     "s": "yu25",
     "q": "32 kWh Blade battery pack",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1069,6 +1119,12 @@
     "s": "yu24",
     "q": "Its entry-level version is powered by a 32-kWh blade battery",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1169,6 +1225,12 @@
     "s": "yu24",
     "q": "The other two versions both carry blade batteries",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1294,6 +1356,12 @@
     "s": "yu24",
     "q": "The other two versions both carry blade batteries",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1404,6 +1472,12 @@
     "s": "yu24vn",
     "q": "45.12 kWh Blade battery pack",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1571,6 +1645,12 @@
     "s": "qin",
     "q": "BYD's lithium iron phosphate (LFP) Blade Battery",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -1735,6 +1815,12 @@
     "s": "qin",
     "q": "BYD's lithium iron phosphate (LFP) Blade Battery",
     "calc": "the Blade battery is made by BYD's FinDreams"
+   },
+   "cycles": {
+    "v": 5000,
+    "s": "cycblade",
+    "q": "Over 5,000 charging cycles",
+    "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
    }
   },
   {
@@ -2484,6 +2570,12 @@
     "v": "SVOLT",
     "s": "wey",
     "q": "The ternary lithium battery is supplied by Svolt Energy"
+   },
+   "cycles": {
+    "v": 3000,
+    "s": "svolt",
+    "q": "achieve a cycle life exceeding 3,000 cycles",
+    "calc": "more than 3,000; Svolt says this of its 100-kWh hybrid solid-liquid pack, which this car uses"
    }
   },
   {
@@ -2585,6 +2677,12 @@
     "v": "SVOLT",
     "s": "wey",
     "q": "The ternary lithium battery is supplied by Svolt Energy"
+   },
+   "cycles": {
+    "v": 3000,
+    "s": "svolt",
+    "q": "achieve a cycle life exceeding 3,000 cycles",
+    "calc": "more than 3,000; Svolt says this of its 100-kWh hybrid solid-liquid pack, which this car uses"
    }
   },
   {

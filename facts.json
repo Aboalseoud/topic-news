@@ -786,6 +786,35 @@
    "name": "CnEVPost",
    "date": "2026-11-13",
    "title": "GAC-Huawei brand Aistaland adds EREV variant to GT7 amid slow sales ramp-up"
+  },
+  "cycblade": {
+   "url": "https://www.byd.com/uk/technology/byd-blade-battery",
+   "name": "BYD UK official site",
+   "date": "2026-12-24",
+   "title": "BYD Blade Battery"
+  },
+  "cycrhino": {
+   "url": "https://chejiahao.m.autohome.com.cn/info/25022506",
+   "name": "Autohome",
+   "title": "Chery Rhino battery (article in Chinese)"
+  },
+  "cycaegis": {
+   "url": "https://cnevpost.com/2024/06/27/geely-releases-aegis-short-blade-battery/",
+   "name": "CnEVPost",
+   "date": "2024-06-27",
+   "title": "Geely releases new LFP battery with fast charging and energy density of 192 Wh/kg"
+  },
+  "cycgold": {
+   "url": "https://auto.sina.cn/jishu/2025-08-26/detail-infnifwf9922768.d.html",
+   "name": "Sina Auto",
+   "date": "2025-08-26",
+   "title": "Geely Golden Brick battery tests on the Lynk & Co 10 EM-P (article in Chinese)"
+  },
+  "cyclynk": {
+   "url": "https://carnewschina.com/2026/07/08/geely-aegis-gold-brick-battery-hits-1093-kw-peak-while-dodging-strict-thermal-limits/",
+   "name": "CarNewsChina",
+   "date": "2026-07-08",
+   "title": "Geely Aegis Gold Brick battery hits 1093 kW peak"
   }
  },
  "cells": [
@@ -3193,6 +3222,25 @@
     "s": "b02334d50",
     "q": "Equipped with CATL's (HKEX: 3750) Freevoy Battery, the EREV variant offers a CLTC battery range of 252 kilometers (157 miles) and a combined range of 1,300 kilometers.",
     "calc": "the sentence says \"Equipped with CATL's Freevoy Battery\""
+   }
+  },
+  {
+   "company": "Lynk & Co",
+   "models": [
+    "10"
+   ],
+   "when": {
+    "fuel": "EV",
+    "battery": [
+     95,
+     96
+    ]
+   },
+   "cycles": {
+    "v": 4500,
+    "s": "cyclynk",
+    "q": "The chemical formulation delivers a total operating durability of up to 4500 complete charging cycles",
+    "calc": "up to 4,500, said of the 95 kWh Golden Brick pack for the Lynk & Co 10 series"
    }
   }
  ]

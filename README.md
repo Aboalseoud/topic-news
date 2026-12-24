@@ -56,6 +56,9 @@ article rows of the same trims; articles only fill the columns that a site leave
 or powertrain where the other files don't say them. It fills gaps; only a cell with `"fix": true` replaces
 what an article says, and `"when"` limits it to one powertrain or battery size.
 
+`local/cycles.mjs` gives the rated charge cycles of batteries that a maker names, such as BYD's Blade Battery.
+Its sources are in `facts.json`.
+
 `websites.json` lists the main China website of each carmaker. They are shown under Sources and can be chosen
 as the source of a value; the job doesn't read them.
 

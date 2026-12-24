@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { specTable } from '../lib/specs.js';
 import { officialCells, powertrain, trimInLatin } from '../lib/official.js';
+import { batteryNames, ratedCycles } from './cycles.mjs';
 import { READERS, fill, plain, readWuling, sign, yuan } from './readers.mjs';
 import MORE from './maker-cars.mjs';
 
@@ -203,6 +204,8 @@ export function officialRows(cars, rate, checked, launches = new Map(), reported
       if (about.url && !cells.range && !cells.battery) return;
       const power = powertrain(lines);
       if (power) cells.powertype = { ...power, ...(about.fuel && { v: `${power.v}, ${about.fuel}` }) };
+      const cycles = ratedCycles(batteryNames(lines), power?.v);
+      if (cycles) cells.cycles = cycles;
       // BYD names its trims by their CLTC range and leaves it out of most tables.
       const km = maker === 'byd' && /(?:^|[LT] )(\d{3,4})(?=\D)/.exec(t.name);
       if (km) cells.range = { v: Number(km[1]), q: t.name, calc: 'from the name of the trim' };

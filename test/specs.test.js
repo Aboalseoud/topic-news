@@ -91,3 +91,10 @@ test('battery type and maker come from sentences about this car\'s battery', () 
   // What the two cheaper trims have, the third does not.
   assert.deepEqual(said('The two lower-priced variants use battery cells from Zenergy.').map((x) => x[1]), ['Zenergy', 'Zenergy', undefined]);
 });
+
+test('cycle life is a rated number of cycles, not a capacity after some cycles', () => {
+  const said = (text) => readSpecs({ ...named, text: `${named.text}\n${text}` }).trims[0].cells.cycles?.v;
+  assert.equal(said('Its LFP battery pack is rated for over 5,000 charge cycles.'), 5000);
+  assert.equal(said('The battery has a cycle life of up to 3,500.'), 3500);
+  assert.equal(said('The battery retains 90% of its capacity after 1,000 cycles.'), undefined);
+});
