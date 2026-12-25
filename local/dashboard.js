@@ -78,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'adas', 'level', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'cycles', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy', 'ground', 'cycles'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -97,13 +97,17 @@ function choicesOf(row, key) {
 function choiceOf(row, key) {
   if (NAMES.includes(key)) return row[key];
   const value = row[key]?.v;
-  if (row[key]?.differs) return key === 'powertype' ? 'EV or hybrid, not stated which' : ['chem', 'cellmaker'].includes(key) ? 'Differs by trim, not stated which' : 'Some trims';
+  if (row[key]?.differs) return key === 'powertype' ? 'EV or hybrid, not stated which' : ['chem', 'cellmaker', 'adas', 'level'].includes(key) ? 'Differs by trim, not stated which' : 'Some trims';
   if (value == null) return 'Not stated';
   const text = String(value);
   // By the wheel diameter: "235/50 R19" and "19 in wheels" are both 19 in.
   if (key === 'tires') return /R\d\d|\d\d in\b/.test(text) ? `${/R(\d\d)|(\d\d) in\b/.exec(text).slice(1).find(Boolean)} in` : 'Not stated';
   if (key === 'year' || key === 'body') return text;
   if (key === 'powertype') return text.split(',')[0].trim(); // "PHEV, methanol"
+  if (key === 'level') return text;
+  // The makers and the articles write one system in more than one way:
+  // "Qiankun ADS 3.0" and "Huawei Qiankun ADS 3", "Falcon 700PLUS" and "700+".
+  if (key === 'adas') return /^none\b/i.test(text) ? 'None' : text.replace(/^(?:Huawei )?Qiankun/, 'Huawei Qiankun').replace(/(ADS \d)\.0\b/, '$1').replace(/(\d)PLUS\b/i, '$1+').replace(/\s+/g, ' ').trim();
   if (/^(?:no|none)\b/i.test(text)) return 'No';
   if (key === 'seats') {
     const heat = /heat/i.test(text);
@@ -268,7 +272,7 @@ function openChoices(key, redraw) {
   const count = new Map(key === 'version' ? VERSIONS.map((v) => [v, 0]) : []);
   for (const row of rows) for (const choice of choicesOf(row, key)) count.set(choice, (count.get(choice) ?? 0) + 1);
   for (const chosen of picks.checks[key] ?? []) if (!count.has(chosen)) count.set(chosen, 0);
-  const rank = (v) => ['EV', 'REEV', 'PHEV', 'HEV', 'EV or hybrid, not stated which', 'Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'No', 'Not stated'].indexOf(v);
+  const rank = (v) => ['EV', 'REEV', 'PHEV', 'HEV', 'EV or hybrid, not stated which', 'Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'Differs by trim, not stated which', 'No', 'None', 'Not stated'].indexOf(v);
   const options = [...count].sort(([a], [b]) => (key === 'year' ? b.localeCompare(a) : key === 'version' ? 0 : rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })));
   const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.whole.has(key) || picks.checks[key]?.includes(value), onchange: apply }), `${value} (${n})`));
   // With every box ticked nothing is left out, so it is not a filter: cars that

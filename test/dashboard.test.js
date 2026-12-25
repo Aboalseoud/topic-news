@@ -119,3 +119,13 @@ test('what was looked up fills gaps and quotes its article', () => {
   addFacts(cars, { cells: [{ company: 'A', models: ['X'], when: { fuel: 'EV', battery: [95, 95] }, chem: { v: 'LFP' } }] });
   assert.deepEqual(cars.map((r) => r.chem?.v), ['LFP', undefined, undefined]);
 });
+
+test('driver assistance is filtered by the name of the system and by its level', () => {
+  const names = (v) => choicesOf({ adas: { v } }, 'adas')[0];
+  assert.equal(names('Qiankun ADS 5.0'), names('Huawei Qiankun ADS 5'));
+  assert.equal(names('Falcon 700PLUS'), names('Falcon 700+'));
+  assert.notEqual(names('Huawei Qiankun ADS 5 Pro'), names('Huawei Qiankun ADS 5'));
+  assert.equal(names("None (no God's Eye C)"), 'None');
+  assert.deepEqual(choicesOf({ level: { v: 'L3-ready' } }, 'level'), ['L3-ready']);
+  assert.deepEqual(choicesOf({}, 'level'), ['Not stated']);
+});

@@ -98,3 +98,10 @@ test('cycle life is a rated number of cycles, not a capacity after some cycles',
   assert.equal(said('The battery has a cycle life of up to 3,500.'), 3500);
   assert.equal(said('The battery retains 90% of its capacity after 1,000 cycles.'), undefined);
 });
+
+test('a car designed for Level 3 is not said to drive at Level 3', () => {
+  const said = (text) => readSpecs({ ...named, text: `${named.text}\n${text}` }).trims[0].cells.level?.v;
+  assert.equal(said('The C98 has an architecture designed for Level 3 autonomous driving.'), 'L3-ready');
+  assert.equal(said('The C98 comes with L2+ driver assistance.'), 'L2+');
+  assert.equal(said('Space becomes important as L3 and L4 autonomous driving advances.'), undefined);
+});
