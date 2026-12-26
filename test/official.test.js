@@ -29,6 +29,12 @@ test('fatigue monitoring: named, only driver monitoring, or missing', () => {
   assert.deepEqual(values([['驾驶员疲劳监测', '-']]), { fatigue: 'No' });
 });
 
+test('active braking and collision warnings: not low-speed braking or crossing traffic', () => {
+  assert.deepEqual(values([['自动紧急制动（AEB）', '●'], ['后向自动紧急制动（RAEB）', '●'], ['前向碰撞预警（FCW）', '●'], ['后向碰撞预警（RCW）', '○']]), { aeb: 'Yes (also in reverse)', fcw: 'Yes', rcw: 'Optional' });
+  assert.deepEqual(values([['自动紧急制动（AEB）', '-'], ['前方横向碰撞提醒（FCTA）', '●'], ['后方横向碰撞提醒（RCTA）', '●'], ['变道碰撞预警（LCW）', '●']]), { aeb: 'No' });
+  assert.deepEqual(values([['低速紧急制动（MEB）', '●'], ['EBA紧急制动辅助', '●'], ['制动能量回收系统', '●'], ['碰撞自动解锁', '●']]), { aeb: 'Yes (low speed)' });
+});
+
 test('English menus count, an English voice assistant does not', () => {
   assert.deepEqual(values([['车机系统语言（中文/英文）', '●']]), { languages: 'Chinese, English' });
   assert.deepEqual(values([['语音系统语言（中文/英文）', '●']]), {});

@@ -105,3 +105,9 @@ test('a car designed for Level 3 is not said to drive at Level 3', () => {
   assert.equal(said('The C98 comes with L2+ driver assistance.'), 'L2+');
   assert.equal(said('Space becomes important as L3 and L4 autonomous driving advances.'), undefined);
 });
+
+test('active braking and collision warnings in an article, not a brake test', () => {
+  const read = (line) => readSpecs({ ...named, text: `${named.text}\n${line}` }).trims.map((t) => ['aeb', 'fcw', 'rcw'].map((k) => t.cells[k]?.v));
+  assert.deepEqual(read('The C98 comes standard with automatic emergency braking, forward collision warning and rear collision warning.')[0], ['Yes', 'Yes', 'Yes']);
+  assert.deepEqual(read('The Leapmotor C98 stopped in 36 meters during emergency braking from 100 km/h.')[0], [undefined, undefined, undefined]);
+});

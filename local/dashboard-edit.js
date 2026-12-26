@@ -1,8 +1,8 @@
 /* The person's own changes to the Dashboard: sources, rows, values, backup.
    They are kept in state.edits:
-     sources  { id: { url, name, title, date, pdf? } }
+     sources  { id: { url, name, title, date, pdf? } }   (no url and no pdf: only a name, such as a showroom)
      removed  [source id]
-     rows     { row id: { own?, version, company, model, trim, cells: { column: { v, links, cur?, copied? } } } }
+     rows     { row id: { own?, version, company, model, trim, cells: { column: { v, links, details?, cur?, copied? } } } }
    PDF files are too big for that, so they sit in the browser's database. */
 
 const MAX_PDF = 25 * 1024 * 1024;
@@ -21,6 +21,7 @@ const activeSources = () => Object.entries(allSources()).filter(([id]) => !state
 function openSource(link, shown, calc) {
   const { source } = link;
   const title = [source.name, source.date && day(source.date)].filter(Boolean).join(', ') + (link.q ? `: ${link.q}` : '') + (calc ? ` (${calc})` : '');
+  if (!source.pdf && !source.url) return el('span', { title }, shown);
   if (!source.pdf) return el('a', { href: sourceLink(link, source), target: '_blank', rel: 'noreferrer', title }, shown);
   const url = pdfUrls.get(link.id);
   return url ? el('a', { href: url, download: source.name, title }, shown) : el('span', { title: `${source.name} is not on this device` }, shown);
@@ -73,21 +74,23 @@ function webAddress(text) {
   return url.href;
 }
 
-function addLinks(text, name) {
+function addLinks(text, name, date) {
   const urls = text.split(/\s+/).filter(Boolean).map(webAddress);
   const e = edits();
   return urls.map((url) => {
     let id = Object.entries(allSources()).find(([, s]) => s.url === url)?.[0];
-    if (id) e.removed = e.removed.filter((r) => r !== id);
-    else {
+    if (id) {
+      e.removed = e.removed.filter((r) => r !== id);
+      if (e.sources[id] && urls.length === 1) Object.assign(e.sources[id], name && { name }, date && { date });
+    } else {
       id = newId();
-      e.sources[id] = { url, name: (urls.length === 1 && name) || host(url), added: new Date().toISOString() };
+      e.sources[id] = { url, name: (urls.length === 1 && name) || host(url), ...(date && { date }), added: new Date().toISOString() };
     }
     return id;
   });
 }
 
-async function addPdf(file, name) {
+async function addPdf(file, name, date) {
   if (file.size > MAX_PDF) throw new Error('This PDF is larger than 25 MB. Add a link to it instead.');
   if (await file.slice(0, 1024).text().then((t) => !t.includes('%PDF-'))) throw new Error('This file is not a PDF');
   const id = newId();
@@ -96,37 +99,50 @@ async function addPdf(file, name) {
   } catch {
     throw new Error('This browser could not keep the PDF. Add a link to it instead.');
   }
-  edits().sources[id] = { pdf: true, name: name || file.name, added: new Date().toISOString() };
+  edits().sources[id] = { pdf: true, name: name || file.name, ...(date && { date }), added: new Date().toISOString() };
+  return id;
+}
+
+function addNamed(name, date) {
+  const id = newId();
+  edits().sources[id] = { name, ...(date && { date }), added: new Date().toISOString() };
   return id;
 }
 
 // Not a <form>, because it is also used inside the row form.
+// node.finish() adds what was typed here, so that saving a value keeps its source too.
 function sourceAdder(done) {
   const links = el('textarea', { rows: 2, inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr' });
   const name = el('input', { maxlength: 80, dir: 'auto' });
+  const date = el('input', { type: 'date' });
   const file = el('input', { type: 'file', accept: 'application/pdf,.pdf' });
   const error = el('p', { class: 'error', role: 'alert' });
+  const read = async () => {
+    const called = name.value.trim();
+    if (!links.value.trim() && !file.files[0] && !called) throw new Error('Paste a link, choose a PDF or type a name for the source');
+    const added = addLinks(links.value, called, date.value);
+    if (file.files[0]) added.push(await addPdf(file.files[0], added.length ? '' : called, date.value));
+    if (!added.length) added.push(addNamed(called, date.value));
+    save();
+    done(added);
+  };
   const add = async (e) => {
     const button = e.currentTarget;
     button.disabled = true;
     error.textContent = '';
-    try {
-      if (!links.value.trim() && !file.files[0]) throw new Error('Paste a link or choose a PDF');
-      const added = addLinks(links.value, name.value.trim());
-      if (file.files[0]) added.push(await addPdf(file.files[0], added.length ? '' : name.value.trim()));
-      save();
-      done(added);
-    } catch (err) {
-      error.textContent = err.message;
-    }
+    await read().catch((err) => { error.textContent = err.message; });
     button.disabled = false;
   };
-  return el('div', { class: 'adder' },
+  const node = el('div', { class: 'adder' },
     el('label', {}, 'Links', el('span', { class: 'hint' }, 'One per line. A link to a PDF works too.'), links),
     el('label', {}, 'Or a PDF from this device', file),
-    el('label', {}, 'Name (optional)', name),
+    el('label', {}, 'Source name (optional)', el('span', { class: 'hint' }, 'Enough by itself when there is no link or PDF, such as a showroom visit.'), name),
+    el('label', {}, 'Source date (optional)', date),
     error,
-    el('button', { class: 'button', type: 'button', onclick: add }, 'Add source'));
+    el('button', { class: 'button quiet', type: 'button', onclick: add }, 'Add source'));
+  node.typed = () => [links, name, date, file].some((i) => i.value.trim());
+  node.finish = async () => { if (node.typed()) await read(); };
+  return node;
 }
 
 // ---- the list of sources ----
@@ -161,7 +177,7 @@ function sourcesScreen(topic) {
     back(`#/topic/${topic.id}`, 'Dashboard'),
     el('header', { class: 'top' }, el('h1', {}, 'Dashboard sources')),
     el('h2', {}, 'Add a source'),
-    el('p', { class: 'hint' }, 'The page can\'t read numbers out of a link or PDF. After adding it, open a row with Edit, type the value and choose this source.'),
+    el('p', { class: 'hint' }, 'The page can\'t read numbers out of a link or PDF. After adding it, press Add in a "Not stated" cell or Edit in a row, type the value and choose this source.'),
     sourceAdder(() => render(true)),
     el('h2', {}, `Carmakers' official websites in China (${websites.length})`),
     el('p', { class: 'hint' }, 'The main website of each carmaker, to look up or check a car. A link listed here has not necessarily been read for the table: the values that come from a carmaker\'s site name its specification table below.'),
@@ -211,19 +227,20 @@ async function exportEdits() {
   setTimeout(() => URL.revokeObjectURL(url), 60e3);
 }
 
+function cleanSource(s) {
+  return { name: String(s.name), added: s.added, ...(/^\d{4}-\d\d-\d\d$/.test(s.date) && { date: s.date }), ...(s.pdf ? { pdf: true } : s.url && { url: webAddress(s.url) }) };
+}
+
 // Adds the backup to what is here. Where both have the same thing, the backup wins.
 async function importEdits(file) {
   const data = JSON.parse(await file.text());
   if (data.kind !== 'topic-news-dashboard') throw new Error('Not a backup');
-  const sources = {};
-  for (const [id, s] of Object.entries(data.edits.sources)) {
-    sources[id] = { name: String(s.name), added: s.added, ...(s.pdf ? { pdf: true } : { url: webAddress(s.url) }) };
-  }
+  const sources = Object.fromEntries(Object.entries(data.edits.sources).map(([id, s]) => [id, cleanSource(s)]));
   const rows = {};
   for (const [id, r] of Object.entries(withLanguages(data.edits.rows))) {
     const cells = {};
     for (const [key, c] of Object.entries(r.cells)) {
-      if (EDITABLE.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined };
+      if (EDITABLE.includes(key) && (c.v === null || typeof c.v === 'string' || Number.isFinite(c.v))) cells[key] = { ...c, links: c.links.map(String), to: Number.isFinite(c.to) ? c.to : undefined, details: typeof c.details === 'string' ? c.details : undefined };
     }
     rows[id] = { own: Boolean(r.own), version: VERSIONS.includes(r.version) ? r.version : 'Chinese', company: String(r.company), model: String(r.model), trim: String(r.trim), cells };
   }
@@ -272,43 +289,58 @@ function readValue(key, typed) {
 const typed = (c) => (c.v == null ? '' : c.to != null ? `${c.v}–${c.to}` : String(c.v));
 
 // A list of the sources, where a new one can be added too.
-function picker(label, onpick) {
+function picker(label, onpick, { open = false } = {}) {
   const select = el('select', { 'aria-label': label });
   const slot = el('div', {});
+  const mine = (id) => Number(Boolean(state.edits?.sources?.[id])); // Listed first.
   const fill = (chosen = '') => {
-    select.replaceChildren(el('option', { value: '' }, label), ...activeSources().map(([sid, s]) => el('option', { value: sid }, s.title || s.name)), el('option', { value: 'new' }, 'New link or PDF…'));
+    select.replaceChildren(el('option', { value: '' }, label), ...activeSources().sort(([a], [b]) => mine(b) - mine(a)).map(([sid, s]) => el('option', { value: sid }, s.title || s.name)), el('option', { value: 'new' }, 'New link or PDF…'));
     select.value = chosen;
   };
   select.addEventListener('focus', () => fill(select.value));
+  const showAdder = () => slot.replaceChildren(sourceAdder((ids) => { slot.replaceChildren(); fill(); ids.forEach((s) => onpick(s, fill)); }));
   select.addEventListener('change', () => {
     slot.replaceChildren();
-    if (select.value === 'new') slot.append(sourceAdder((ids) => { slot.replaceChildren(); fill(); ids.forEach((s) => onpick(s, fill)); }));
+    if (select.value === 'new') showAdder();
     else onpick(select.value, fill);
   });
-  fill();
-  return [select, slot];
+  fill(open ? 'new' : '');
+  if (open) showAdder();
+  return { nodes: [select, slot], typed: () => Boolean(slot.firstChild?.typed()), finish: async () => slot.firstChild?.finish() };
 }
 
 // One value with its currency and sources. usual() gives the source for a new value.
-function valueField([key, label], cell, usual, restore) {
-  const start = { v: null, cur: 'USD', links: [], copied: null };
+// alone: the only value in its form, so its source is always asked for.
+function valueField([key, label], cell, usual, restore, alone) {
+  const start = { v: null, cur: 'USD', links: [], details: '', copied: null };
   const f = { key, start, links: null }; // links stays null until a source is added or removed here
   const input = el('input', { name: key, dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300 });
   const money = MONEY.has(key) && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((c) => el('option', { value: c }, c)));
   const chips = el('ul', { class: 'chips' });
-  const more = el('div', { class: 'field' }, picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }));
+  const source = picker('Add a source for this value', (s, fill) => { if (s) f.links = [...new Set([...f.now(), s])]; fill(); f.draw(); }, { open: alone && !cell?.links.length });
+  const details = el('input', { maxlength: 300, dir: 'auto' });
+  const detailsBox = el('label', {}, 'Details of the source (optional)', el('span', { class: 'hint' }, 'Such as the page number or the exact words.'), details);
+  const more = el('div', { class: 'field' }, source.nodes, detailsBox);
+  f.finish = async () => {
+    if (!alone && !input.value.trim()) return;
+    if (alone && !input.value.trim() && (source.typed() || f.links?.length || details.value.trim() !== start.details)) throw new Error('Type the value too');
+    await source.finish();
+  };
+  f.edited = () => f.changed() || Boolean(f.links) || details.value.trim() !== start.details;
   f.changed = () => input.value.trim() !== typed(start) || Boolean(money && input.value.trim() && money.value !== start.cur);
   f.now = () => f.links ?? (f.changed() ? (usual() ? [usual()] : []) : start.links);
-  f.read = () => ({ ...readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(start.copied && !f.changed() && { copied: start.copied }) });
+  f.read = () => ({ ...readValue(key, input.value), links: f.now(), ...(money && money.value === 'EGP' && { cur: 'EGP' }), ...(details.value.trim() && input.value.trim() && { details: details.value.trim() }), ...(start.copied && !f.changed() && { copied: start.copied }) });
   f.draw = () => {
     const sources = allSources();
-    more.hidden = !input.value.trim();
-    chips.replaceChildren(...(input.value.trim() ? f.now() : []).filter((s) => sources[s]).map((s) => el('li', {}, el('span', { dir: 'auto' }, sources[s].title || sources[s].name),
+    more.hidden = !alone && !input.value.trim();
+    detailsBox.hidden = !alone && !f.edited() && !start.details;
+    chips.replaceChildren(...(alone || input.value.trim() ? f.now() : []).filter((s) => sources[s]).map((s) => el('li', {}, el('span', { dir: 'auto' }, sources[s].title || sources[s].name),
       el('button', { class: 'link', type: 'button', 'aria-label': `Remove this source from ${label}`, onclick: () => { f.links = f.now().filter((l) => l !== s); f.draw(); } }, 'Remove'))));
   };
   f.set = (cell, copied) => {
-    Object.assign(start, { v: cell?.v ?? null, to: cell?.to, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], copied: copied ?? cell?.copied ?? null });
+    Object.assign(start, { v: cell?.v ?? null, to: cell?.to, cur: cell?.cur ?? 'USD', links: cell?.links.map((l) => l.id) ?? [], details: cell?.details ?? '', copied: copied ?? cell?.copied ?? null });
     f.links = null;
+    details.value = start.details;
     input.value = typed(start);
     if (money) money.value = start.cur;
     f.draw();
@@ -316,6 +348,7 @@ function valueField([key, label], cell, usual, restore) {
   f.set(cell);
   input.addEventListener('input', f.draw);
   if (money) money.addEventListener('change', f.draw);
+  if (alone && !NUMBERS.has(key) && key !== 'launch') input.setAttribute('list', 'usual-values');
   f.node = el('div', { class: 'field' },
     el('label', {}, label, money ? el('span', { class: 'pair' }, input, money) : input), chips,
     more,
@@ -334,24 +367,42 @@ function restoreValue(id, key) {
 }
 const isChanged = (id, key) => !state.edits?.rows?.[id]?.own && Boolean(state.edits?.rows?.[id]?.cells?.[key]);
 
-// The values that can be changed without leaving the table.
+// The values that can always be changed without leaving the table. The others
+// can when they are empty or typed by the person.
 const IN_TABLE = {
-  languages: { name: 'system languages', label: 'System languages', hint: 'Type every language of the car\'s own menus with commas between them, such as Chinese, English. The voice assistant does not count. Then choose the source: a link or a PDF. The change stays in this browser.' },
-  promo: { name: 'promo price', label: 'Promo price', hint: 'Type the price, then choose its source: a link or a PDF. Leave the price empty to use the MSRP in the total. The change stays in this browser.' },
-  vat: { name: 'customs/VAT', label: 'Customs/VAT amount', hint: 'Type the exact amount for this car in USD or EGP, then choose its source: a link or a PDF. Leave it empty to use the percentage in Costs. The change stays in this browser.' },
+  languages: { name: 'system languages', label: 'System languages', hint: 'Type every language of the car\'s own menus with commas between them, such as Chinese, English. The voice assistant does not count.' },
+  promo: { name: 'promo price', label: 'Promo price', hint: 'Type the price in USD or EGP. Leave the price empty to use the MSRP in the total.' },
+  vat: { name: 'customs/VAT', label: 'Customs/VAT amount', hint: 'Type the exact amount for this car in USD or EGP. Leave it empty to use the percentage in Costs.' },
 };
 
+const cellText = (key) => IN_TABLE[key] ?? {
+  name: labelOf(key),
+  label: labelOf(key),
+  hint: key === 'launch' ? 'Choose the date.' : MONEY.has(key) ? 'Type the price in USD or EGP.' : NUMBERS.has(key) ? 'Type a number, or a range such as 40–50.' : 'Type the value. Words that other cars use in this column are suggested, so that the filters keep them together.',
+};
+const canOpen = (cell, key) => Boolean(IN_TABLE[key] || (EDITABLE.includes(key) && (!cell || cell.differs || cell.mine)));
+
+// The texts used most in a column, to choose from while typing.
+function usualValues(key) {
+  const count = new Map();
+  for (const r of dashboardData().rows) if (typeof r[key]?.v === 'string') count.set(r[key].v, (count.get(r[key].v) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([v]) => v);
+}
+
 function openCell(row, key, redraw) {
-  const { label, hint } = IN_TABLE[key];
+  const { label, hint } = cellText(key);
   const dialog = el('dialog', { class: 'choices', 'aria-label': `${label} of ${row.model} ${row.trim}` });
   const error = el('p', { class: 'error', role: 'alert' });
   const finish = () => { dialog.close(); redraw(); document.getElementById(`${key}-${row.id}`)?.focus({ preventScroll: true }); };
-  const field = valueField([key, label], row[key], () => '', isChanged(row.id, key) && (() => { const left = restoreValue(row.id, key); finish(); return left; }));
-  const submit = (event) => {
+  const field = valueField([key, label], row[key], () => '', isChanged(row.id, key) && (() => { const left = restoreValue(row.id, key); finish(); return left; }), true);
+  const submit = async (event) => {
     event.preventDefault();
+    const button = event.target.querySelector('.actions .button');
+    button.disabled = true;
     try {
+      await field.finish();
       const cell = field.read();
-      if (field.changed() || field.links) {
+      if (field.edited()) {
         const { rows } = edits();
         rows[row.id] ??= { own: false, ...Object.fromEntries(NAMES.map((n) => [n, row[n]])), cells: {} };
         if (cell.v == null && (row.own || key === 'vat')) restoreValue(row.id, key);
@@ -361,11 +412,12 @@ function openCell(row, key, redraw) {
       finish();
     } catch (err) {
       error.textContent = err.message;
+      button.disabled = false;
     }
   };
   dialog.append(el('h2', { dir: 'auto' }, `${row.model} ${row.trim}`), el('form', { class: 'form', novalidate: true, onsubmit: submit, oninput: () => { error.textContent = ''; } },
-    el('p', { class: 'hint' }, hint),
-    field.node, error,
+    el('p', { class: 'hint' }, `${hint} Add its source below: a link, a PDF or a name. The change stays in this browser.`),
+    field.node, el('datalist', { id: 'usual-values' }, usualValues(key).map((v) => el('option', { value: v }))), error,
     el('div', { class: 'actions' }, el('button', { class: 'button' }, 'Save'), el('button', { class: 'button quiet', type: 'button', onclick: () => dialog.close() }, 'Cancel'))));
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
@@ -388,12 +440,15 @@ function rowScreen(topic, id) {
     fields.set(column[0], field);
     return field.node;
   });
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.target));
     try {
       const names = Object.fromEntries(['company', 'model', 'trim'].map((key) => [key, form[key].trim()]));
       for (const [key, value] of Object.entries(names)) if (!value) throw new Error(`Fill in the ${key}`);
+      // Sources that were typed, but not added yet.
+      await usualPicker.finish();
+      for (const f of fields.values()) await f.finish();
       const e = edits();
       const saved = e.rows[id];
       const cells = { ...saved?.cells };
@@ -401,7 +456,7 @@ function rowScreen(topic, id) {
       for (const f of fields.values()) {
         const cell = f.read();
         if (cell.v != null) filled++;
-        if (row && !f.changed() && !f.links) continue;
+        if (row && !f.edited()) continue;
         if (cell.v == null && (!row || row.own)) delete cells[f.key];
         else cells[f.key] = cell;
       }
@@ -417,6 +472,7 @@ function rowScreen(topic, id) {
       error.textContent = err.message;
     }
   };
+  const usualPicker = picker('No source', (s, fill) => { usual = s; fill(s); for (const f of fields.values()) f.draw(); });
   const undo = (label, text) => el('details', { class: 'danger' }, el('summary', {}, label), el('p', {}, text),
     el('button', { class: 'button red', type: 'button', onclick: () => { delete edits().rows[id]; picks.checks = {}; save(); location.hash = `#/topic/${topic.id}`; } }, label));
 
@@ -434,7 +490,7 @@ function rowScreen(topic, id) {
       el('label', {}, 'Version', el('select', { name: 'version' }, VERSIONS.map((v) => el('option', { value: v, selected: (row?.version ?? 'Global') === v }, v)))),
       name('company', 'Company'), name('model', 'Model'), name('trim', 'Official trim'),
       el('div', { class: 'field' }, el('strong', {}, 'Source for the values you type'), el('span', { class: 'hint' }, 'Used for every value you add or change below, unless you choose another one there.'),
-        picker('No source', (s, fill) => { usual = s; fill(s); for (const f of fields.values()) f.draw(); })),
+        usualPicker.nodes),
       columns,
       error,
       el('button', { class: 'button' }, 'Save row')),

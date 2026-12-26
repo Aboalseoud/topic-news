@@ -129,6 +129,7 @@ css += `
 .dashboard { margin-top: 1rem; }
 @media (max-width: 30rem) { .tabs { gap: 0 1rem; font-size: .92rem; } }
 .sheet small { display: block; color: var(--soft); font-weight: 400; }
+.sheet .details { max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
 .sheet .none { color: var(--soft); }
 .sheet .edit { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }

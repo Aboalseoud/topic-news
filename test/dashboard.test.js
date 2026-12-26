@@ -26,7 +26,7 @@ test('every number in the dashboard is in the article it links to', () => {
   assert.ok(checked > 300);
 });
 
-const { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; ${fs.readFileSync(new URL('../local/dashboard-edit.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages };`)();
+const { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages, cleanSource, canOpen } = new Function(`${fs.readFileSync(new URL('../local/dashboard.js', import.meta.url), 'utf8')}; ${fs.readFileSync(new URL('../local/dashboard-edit.js', import.meta.url), 'utf8')}; return { costOf, tableRows, rowId, viewText, readView, passes, choicesOf, withLanguages, cleanSource, canOpen };`)();
 
 test('total cost: tax on the promo price, or on the MSRP without a promo', () => {
   const costs = { shipping: 2700, vat: 14, clearance: 1000 };
@@ -128,4 +128,23 @@ test('driver assistance is filtered by the name of the system and by its level',
   assert.equal(names("None (no God's Eye C)"), 'None');
   assert.deepEqual(choicesOf({ level: { v: 'L3-ready' } }, 'level'), ['L3-ready']);
   assert.deepEqual(choicesOf({}, 'level'), ['Not stated']);
+});
+
+test('a "Not stated" value can be typed, with details of its source', () => {
+  const base = dashboard.rows.find((r) => !r.sentry);
+  const cell = { v: 'Yes', links: ['u1'], details: 'Page 12' };
+  const plain = tableRows(dashboard, undefined).find((r) => r.id === rowId(base));
+  assert.equal(canOpen(plain.sentry, 'sentry'), true);
+  assert.equal(canOpen({ v: 510 }, 'range'), false);
+  assert.equal(canOpen(null, 'total'), false);
+  const row = tableRows(dashboard, { rows: { [rowId(base)]: { cells: { sentry: cell } } } }).find((r) => r.id === rowId(base));
+  assert.deepEqual([row.sentry.v, row.sentry.mine, row.sentry.details, row.sentry.links[0].id], ['Yes', true, 'Page 12', 'u1']);
+  assert.equal(canOpen(row.sentry, 'sentry'), true);
+  assert.ok(choicesOf(row, 'sentry').includes('Yes'));
+});
+
+test('a backup keeps the name and date of a source, but no unsafe link', () => {
+  assert.deepEqual(cleanSource({ name: 'Showroom', date: '2026-12-01', added: 'x' }), { name: 'Showroom', added: 'x', date: '2026-12-01' });
+  assert.equal('date' in cleanSource({ name: 'A', date: '<b>' }), false);
+  assert.throws(() => cleanSource({ name: 'A', url: 'javascript:alert(1)' }));
 });

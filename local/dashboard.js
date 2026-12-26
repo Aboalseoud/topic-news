@@ -6,7 +6,7 @@ const COLUMNS = [
   ['launch', 'China launch'], ['msrp', 'MSRP (USD)'], ['promo', 'Promo price (USD)'], ['power', 'Power (kW)'], ['topspeed', 'Top speed (km/h)'], ['accel', '0–100 km/h (s)'], ['dcfast', 'DC fast charge'],
   ['dcpeak', 'DC peak (kW)'], ['energy', 'Energy use (kWh/100 km)'], ['curb', 'Curb weight (kg)'], ['size', 'Size L × W × H (mm)'], ['wheelbase', 'Wheelbase (mm)'], ['ground', 'Ground clearance (mm)'], ['tires', 'Tire size'],
   ['frunk', 'Frunk (L)'], ['trunk', 'Trunk, seats up (L)'], ['trunkfold', 'Trunk, seats folded (L)'], ['driverscreen', 'Driver screen (in)'], ['centerscreen', 'Center screen (in)'], ['languages', 'System languages'], ['hud', 'HUD'], ['wireless', 'Wireless charging (W)'], ['massage', 'Massage seats'], ['seats', 'Heated / ventilated seats'],
-  ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['fatigue', 'Driver fatigue monitoring'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
+  ['tpms', 'Tire-pressure monitoring'], ['sentry', 'Sentry mode'], ['fatigue', 'Driver fatigue monitoring'], ['aeb', 'Active braking (AEB)'], ['fcw', 'Forward collision warning'], ['rcw', 'Rear collision warning'], ['cameras', 'Number of cameras'], ['parking', 'Self-parking'], ['valet', 'Valet parking'], ['lidar', 'LiDAR'], ['fridge', 'Fridge'], ['adas', 'ADAS name'], ['level', 'ADAS level'],
   ['other', 'Other key features'], ['shipping', 'Shipping (USD)'], ['vat', 'Customs/VAT (USD)'], ['clearance', 'Clearance (USD)'], ['total', 'Total cost (USD)'],
 ];
 const NAMES = ['version', 'company', 'model', 'trim'];
@@ -78,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'adas', 'level', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'adas', 'level', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'aeb', 'fcw', 'rcw', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'cycles', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy', 'ground', 'cycles'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -379,7 +379,9 @@ function dashboardView(topic, redraw) {
       c.calc && el('small', {}, /^(?:launch year|article date|from the name of the trim|has an engine|no engine named|no engine in the table)$/.test(c.calc) ? c.calc : ['chem', 'cellmaker', 'cycles'].includes(key) ? 'see note' : 'calculated'),
       c.note && el('small', {}, 'trade-in price'),
       c.cur === 'EGP' && el('small', {}, usd == null ? 'set the EGP rate in Costs' : `$${amount(usd)}`),
-      c.mine && !c.copied && el('small', {}, 'yours'),
+      // Named in the cell, because a phone doesn't show the text behind a link.
+      c.mine && !c.copied && el('small', {}, first ? `yours, from ${[first.source.title || first.source.name, first.source.date && day(first.source.date)].filter(Boolean).join(', ')}` : 'yours'),
+      c.details && el('small', { class: 'details', dir: 'auto' }, c.details),
       c.copied && el('small', {}, `copied from ${c.copied}`),
       more.map((l) => el('small', {}, 'also: ', openSource(l, l.id === first.id ? 'same article' : l.source.name))),
       // Another source that says something else.
@@ -415,7 +417,8 @@ function dashboardView(topic, redraw) {
         const sum = costOf(r, costs);
         return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), (r.auto || r.site) && el('small', {}, r.site ? `from the ${r.company} site` : 'read automatically', r.edited && ', edited by you')), COLUMNS.map(([key]) => {
           const td = cell(r, key);
-          if (IN_TABLE[key]) td.append(el('button', { type: 'button', class: 'link small', id: `${key}-${r.id}`, 'aria-label': `${r[key] || key === 'vat' ? 'Edit' : 'Add'} the ${IN_TABLE[key].name} of ${r.model} ${r.trim}`, onclick: () => openCell(r, key, redraw) }, r[key] || key === 'vat' ? 'Edit' : 'Add'));
+          const verb = (r[key] && !r[key].differs) || key === 'vat' ? 'Edit' : 'Add';
+          if (canOpen(r[key], key)) td.append(el('button', { type: 'button', class: 'link small', id: `${key}-${r.id}`, 'aria-label': `${verb} the ${cellText(key).name} of ${r.model} ${r.trim}`, onclick: () => openCell(r, key, redraw) }, verb));
           return td;
         }));
       })))),

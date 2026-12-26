@@ -308,6 +308,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "No",
+    "s": "b27",
+    "q": "自动紧急制动（AEB）: -"
+   },
+   "fcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "前向碰撞提醒（FCW）: -"
+   },
+   "rcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "后向碰撞提醒（RCW）: -"
    }
   },
   {
@@ -458,6 +473,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "No",
+    "s": "b27",
+    "q": "自动紧急制动（AEB）: -"
+   },
+   "fcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "前向碰撞提醒（FCW）: -"
+   },
+   "rcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "后向碰撞提醒（RCW）: -"
    }
   },
   {
@@ -608,6 +638,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "自动紧急制动（AEB）: ●"
+   },
+   "fcw": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "前向碰撞提醒（FCW）: ●"
+   },
+   "rcw": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "后向碰撞提醒（RCW）: ●"
    }
   },
   {
@@ -758,6 +803,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "No",
+    "s": "b27",
+    "q": "自动紧急制动（AEB）: -"
+   },
+   "fcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "前向碰撞提醒（FCW）: -"
+   },
+   "rcw": {
+    "v": "No",
+    "s": "b27",
+    "q": "后向碰撞提醒（RCW）: -"
    }
   },
   {
@@ -908,6 +968,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "自动紧急制动（AEB）: ●"
+   },
+   "fcw": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "前向碰撞提醒（FCW）: ●"
+   },
+   "rcw": {
+    "v": "Yes",
+    "s": "b27",
+    "q": "后向碰撞提醒（RCW）: ●"
    }
   },
   {
@@ -1362,6 +1437,11 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "Yes",
+    "s": "yu24t",
+    "q": "autonomous emergency braking, lane-keeping assist, and adaptive cruise"
    }
   },
   {
@@ -1651,6 +1731,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "No",
+    "s": "bqin",
+    "q": "自动紧急制动（AEB）: -"
+   },
+   "fcw": {
+    "v": "No",
+    "s": "bqin",
+    "q": "前向碰撞提醒（FCW）: -"
+   },
+   "rcw": {
+    "v": "No",
+    "s": "bqin",
+    "q": "后向碰撞提醒（RCW）: -"
    }
   },
   {
@@ -1821,6 +1916,21 @@
     "s": "cycblade",
     "q": "Over 5,000 charging cycles",
     "calc": "more than 5,000; BYD says this of its Blade Battery in general, not of this car"
+   },
+   "aeb": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "自动紧急制动（AEB）: ●"
+   },
+   "fcw": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "前向碰撞提醒（FCW）: ●"
+   },
+   "rcw": {
+    "v": "Yes",
+    "s": "bqin",
+    "q": "后向碰撞提醒（RCW）: ●"
    }
   },
   {
