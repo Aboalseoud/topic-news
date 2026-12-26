@@ -159,24 +159,44 @@ function pdfScreen(topic, id) {
     const name = el('input', { dir: 'auto', maxlength: 80, value: trim.name });
     const nameBox = el('label', {}, 'Official trim', name);
     const list = el('ul', { class: 'found' });
-    const values = Object.entries(trim.cells).filter(([key]) => EDITABLE.includes(key)).sort(([a], [b]) => EDITABLE.indexOf(a) - EDITABLE.indexOf(b)).map(([key, c]) => {
-      const use = el('input', { type: 'checkbox', 'aria-label': `Use ${labelOf(key)}` });
-      const input = el('input', { dir: 'auto', maxlength: 300, value: typed(c), 'aria-label': `${labelOf(key)} of ${trim.name || 'this car'}` });
+    // Every column that can be typed, whether the PDF has it or not.
+    const values = COLUMNS.filter(([key]) => EDITABLE.includes(key)).map(([key, label]) => {
+      const c = trim.cells[key] ?? null;
+      const use = el('input', { type: 'checkbox', 'aria-label': `Use ${label}` });
+      const input = el('input', { dir: 'auto', type: key === 'launch' ? 'date' : 'text', inputmode: NUMBERS.has(key) ? 'decimal' : null, maxlength: 300, placeholder: 'Not stated', 'aria-label': `${label} of ${trim.name || 'this car'}` });
+      const money = MONEY.has(key) && el('select', { 'aria-label': `Currency of ${label}` }, ['USD', 'EGP'].map((x) => el('option', { value: x }, x)));
       const now = el('span', { class: 'hint' });
-      input.addEventListener('input', () => { use.checked = Boolean(input.value.trim()); });
-      list.append(el('li', {}, el('label', { class: 'check' }, use, el('span', {}, labelOf(key))), el('div', {}, input, now, el('span', { class: 'hint', dir: 'auto' }, `Page ${c.page}: “${c.q}”${c.said ? ` (${c.said})` : ''}`))));
-      return { key, c, use, input, now };
+      const v = { key, c, use, input, money, now, typed: false };
+      const edited = () => { v.typed = true; use.checked = Boolean(input.value.trim()); };
+      input.addEventListener('input', edited);
+      if (money) money.addEventListener('change', edited);
+      v.node = el('li', { class: c ? null : 'missing' }, el('label', { class: 'check' }, use, el('span', {}, label)), el('div', {}, money ? el('span', { class: 'pair' }, input, money) : input, now,
+        c ? el('span', { class: 'hint', dir: 'auto' }, `Page ${c.page}: “${c.q}”${c.said ? ` (${c.said})` : ''}`) : el('span', { class: 'hint' }, 'Not found in the PDF')));
+      list.append(v.node);
+      return v;
     });
+    card.setYear = (year) => {
+      const v = values.find((x) => x.key === 'year');
+      if (where.value !== 'new' || v.typed) return;
+      v.input.value = year;
+      v.use.checked = Boolean(year.trim());
+    };
     card.draw = () => {
       const row = rows.find((r) => r.id === where.value);
       nameBox.hidden = where.value !== 'new';
       list.hidden = where.value === 'skip';
       for (const v of values) {
-        const old = row?.[v.key];
-        const has = old && !old.differs;
-        v.use.checked = !has;
-        v.now.textContent = !row ? '' : !has ? 'The dashboard says: Not stated' : same(typed(old), v.input.value) ? 'The dashboard says the same' : `The dashboard says: ${typed(old)}`;
+        const old = row?.[v.key] && !row[v.key].differs ? row[v.key] : null;
+        v.old = old;
+        if (!v.typed) {
+          // What the PDF says, or else what the dashboard has.
+          v.input.value = v.c || old ? typed(v.c ?? old) : '';
+          if (v.money) v.money.value = old?.cur ?? 'USD';
+          v.use.checked = Boolean(v.c && !old);
+        }
+        v.now.textContent = !row ? '' : !old ? 'The dashboard says: Not stated' : v.c && same(typed(old), typed(v.c)) ? 'The dashboard says the same' : `The dashboard says: ${typed(old)}${old.cur === 'EGP' ? ' EGP' : ''}`;
       }
+      card.setYear(names.year.value);
     };
     // The rows of this company, with a row that has the same names chosen.
     card.fill = () => {
@@ -204,15 +224,18 @@ function pdfScreen(topic, id) {
         const fresh = where.value === 'new';
         if (fresh) for (const [key, label] of [['company', 'company'], ['model', 'model']]) if (!car[key]) throw new Error(`Fill in the ${label}`);
         if (fresh && !name.value.trim()) throw new Error('Fill in the official trim of each new row');
-        if (fresh && car.year && !/^20\d\d$/.test(latinDigits(car.year))) throw new Error('The model year must be a year, such as 2026');
         const cells = {};
         for (const v of values) {
-          if (!v.use.checked || !v.input.value.trim()) continue;
-          const read = readValue(v.key, v.input.value);
-          const changed = v.input.value.trim() !== typed(v.c);
-          cells[v.key] = { ...read, links: [id], details: `Page ${v.c.page}: “${v.c.q}”${changed ? ' (value changed by you)' : v.c.said ? ` (${v.c.said})` : ''}`.slice(0, 300) };
+          const text = v.input.value.trim();
+          if (!v.use.checked || !text) continue;
+          const cur = v.money?.value === 'EGP' ? { cur: 'EGP' } : {};
+          // Ticked, but still what the dashboard has: it keeps its own source.
+          if (!v.c && v.old && text === typed(v.old) && (v.old.cur ?? 'USD') === (cur.cur ?? 'USD')) continue;
+          if (v.key === 'year' && !/^20\d\d$/.test(latinDigits(text))) throw new Error('The model year must be a year, such as 2026');
+          const details = !v.c ? 'Typed by you. The page did not find it in this PDF.' : `Page ${v.c.page}: “${v.c.q}”${text !== typed(v.c) ? ' (value changed by you)' : v.c.said ? ` (${v.c.said})` : ''}`.slice(0, 300);
+          // The year of the new rows comes from the box above, not from a line of the PDF.
+          cells[v.key] = v.key === 'year' && !v.typed && !v.c ? { v: latinDigits(text), links: [] } : { ...readValue(v.key, text), ...cur, links: [id], details };
         }
-        if (fresh && car.year) cells.year = { v: latinDigits(car.year), links: [] };
         if (fresh && !Object.keys(cells).some((k) => k !== 'year')) throw new Error(`Choose at least one value for ${trim.name || 'this car'}, or skip it`);
         return { fresh, target: fresh ? newId() : where.value, trim: name.value.trim(), cells };
       });
@@ -240,16 +263,19 @@ function pdfScreen(topic, id) {
     }
   };
   const form = el('form', { class: 'form', novalidate: true, onsubmit: submit },
-    field('company', 'Company', result.car.company, { list: 'pdf-companies' }), field('model', 'Model', result.car.model, { list: 'pdf-models' }), field('year', 'Model year (optional)', result.car.year, { inputmode: 'numeric' }),
+    field('company', 'Company', result.car.company, { list: 'pdf-companies' }), field('model', 'Model', result.car.model, { list: 'pdf-models' }), field('year', 'Model year of the new rows (optional)', result.car.year, { inputmode: 'numeric' }),
     el('label', {}, 'Version', version),
+    el('label', { class: 'check' }, el('input', { type: 'checkbox', id: 'only-found', onchange: (e) => form.classList.toggle('onlyfound', e.target.checked) }), el('span', {}, 'Show only what was found in the PDF')),
     options('pdf-companies', rows.map((r) => r.company)), options('pdf-models', rows.map((r) => r.model)),
     cards.map((c) => c.node), error,
     el('button', { class: 'button' }, 'Save to the dashboard'));
+  names.year.addEventListener('input', () => cards.forEach((c) => c.setYear(names.year.value)));
   const refill = () => cards.forEach((c) => c.fill());
   for (const input of [names.company, names.model, version]) input.addEventListener('change', refill);
   refill();
   return [...head,
     el('p', {}, `${readingText(id)} Check them against the PDF, correct what is wrong and untick what you don't want.`),
+    el('p', { class: 'hint' }, 'Every column of the dashboard is listed. Only ticked values are saved. You can type a value that was not found, such as a price: it gets this PDF as its source, with a note that you typed it. You can change the source in the row. Shipping, clearance and the total are worked out from Costs.'),
     result.unread > 0 && el('p', { class: 'hint' }, `${count(result.unread, 'text')} in this PDF could not be read, because the file does not say which characters it uses. Add those values yourself.`),
     result.left > 0 && el('p', { class: 'hint' }, `Only the first ${PDF_PAGES} pages were read.`),
     form];

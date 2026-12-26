@@ -152,9 +152,13 @@ css += `
 .pdfs { margin: 2rem 0; }
 .trimcard { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; display: grid; gap: 1rem; min-width: 0; }
 .trimcard legend { font-weight: 700; padding: 0 .4rem; }
+.form label.check:not([hidden]) { display: flex; }
 .found { list-style: none; margin: 0; padding: 0; }
 .found li { display: grid; grid-template-columns: 14rem 1fr; gap: .25rem 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
 .found li > div { display: grid; gap: .25rem; min-width: 0; }
+.found .missing .check span { color: var(--soft); }
+.onlyfound .missing { display: none; }
+.found .pair { display: grid; grid-template-columns: 1fr 6rem; gap: .5rem; }
 .found .hint { overflow-wrap: anywhere; font-weight: 400; }
 @media (max-width: 40rem) { .found li { grid-template-columns: 1fr; } }
 .plain { padding-inline-start: 1.1rem; }
