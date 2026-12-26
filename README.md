@@ -67,6 +67,10 @@ as the source of a value; the job doesn't read them.
 which trim has which, is shown as not stated, with the article's values beside it. Rows in `dashboard.json` win over it. Each article is read once, so after changing the
 rules, remove an article from `cars.json` to have it read again.
 
+**PDFs** are added in Edit topic (`local/pdf.js`). pdf.js, kept in `pdf/` and loaded only then, reads the file in the
+browser; `lib/pdfspecs.js` finds the trims and their values, in English or Chinese; the person checks them on a screen
+before they are saved as their own values. Scanned PDFs have no text and can't be read.
+
 Every "Not stated" cell has an Add button for a value and its source (link, PDF or only a name, with a date and details).
 The person's own rows, values and sources stay in their browser (`local/dashboard-edit.js`) and are
 laid over `dashboard.json`, so a new version of the file keeps them.

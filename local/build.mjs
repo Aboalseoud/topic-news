@@ -10,6 +10,8 @@ import { ratedCycles } from './cycles.mjs';
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const plain = (file) => read(file).replace(/^export /gm, '');
+// A file whose names would clash with others: only the given ones can be used, as Name.function.
+const module = (file, name, names) => `const ${name} = (() => {\n${plain(file)}\nreturn { ${names.join(', ')} };\n})();`;
 
 // Where the GitHub job keeps the articles it collected. The page reads new
 // ones from here for websites that a browser can't read directly.
@@ -60,6 +62,8 @@ export function addFacts(rows, facts) {
     }
   }
 }
+// The PDF reader (pdf.js), which the page only loads when someone adds a PDF.
+const PDF_READER = 'https://aboalseoud.github.io/topic-news/pdf/';
 const SITE_NAMES = { 'cnevpost.com': 'CnEVPost', 'carnewschina.com': 'CarNewsChina' };
 
 export async function writeHtml(file, collectedFile) {
@@ -144,10 +148,19 @@ css += `
 .adder label { display: grid; gap: .3rem; font-weight: 600; }
 .sourcelist li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0; }
 .sourcelist span, .sourcelist a { display: block; }
+[hidden] { display: none !important; }
+.pdfs { margin: 2rem 0; }
+.trimcard { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; display: grid; gap: 1rem; min-width: 0; }
+.trimcard legend { font-weight: 700; padding: 0 .4rem; }
+.found { list-style: none; margin: 0; padding: 0; }
+.found li { display: grid; grid-template-columns: 14rem 1fr; gap: .25rem 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.found li > div { display: grid; gap: .25rem; min-width: 0; }
+.found .hint { overflow-wrap: anywhere; font-weight: 400; }
+@media (max-width: 40rem) { .found li { grid-template-columns: 1fr; } }
 .plain { padding-inline-start: 1.1rem; }
 .plain li { margin: .5rem 0; }
 `;
-const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${read('dashboard-edit.js')}\n${read('app.js')}\n})();`;
+const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${module('../lib/official.js', 'Official', ['officialCells', 'powertrain', 'trimInLatin'])}\n${module('../lib/pdfspecs.js', 'PdfSpecs', ['pdfSpecs', 'pageCells', 'unknownGlyphs', 'drawnMarks'])}\n${read('dashboard-edit.js')}\n${read('pdf.js')}\n${read('app.js')}\n})();`;
 if (/<\/script/i.test(script)) throw new Error('The script must not contain a closing script tag');
 
 const html = `<!DOCTYPE html>
@@ -155,7 +168,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; connect-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; connect-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${PDF_READER}; worker-src blob: ${PDF_READER}; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Topic News</title>
 <style>${css}</style>

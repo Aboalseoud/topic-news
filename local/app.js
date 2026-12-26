@@ -324,6 +324,7 @@ function formScreen(topic) {
       el('label', {}, 'Order', el('select', { name: 'sort' }, option('newest', 'Newest first'), option('oldest', 'Oldest first'))),
       error,
       el('button', { class: 'button' }, 'Save topic')),
+    topic && topic.name === state.dashboard?.topic && pdfSection(topic),
     topic && el('details', { class: 'danger' }, el('summary', {}, 'Delete this topic'),
       el('p', {}, "This removes the topic and its saved articles. It can't be undone."),
       el('button', { class: 'button red', type: 'button', onclick: () => {
@@ -344,10 +345,10 @@ function render(force) {
   const [, page, id, rest] = location.hash.match(/^#\/(\w+)(?:\/([^/]+))?(?:\/(.+))?$/) ?? [];
   const topic = state.topics.find((t) => t.id === id);
   // A finished check must not wipe a form that is being filled in.
-  if (screen === location.hash && ['new', 'edit', 'row', 'sources'].includes(page) && !force) return;
+  if (screen === location.hash && ['new', 'edit', 'row', 'sources', 'pdf'].includes(page) && !force) return;
   if (page === 'topic' && topic && rest && openView(rest)) show = 'dashboard';
   const view = !page ? home() : page === 'new' ? formScreen() : !topic ? missing()
-    : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
+    : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'pdf' ? pdfScreen(topic, rest) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
   const changed = screen !== location.hash;
   const sheet = root.querySelector('.sheet');
   if (sheet) Object.assign(picks, { left: sheet.scrollLeft, top: sheet.scrollTop });
