@@ -75,6 +75,11 @@ Every "Not stated" cell has an Add button for a value and its source (link, PDF 
 The person's own rows, values and sources stay in their browser (`local/dashboard-edit.js`) and are
 laid over `dashboard.json`, so a new version of the file keeps them.
 
+**YouTube channels**: a link such as `https://www.youtube.com/@name` in `websites` of `topics.json` is read by
+`local/videos.mjs` into `videos.json`, not as a website. It lists every public video with its description through
+YouTube's official data service: all of them once a day, new ones every run. It needs the repository secret
+`YOUTUBE_API_KEY`, passed on in `update.yml`. The Videos tab (`local/videos.js`) loads `videos.json` when it is opened.
+
 **Share this view** makes a link that holds the filters, the order and changed costs. The person's own rows and
 values are not in it.
 

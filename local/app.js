@@ -26,7 +26,11 @@ function combine(kept, file) {
   if (!kept) return { ...file, known };
   const topics = kept.topics.map((t) => {
     const fresh = file.topics.find((f) => f.id === t.id);
-    return fresh && !t.edited ? { ...fresh, checkedAt: t.checkedAt, status: { ...fresh.status, ...t.status } } : t;
+    if (!fresh || !t.edited) return fresh ? { ...fresh, checkedAt: t.checkedAt, status: { ...fresh.status, ...t.status } } : t;
+    // Channels that were added on GitHub since then also come to an edited topic.
+    const channels = fresh.sites.filter((s) => Channels.channelLink(s));
+    const added = channels.filter((s) => !(t.channels ?? []).includes(s) && !t.sites.some((o) => Channels.channelLink(o) === s));
+    return { ...t, channels, sites: [...t.sites, ...added] };
   });
   topics.push(...file.topics.filter((t) => !(kept.known ?? []).includes(t.id)));
   const have = new Set(kept.articles.map((a) => `${a.topic} ${a.url}`));
@@ -128,7 +132,7 @@ async function check(topic) {
       state.articles.push({ ...item, topic: topic.id });
     }
   };
-  await Promise.all(topic.sites.map(async (site) => {
+  await Promise.all(topic.sites.filter((s) => !Channels.isYouTube(s)).map(async (site) => {
     const { origin } = new URL(site);
     const status = (topic.status[site] ??= {});
     try {
@@ -192,9 +196,11 @@ function home() {
     !state.topics.length && el('p', { class: 'empty' }, 'No topics yet. Create one, then add its websites and keywords.'),
     el('ul', { class: 'rows' }, state.topics.map((t) => {
       const n = matches(t).length;
+      const channels = channelsOf(t).length;
+      const websites = t.sites.length - channels;
       return el('li', {}, el('a', { class: 'row', href: `#/topic/${t.id}` },
         el('strong', { dir: 'auto' }, t.name),
-        el('span', { class: 'meta' }, `${n} ${n === 1 ? 'article' : 'articles'} from ${t.sites.length} ${t.sites.length === 1 ? 'website' : 'websites'}`)));
+        el('span', { class: 'meta' }, [websites && `${count(n, 'article')} from ${count(websites, 'website')}`, channels && count(channels, 'YouTube channel')].filter(Boolean).join(', '))));
     })),
     el('section', { class: 'foot' },
       el('button', { class: 'button quiet', type: 'button', onclick: saveCopy }, 'Save a copy'),
@@ -205,6 +211,7 @@ function home() {
 }
 
 function siteStatus(topic, site) {
+  if (Channels.channelLink(site)) return channelStatus(site);
   const s = topic.status[site] ?? {};
   if (s.live) return el('span', { class: 'meta' }, `Updates live, last read ${moment(s.at)}`);
   if (s.collected) return el('span', { class: 'meta' }, `Updates through GitHub, last collected ${moment(s.at)}`);
@@ -215,6 +222,10 @@ function siteStatus(topic, site) {
 
 function topicScreen(topic) {
   const all = matches(topic);
+  const channels = channelsOf(topic);
+  if (channels.length === topic.sites.length && show !== 'dashboard') show = 'videos';
+  if (!channels.length && show === 'videos') show = 'all';
+  const videos = channels.length > 0 && show === 'videos';
   const keywords = topic.must.length + topic.any.length > 0;
   const headline = all.filter((m) => headlineMatches(rules(topic), m.a.title));
   const shown = show === 'headline' && keywords ? headline : all;
@@ -234,15 +245,17 @@ function topicScreen(topic) {
     el('div', { class: 'refresh' },
       el('span', { role: 'status' }, busy ? 'Checking the websites…' : topic.checkedAt ? `Checked ${moment(topic.checkedAt)}` : 'Not checked yet'),
       el('button', { class: 'link', type: 'button', disabled: busy, onclick: () => check(topic) }, 'Check now')),
-    (hasTable || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, tab('all', keywords ? 'All mentions' : 'All articles', all.length), keywords && tab('headline', 'In the headline', headline.length), hasTable && tab('dashboard', 'Dashboard')),
+    (hasTable || channels.length > 0 || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, tab('all', keywords ? 'All mentions' : 'All articles', all.length), keywords && tab('headline', 'In the headline', headline.length), channels.length > 0 && tab('videos', 'Videos'), hasTable && tab('dashboard', 'Dashboard')),
+    videos && videosView(topic),
     table && el('div', { class: 'dashboard' }, dashboardView(topic, () => render())),
-    !table && !shown.length && !busy && el('p', { class: 'empty' }, all.length ? 'No headline has these keywords. See All mentions.' : 'No articles match. Check the websites below, or loosen the keywords with Edit.'),
-    !table && el('ul', { class: 'rows' }, shown.slice(0, 200).map(({ a }) => el('li', {}, el('a', { class: 'row', href: `#/article/${topic.id}/${encodeURIComponent(a.url)}` },
+    !table && !videos && !shown.length && !busy && el('p', { class: 'empty' }, all.length ? 'No headline has these keywords. See All mentions.' : 'No articles match. Check the websites below, or loosen the keywords with Edit.'),
+    !table && !videos && el('ul', { class: 'rows' }, shown.slice(0, 200).map(({ a }) => el('li', {}, el('a', { class: 'row', href: `#/article/${topic.id}/${encodeURIComponent(a.url)}` },
       el('span', { class: 'meta' }, `${day(a.date)} · ${host(a.url)}`),
       el('strong', { dir: 'auto' }, a.title || a.url),
       a.excerpt && el('span', { class: 'excerpt', dir: 'auto' }, a.excerpt))))),
     el('section', { class: 'sites' }, el('h2', {}, 'Websites'), el('ul', {}, topic.sites.map((s) => el('li', {},
-      el('a', { href: s, target: '_blank', rel: 'noreferrer' }, host(s)), ' ', siteStatus(topic, s))))),
+      el('a', { href: s, target: '_blank', rel: 'noreferrer' }, Channels.channelLink(s) ? channelIn(s)?.name ?? shortLink(s) : host(s)), ' ', siteStatus(topic, s))))),
+    videos && videoTerms(),
   ];
 }
 
@@ -277,7 +290,8 @@ function sitesFrom(input) {
     } catch { /* reported below */ }
     if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw new Error(`"${part}" is not a website address`);
     url.hash = '';
-    urls.add(url.href);
+    if (Channels.isYouTube(url) && !Channels.channelLink(url)) throw new Error(`"${part}" is not the link of a YouTube channel. It looks like https://www.youtube.com/@name`);
+    urls.add(Channels.channelLink(url) ?? url.href);
   }
   if (!urls.size) throw new Error('Add at least one website');
   return [...urls].slice(0, 20);
@@ -316,7 +330,7 @@ function formScreen(topic) {
     el('header', { class: 'top' }, el('h1', {}, topic ? 'Edit topic' : 'New topic')),
     el('form', { class: 'form', onsubmit: submit },
       el('label', {}, 'Topic name', el('input', { name: 'name', dir: 'auto', maxlength: 80, required: true, value: topic?.name ?? '' })),
-      area('sites', 'Websites', 'One address per line. Only sites that allow reading from a local file can update here.', lines(topic?.sites), 4, { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', required: true }),
+      area('sites', 'Websites', 'One address per line. For a YouTube channel, use its link, such as https://www.youtube.com/@name. Its videos are collected on GitHub, so also add the link to topics.json there.', lines(topic?.sites), 4, { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', required: true }),
       area('must', 'Must include all of these', 'Every article shown has each of these keywords. One per line.', lines(topic?.must), 2, { placeholder: 'Example: BYD' }),
       area('any', 'Include at least one of these', 'One of them is enough. Good for other names of the same thing.', lines(topic?.any), 4, { placeholder: 'Example:\nYuan Up\nSeagull' }),
       area('exclude', 'Exclude', 'Articles with any of these are hidden', lines(topic?.exclude), 2),
@@ -345,10 +359,10 @@ function render(force) {
   const [, page, id, rest] = location.hash.match(/^#\/(\w+)(?:\/([^/]+))?(?:\/(.+))?$/) ?? [];
   const topic = state.topics.find((t) => t.id === id);
   // A finished check must not wipe a form that is being filled in.
-  if (screen === location.hash && ['new', 'edit', 'row', 'sources', 'pdf'].includes(page) && !force) return;
+  if (screen === location.hash && ['new', 'edit', 'row', 'sources', 'pdf', 'video'].includes(page) && !force) return;
   if (page === 'topic' && topic && rest && openView(rest)) show = 'dashboard';
   const view = !page ? home() : page === 'new' ? formScreen() : !topic ? missing()
-    : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'pdf' ? pdfScreen(topic, rest) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
+    : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'pdf' ? pdfScreen(topic, rest) : page === 'video' ? videoScreen(topic, rest) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
   const changed = screen !== location.hash;
   const sheet = root.querySelector('.sheet');
   if (sheet) Object.assign(picks, { left: sheet.scrollLeft, top: sheet.scrollTop });

@@ -79,7 +79,7 @@ test('changes to a row that the update job has replaced stay visible', () => {
 
 test('a shared link gives the same filters, order and costs', () => {
   const usual = { shipping: 2700, vat: 14, clearance: 1000 };
-  const picked = { checks: { company: ['BYD', 'Lynk & Co'], lidar: ['Yes'] }, limits: { range: { min: 500, max: null }, total: { max: 30000 } }, sort: { key: 'total', down: false } };
+  const picked = { checks: { company: ['BYD', 'Lynk & Co'], trim: ['Max, 2026 & Pro'], lidar: ['Yes'] }, limits: { range: { min: 500, max: null }, total: { max: 30000 } }, sort: { key: 'total', down: false } };
   const view = readView(viewText(picked, { ...usual, vat: 0, price: 'msrp' }, usual));
   assert.deepEqual(view, { checks: picked.checks, limits: { range: { min: 500, max: null }, total: { min: null, max: 30000 } }, sort: picked.sort, costs: { vat: 0, price: 'msrp' } });
   assert.deepEqual(readView('view=1&__proto__=x&min.range=abc&highest=trim&cost.vat=-5'), { checks: {}, limits: {}, sort: null, costs: {} });

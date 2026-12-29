@@ -78,7 +78,7 @@ function sourceLink(cell, source) {
 
 // ---- filters and order ----
 
-const CHECKS = ['version', 'year', 'company', 'model', 'body', 'powertype', 'chem', 'cellmaker', 'adas', 'level', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'aeb', 'fcw', 'rcw', 'valet', 'parking', 'tpms', 'seats', 'massage'];
+const CHECKS = ['version', 'year', 'company', 'model', 'trim', 'body', 'powertype', 'chem', 'cellmaker', 'adas', 'level', 'tires', 'languages', 'hud', 'fridge', 'lidar', 'sentry', 'fatigue', 'aeb', 'fcw', 'rcw', 'valet', 'parking', 'tpms', 'seats', 'massage'];
 const LIMITS = ['range', 'battery', 'cycles', 'topspeed', 'ground', 'driverscreen', 'centerscreen', 'wireless', 'cameras', 'total', 'trunkfold', 'trunk', 'frunk'];
 const SORTS = ['range', 'total', 'power', 'energy', 'ground', 'cycles'];
 const PAGE = 60; // Rows drawn at a time: hundreds of rows take seconds on a phone.
@@ -271,10 +271,19 @@ function openChoices(key, redraw) {
   const rows = tableRows(dashboardData(), state.edits).filter((r) => passes(r, picks, costs, key));
   const count = new Map(key === 'version' ? VERSIONS.map((v) => [v, 0]) : []);
   for (const row of rows) for (const choice of choicesOf(row, key)) count.set(choice, (count.get(choice) ?? 0) + 1);
+  // Many cars have a trim of the same name, so each trim says whose it is.
+  const cars = new Map();
+  if (key === 'trim') for (const row of rows) cars.set(row.trim, (cars.get(row.trim) ?? new Set()).add(`${row.company} ${row.model}`));
+  const carsOf = (value) => {
+    const all = [...(cars.get(value) ?? [])].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    return all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more cars` : all.join(', ');
+  };
   for (const chosen of picks.checks[key] ?? []) if (!count.has(chosen)) count.set(chosen, 0);
   const rank = (v) => ['EV', 'REEV', 'PHEV', 'HEV', 'EV or hybrid, not stated which', 'Yes', 'Heated and ventilated', 'Heated', 'Ventilated', 'Optional', 'Some trims', 'Differs by trim, not stated which', 'No', 'None', 'Not stated'].indexOf(v);
   const options = [...count].sort(([a], [b]) => (key === 'year' ? b.localeCompare(a) : key === 'version' ? 0 : rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })));
-  const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.whole.has(key) || picks.checks[key]?.includes(value), onchange: apply }), `${value} (${n})`));
+  const boxes = options.map(([value, n]) => el('label', { class: 'check', dir: 'auto' }, el('input', { type: 'checkbox', value, checked: picks.whole.has(key) || picks.checks[key]?.includes(value), onchange: apply }), key === 'trim' ? el('span', {}, `${value} (${n})`, el('small', {}, carsOf(value))) : `${value} (${n})`));
+  // What can be typed to find each box: for a trim also all of its cars.
+  const words = options.map(([value]) => [value, ...(cars.get(value) ?? [])].join(' ').toLowerCase());
   // With every box ticked nothing is left out, so it is not a filter: cars that
   // the update job adds later are shown too.
   function apply() {
@@ -303,9 +312,10 @@ function openChoices(key, redraw) {
   const close = () => dialog.close();
   dialog.append(
     el('h2', {}, labelOf(key)),
-    options.length > 12 ? el('input', { type: 'search', placeholder: 'Find', 'aria-label': `Find in ${labelOf(key)}`, oninput: (e) => {
+    key === 'trim' ? el('p', { class: 'hint' }, 'Several cars can share a trim name. To see one car only, filter by Model too.') : '',
+    options.length > 12 ? el('input', { type: 'search', placeholder: key === 'trim' ? 'Find a trim or a car' : 'Find', 'aria-label': `Find in ${labelOf(key)}`, oninput: (e) => {
       const wanted = e.target.value.trim().toLowerCase();
-      boxes.forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(wanted); });
+      boxes.forEach((b, n) => { b.hidden = !words[n].includes(wanted); });
       showAll();
     } }) : '',
     el('label', { class: 'check all' }, everything, allText),
@@ -407,7 +417,7 @@ function dashboardView(topic, redraw) {
     el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/edit/${topic.id}` }, 'Fill from a PDF'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
       el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),
-    el('div', { class: 'quick' }, ['company', 'model', 'body', 'powertype', 'languages', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
+    el('div', { class: 'quick' }, ['company', 'model', 'trim', 'body', 'powertype', 'languages', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
     active.length > 0 && el('div', { class: 'quick' }, active.map(([text, clear]) => el('button', { type: 'button', class: 'chip', 'aria-label': `Remove: ${text}`, onclick: () => { clear(); redraw(); } }, text, ' ✕')),
       el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {} }); redraw(); } }, 'Clear all')),
     el('p', { class: 'meta', role: 'status' }, `${rows.length} of ${table.length} rows match, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),

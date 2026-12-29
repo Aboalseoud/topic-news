@@ -4,11 +4,13 @@
 import fs from 'node:fs';
 import { closeDb, query } from '../lib/db.js';
 import { saveTopic } from '../lib/topics.js';
-import { headlineMatches, matchArticle } from '../lib/match.js';
+import { headlineMatches, matchArticle, parseTerms } from '../lib/match.js';
+import { isYouTube } from '../lib/channels.js';
 import { blocksText } from '../lib/blocks.js';
 import { refreshTopic } from '../lib/refresh.js';
 import { writeHtml } from './build.mjs';
 import { readCars } from './cars.mjs';
+import { readVideos } from './videos.mjs';
 
 const file = process.argv[2];
 const wanted = JSON.parse(fs.readFileSync(new URL('../topics.json', import.meta.url), 'utf8'));
@@ -24,7 +26,13 @@ const host = (url) => new URL(url).hostname.replace(/^www\./, '');
 let failed = 0;
 for (const t of wanted) {
   const lines = (v) => (v ?? []).join('\n');
-  const id = await saveTopic(null, { name: t.name, sites: lines(t.websites), must: lines(t.must_include), any: lines(t.include_any), exclude: lines(t.exclude), sort: t.order });
+  const websites = t.websites.filter((url) => !isYouTube(url));
+  if (!websites.length) {
+    // Only YouTube channels: there are no articles to read.
+    await query('INSERT INTO topics (name, any_terms, must_terms, exclude_terms, sort) VALUES ($1,$2,$3,$4,$5)', [t.name, parseTerms(lines(t.include_any)), parseTerms(lines(t.must_include)), parseTerms(lines(t.exclude)), t.order === 'oldest' ? 'oldest' : 'newest']);
+    continue;
+  }
+  const id = await saveTopic(null, { name: t.name, sites: lines(websites), must: lines(t.must_include), any: lines(t.include_any), exclude: lines(t.exclude), sort: t.order });
   const [topic] = await query('SELECT * FROM topics WHERE id = $1', [id]);
   const sites = await query('SELECT * FROM sites WHERE topic_id = $1', [id]);
   const before = old.topics.find((o) => o.name === topic.name);
@@ -49,7 +57,9 @@ for (const t of wanted) {
     }
   }
 }
-await readCars(wanted.flatMap((t) => t.websites));
+await readCars(wanted.flatMap((t) => t.websites).filter((url) => !isYouTube(url)));
 await writeHtml(file, process.argv[3]);
+// Trouble here must not stop the news.
+await readVideos(wanted, 'videos.json').catch((err) => console.log(`::warning::Videos | ${err.message}`));
 await closeDb();
 if (failed) console.log(`::warning::${failed} website(s) could not be read. Their earlier articles were kept.`);

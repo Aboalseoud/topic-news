@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { closeDb, query } from '../lib/db.js';
+import { channelLink } from '../lib/channels.js';
 import { withOfficial } from '../lib/official.js';
 import { specTable } from '../lib/specs.js';
 import { ratedCycles } from './cycles.mjs';
@@ -74,6 +75,8 @@ const articles = await query(`
     SELECT *, row_number() OVER (PARTITION BY topic_id, matched IS NULL ORDER BY published_at DESC NULLS LAST) AS n FROM articles WHERE title <> ''
   ) a WHERE matched IS NOT NULL OR n <= 200 ORDER BY published_at DESC NULLS LAST`);
 
+// The YouTube channels of each topic. They are read by videos.mjs, not as websites.
+const channels = new Map(JSON.parse(read('../topics.json')).map((t) => [t.name, [...new Set(t.websites.map(channelLink).filter(Boolean))]]));
 const dashboard = JSON.parse(read('../dashboard.json'));
 const data = {
   id: 'main',
@@ -83,7 +86,7 @@ const data = {
   topics: topics.map((t) => ({
     id: topicId(t.name), name: t.name, must: t.must_terms, any: t.any_terms, exclude: t.exclude_terms, sort: t.sort,
     checkedAt: null,
-    sites: sites.filter((s) => s.topic_id === t.id).map((s) => s.url),
+    sites: [...sites.filter((s) => s.topic_id === t.id).map((s) => s.url), ...(channels.get(t.name) ?? [])],
     status: Object.fromEntries(sites.filter((s) => s.topic_id === t.id).map((s) => [s.url, { at: s.checked_at ? s.checked_at.getTime() : null }])),
   })),
   articles: articles.map((a) => ({ topic: topicId(topics.find((t) => t.id === a.topic_id).name), url: a.url, title: a.title, excerpt: a.excerpt, date: a.published_at?.toISOString() ?? null, blocks: a.blocks ?? [] })),
@@ -118,12 +121,14 @@ css += `
 .limits { display: flex; gap: .3rem; margin-top: .4rem; }
 .limits input { width: 5.2rem; padding: .3rem .4rem; }
 .choices { width: min(24rem, calc(100vw - 2rem)); max-height: 85vh; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--ink); }
+.choices[open]:has(> .checklist) { display: flex; flex-direction: column; }
 .choices::backdrop { background: rgb(0 0 0 / .45); }
 .choices h2 { margin: 0 0 .5rem; }
 .check.all { border-bottom: 1px solid var(--line); font-weight: 600; }
-.checklist { max-height: 50vh; overflow: auto; margin: .5rem 0; }
+.checklist { min-height: 8rem; max-height: 50vh; overflow: auto; margin: .5rem 0; }
 .check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
 .check[hidden] { display: none; }
+.check small { display: block; color: var(--soft); }
 .check input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--accent); }
 .sheet .small { display: block; min-height: 1.75rem; font-size: .85rem; }
 .sheet .num .small { margin-inline-start: auto; }
@@ -161,10 +166,20 @@ css += `
 .found .pair { display: grid; grid-template-columns: 1fr 6rem; gap: .5rem; }
 .found .hint { overflow-wrap: anywhere; font-weight: 400; }
 @media (max-width: 40rem) { .found li { grid-template-columns: 1fr; } }
+.video { grid-template-columns: 12rem 1fr; gap: 1rem; align-items: start; }
+.video .about { display: grid; gap: .25rem; min-width: 0; }
+.still { position: relative; }
+.still img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .4rem; background: var(--line); }
+.still .time { position: absolute; inset-inline-end: .35rem; bottom: .35rem; padding: 0 .35rem; border-radius: .25rem; background: #000c; color: #fff; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.video .excerpt { -webkit-line-clamp: 3; }
+.description { white-space: pre-line; overflow-wrap: anywhere; }
+.player { aspect-ratio: 16 / 9; margin: 1rem 0; }
+.player iframe { width: 100%; height: 100%; border: 0; border-radius: .5rem; background: #000; }
+@media (max-width: 40rem) { .video { grid-template-columns: 1fr; gap: .5rem; } }
 .plain { padding-inline-start: 1.1rem; }
 .plain li { margin: .5rem 0; }
 `;
-const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${module('../lib/official.js', 'Official', ['officialCells', 'powertrain', 'trimInLatin'])}\n${module('../lib/pdfspecs.js', 'PdfSpecs', ['pdfSpecs', 'pageCells', 'unknownGlyphs', 'drawnMarks'])}\n${read('dashboard-edit.js')}\n${read('pdf.js')}\n${read('app.js')}\n})();`;
+const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${module('../lib/official.js', 'Official', ['officialCells', 'powertrain', 'trimInLatin'])}\n${module('../lib/pdfspecs.js', 'PdfSpecs', ['pdfSpecs', 'pageCells', 'unknownGlyphs', 'drawnMarks'])}\n${module('../lib/channels.js', 'Channels', ['isYouTube', 'channelLink', 'duration'])}\n${read('dashboard-edit.js')}\n${read('pdf.js')}\n${read('app.js').replace('// ---- screens ----', () => `${read('videos.js')}\n// ---- screens ----`)}\n})();`;
 if (/<\/script/i.test(script)) throw new Error('The script must not contain a closing script tag');
 
 const html = `<!DOCTYPE html>
@@ -172,7 +187,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; connect-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${PDF_READER}; worker-src blob: ${PDF_READER}; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; connect-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${PDF_READER}; worker-src blob: ${PDF_READER}; frame-src https://www.youtube.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Topic News</title>
 <style>${css}</style>
