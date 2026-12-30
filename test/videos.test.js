@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { channelLink, duration } from '../lib/channels.js';
-import { readChannel, seconds } from '../local/videos.mjs';
+import { readChannel, seconds } from '../lib/youtube.js';
 
 const LINK = 'https://www.youtube.com/@evtalk';
 const HOUR = 3600e3;

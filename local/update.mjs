@@ -10,10 +10,22 @@ import { blocksText } from '../lib/blocks.js';
 import { refreshTopic } from '../lib/refresh.js';
 import { writeHtml } from './build.mjs';
 import { readCars } from './cars.mjs';
+import { addLinks, loadLinks, readPages, saveLinks } from './links.mjs';
 import { readVideos } from './videos.mjs';
 
 const file = process.argv[2];
 const wanted = JSON.parse(fs.readFileSync(new URL('../topics.json', import.meta.url), 'utf8'));
+const readJson = (name) => JSON.parse(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'));
+// The links that "Check now" sent come on top of topics.json and channels.json.
+const LINKS = new URL('../links.json', import.meta.url);
+let links = loadLinks(LINKS);
+try {
+  links = addLinks(links, process.env.LINKS);
+  saveLinks(LINKS, links);
+} catch (err) {
+  console.log(`::warning::The links that were sent could not be used: ${err.message}`);
+}
+for (const t of wanted) t.websites = [...new Set([...t.websites, ...(links.news[t.name] ?? [])])];
 const old = fs.existsSync(file)
   ? JSON.parse(fs.readFileSync(file, 'utf8').match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1])
   : { topics: [], articles: [] };
@@ -57,9 +69,18 @@ for (const t of wanted) {
     }
   }
 }
-await readCars(wanted.flatMap((t) => t.websites).filter((url) => !isYouTube(url)));
+await readCars(wanted.flatMap((t) => t.websites).filter((url) => !isYouTube(url)), async (origin) => (await query('SELECT url, title, text, published_at FROM articles WHERE url LIKE $1 AND published_at IS NOT NULL', [`${origin}/%`])).map((a) => ({ url: a.url, title: a.title, date: new Date(a.published_at).toISOString(), ...(a.text && { text: () => a.text }) })));
+// Trouble with an added page or channel must not stop the news.
+try {
+  const official = readJson('official.json');
+  const cars = readJson('cars.json');
+  await readPages(links, { companies: readJson('websites.json'), rows: official.rows, sources: new Set(Object.values(official.sources).map((s) => s.url)) }, cars.articles);
+  saveLinks(LINKS, links);
+  fs.writeFileSync(new URL('../cars.json', import.meta.url), `${JSON.stringify(cars)}\n`);
+} catch (err) {
+  console.log(`::warning::Links | ${err.message}`);
+}
 await writeHtml(file, process.argv[3]);
-// Trouble here must not stop the news.
-await readVideos(wanted, 'videos.json').catch((err) => console.log(`::warning::Videos | ${err.message}`));
+await readVideos([...readJson('channels.json'), ...links.channels, ...wanted.flatMap((t) => t.websites)], 'videos.json').catch((err) => console.log(`::warning::Videos | ${err.message}`));
 await closeDb();
 if (failed) console.log(`::warning::${failed} website(s) could not be read. Their earlier articles were kept.`);

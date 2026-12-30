@@ -8,6 +8,7 @@ import { channelLink } from '../lib/channels.js';
 import { withOfficial } from '../lib/official.js';
 import { specTable } from '../lib/specs.js';
 import { ratedCycles } from './cycles.mjs';
+import { linkRows, loadLinks } from './links.mjs';
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const plain = (file) => read(file).replace(/^export /gm, '');
@@ -46,10 +47,20 @@ export function automaticRows(dashboard) {
   addFacts(all, facts);
   for (const row of all) row.cycles ??= ratedCycles(`${row.chem?.q ?? ''} ${row.cellmaker?.q ?? ''}`, row.powertype?.v);
   for (const row of all) for (const key of ['from', 'yuan', 'rate']) delete row[key];
+  // The links that people added on the page.
+  const links = loadLinks(new URL('../links.json', import.meta.url));
+  const added = linkRows(links, [...dashboard.rows, ...all]);
+  all.push(...added.rows);
   const used = new Set(all.flatMap((r) => Object.values(r).flatMap((c) => [c?.s, c?.also?.s])));
   // The carmakers' main websites, offered as a source even before a value uses them.
   const websites = Object.fromEntries(JSON.parse(read('../websites.json')).map(({ company, url }) => [`w${topicId(company)}`, { url, name: `${company} official website`, official: company, website: true }]));
-  return { updated: checked, official: Object.values(official.sources).reduce((last, x) => (x.official && x.date > last ? x.date : last), official.checked), rows: all, sources: Object.fromEntries(Object.entries(websites).concat(Object.entries({ ...sources, ...facts.sources, ...official.sources }).filter(([id]) => used.has(id)))) };
+  const topics = JSON.parse(read('../topics.json'));
+  const jobHas = {
+    links: Object.fromEntries(Object.entries(links.pages).filter(([, p]) => p.at).map(([url, { at, rows: found = [], error, article }]) => [url, { at, cars: found.length, ...(error && { error }), ...(article && { article }) }])),
+    news: [...new Set([...(topics.find((t) => t.name === dashboard.topic)?.websites ?? []).filter((url) => !channelLink(url)), ...(links.news[dashboard.topic] ?? [])])],
+    channels: [...new Set([...JSON.parse(read('../channels.json')), ...topics.flatMap((t) => t.websites), ...links.channels].map(channelLink).filter(Boolean))],
+  };
+  return { updated: checked, ...jobHas, official: Object.values(official.sources).reduce((last, x) => (x.official && x.date > last ? x.date : last), official.checked), rows: all, sources: Object.fromEntries(Object.entries(websites).concat(Object.entries({ ...sources, ...facts.sources, ...official.sources, ...added.sources }).filter(([id]) => used.has(id)))) };
 }
 // facts.json: what was looked up by hand for a whole model, such as its body
 // type. It fills gaps, and only replaces a value that it marks with "fix".
@@ -176,11 +187,13 @@ css += `
 .player { aspect-ratio: 16 / 9; margin: 1rem 0; }
 .player iframe { width: 100%; height: 100%; border: 0; border-radius: .5rem; background: #000; }
 @media (max-width: 40rem) { .video { grid-template-columns: 1fr; gap: .5rem; } }
+.sheet .end td { color: var(--soft); }
 .plain { padding-inline-start: 1.1rem; }
 .plain li { margin: .5rem 0; }
 `;
-const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${module('../lib/official.js', 'Official', ['officialCells', 'powertrain', 'trimInLatin'])}\n${module('../lib/pdfspecs.js', 'PdfSpecs', ['pdfSpecs', 'pageCells', 'unknownGlyphs', 'drawnMarks'])}\n${module('../lib/channels.js', 'Channels', ['isYouTube', 'channelLink', 'duration'])}\n${read('dashboard-edit.js')}\n${read('pdf.js')}\n${read('app.js').replace('// ---- screens ----', () => `${read('videos.js')}\n// ---- screens ----`)}\n})();`;
+const script = `(() => {\n'use strict';\n${plain('../lib/match.js')}\n${plain('../lib/blocks.js')}\n${read('dashboard.js')}\n${module('../lib/official.js', 'Official', ['officialCells', 'powertrain', 'trimInLatin'])}\n${module('../lib/specs.js', 'Specs', ['isLaunch', 'readSpecs', 'specTable'])}\n${module('../lib/pdfspecs.js', 'PdfSpecs', ['pdfSpecs', 'pageCells', 'unknownGlyphs', 'drawnMarks', 'carIn'])}\n${module('../lib/channels.js', 'Channels', ['isYouTube', 'channelLink', 'duration'])}\n${module('../lib/youtube.js', 'YouTube', ['KEEP', 'readChannel'])}\n${read('dashboard-edit.js')}\n${read('pdf.js')}\n${read('app.js').replace('// ---- screens ----', () => `${read('videos.js')}\n${read('added.js')}\n// ---- screens ----`)}\n})();`;
 if (/<\/script/i.test(script)) throw new Error('The script must not contain a closing script tag');
+new Function(script); // Only reads it: a mistake in the code stops here, and the old page stays.
 
 const html = `<!DOCTYPE html>
 <html lang="en">

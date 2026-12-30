@@ -75,10 +75,18 @@ Every "Not stated" cell has an Add button for a value and its source (link, PDF 
 The person's own rows, values and sources stay in their browser (`local/dashboard-edit.js`) and are
 laid over `dashboard.json`, so a new version of the file keeps them.
 
-**YouTube channels**: a link such as `https://www.youtube.com/@name` in `websites` of `topics.json` is read by
-`local/videos.mjs` into `videos.json`, not as a website. It lists every public video with its description through
+**YouTube channels**: `channels.json` lists the channels of topics that people made in their own browser, such as
+`https://www.youtube.com/@name`. A channel can also be in `websites` of `topics.json`. Both are read by `local/videos.mjs` into `videos.json`, not as a website. It lists every public video with its description through
 YouTube's official data service: all of them once a day, new ones every run. It needs the repository secret
-`YOUTUBE_API_KEY`, passed on in `update.yml`. The Videos tab (`local/videos.js`) loads `videos.json` when it is opened.
+`YOUTUBE_API_KEY`, passed on in `update.yml`. A channel in neither list is read by the page itself with the person's own
+key, which stays in their browser (`lib/youtube.js` is shared by both). The Videos tab (`local/videos.js`) loads `videos.json` when it is opened.
+
+**Added links** (`local/added.js`, `local/links.mjs`): the page itself searches the news websites of the dashboard's topic
+that allow it (WordPress) for launch articles, at every visit and "Check now". All other links go to the job: "Check now"
+starts `update.yml` with the input `links`, using the owner's fine-grained GitHub key (this repository only, permission
+Actions: read and write), which stays in their browser. The job keeps the links in `links.json`, opens carmakers' pages
+in Chrome and reads their tables by the rules for PDFs, but only values that stand in the column of a trim. A page that is
+unclear gives a message instead of rows. They are read again every week. Never put `links.json` in a zip.
 
 **Share this view** makes a link that holds the filters, the order and changed costs. The person's own rows and
 values are not in it.

@@ -29,20 +29,22 @@ function openSource(link, shown, calc) {
 
 // ---- PDF files ----
 
-function pdfStore(mode, work) {
+// A place in the browser for what is too big for localStorage.
+const storeIn = (name, store) => (mode, work) => {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('topic-news', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('pdfs');
+    const open = indexedDB.open(name, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(store);
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result;
-      const tx = db.transaction('pdfs', mode);
-      const request = work(tx.objectStore('pdfs'));
+      const tx = db.transaction(store, mode);
+      const request = work(tx.objectStore(store));
       tx.oncomplete = () => { db.close(); resolve(request.result); };
       tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
     };
   });
-}
+};
+const pdfStore = storeIn('topic-news', 'pdfs');
 
 async function keepPdf(id, blob) {
   await pdfStore('readwrite', (s) => s.put(blob, id));
@@ -134,7 +136,7 @@ function sourceAdder(done) {
     button.disabled = false;
   };
   const node = el('div', { class: 'adder' },
-    el('label', {}, 'Links', el('span', { class: 'hint' }, 'One per line. A link to a PDF works too.'), links),
+    el('label', {}, 'Links', el('span', { class: 'hint' }, 'One per line.'), links),
     el('label', {}, 'Or a PDF from this device', file),
     el('label', {}, 'Source name (optional)', el('span', { class: 'hint' }, 'Enough by itself when there is no link or PDF, such as a showroom visit.'), name),
     el('label', {}, 'Source date (optional)', date),
@@ -155,15 +157,21 @@ function sourcesScreen(topic) {
   for (const row of tableRows(dashboardData(), { ...e, removed: [] })) {
     for (const key of EDITABLE) for (const link of row[key]?.links ?? []) uses[link.id] = (uses[link.id] ?? 0) + 1;
   }
-  const count = (id) => (uses[id] ? `${uses[id]} ${uses[id] === 1 ? 'value' : 'values'}` : 'no values yet');
+  // A link of the person, and the same link as the update job read it, are one source here.
+  const twins = (id, s) => (e.sources[id] && s.url ? Object.entries(allSources()).filter(([o, x]) => o !== id && x.url === s.url).map(([o]) => o) : []);
+  const valuesOf = (id, s) => {
+    const n = [id, ...twins(id, s)].reduce((sum, i) => sum + (uses[i] ?? 0), 0);
+    return n ? count(n, 'value') : 'no values yet';
+  };
   const change = (work) => () => { work(); save(); render(true); };
   const item = (id, s, ...buttons) => el('li', {},
-    el('div', {}, openSource({ id, source: s }, s.title || s.name), el('span', { class: 'meta' }, [s.title && s.name, s.url && host(s.url) !== s.name && !s.title && host(s.url), s.pdf && (pdfUrls.has(id) ? 'PDF on this device' : 'PDF, not on this device'), s.date && day(s.date), (uses[id] || !s.website) && count(id), e.sources[id] && 'yours'].filter(Boolean).join(' · '))),
+    el('div', {}, openSource({ id, source: s }, s.title || s.name), el('span', { class: 'meta' }, [s.title && s.name, s.url && host(s.url) !== s.name && !s.title && host(s.url), s.pdf && (pdfUrls.has(id) ? 'PDF on this device' : 'PDF, not on this device'), s.date && day(s.date), (uses[id] || !s.website) && valuesOf(id, s), e.sources[id] && 'yours'].filter(Boolean).join(' · ')), e.sources[id] && !e.removed.includes(id) && linkResult(s)),
     el('div', {}, buttons));
-  const all = Object.entries(allSources()).sort(([a], [b]) => Boolean(e.sources[b]) - Boolean(e.sources[a]));
+  const doubles = new Set(Object.entries(e.sources).flatMap(([id, s]) => twins(id, s)));
+  const all = Object.entries(allSources()).filter(([id]) => !doubles.has(id)).sort(([a], [b]) => Boolean(e.sources[b]) - Boolean(e.sources[a]));
   const removed = all.filter(([id]) => e.removed.includes(id));
   const websites = all.filter(([id, s]) => s.website && !e.removed.includes(id)).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'en'));
-  const remover = ([id, s]) => item(id, s, el('button', { class: 'link', type: 'button', 'aria-label': `Remove ${s.title || s.name}`, onclick: change(() => e.removed.push(id)) }, 'Remove'));
+  const remover = ([id, s]) => item(id, s, el('button', { class: 'link', type: 'button', 'aria-label': `Remove ${s.title || s.name}`, onclick: change(() => e.removed.push(id, ...twins(id, s))) }, 'Remove'));
   const forget = (id) => {
     delete e.sources[id];
     e.removed = e.removed.filter((r) => r !== id);
@@ -177,8 +185,10 @@ function sourcesScreen(topic) {
     back(`#/topic/${topic.id}`, 'Dashboard'),
     el('header', { class: 'top' }, el('h1', {}, 'Dashboard sources')),
     el('h2', {}, 'Add a source'),
-    el('p', { class: 'hint' }, 'The page can\'t read numbers out of a link or PDF. After adding it, press Add in a "Not stated" cell or Edit in a row, type the value and choose this source.'),
+    el('p', { class: 'hint' }, 'Add the page of a carmaker with the specifications of a car, or a launch article. Then press Check now: the update job tries to read its table, and new rows appear in about 3 to 5 minutes. Rows and values you typed always stay. For your own PDF, use Fill from a PDF.'),
     sourceAdder(() => render(true)),
+    el('div', { class: 'actions' }, el('button', { class: 'button quiet', type: 'button', disabled: !githubKey || job.running, onclick: () => check(topic, true) }, 'Check now'), jobLine()),
+    githubForm(),
     el('h2', {}, `Carmakers' official websites in China (${websites.length})`),
     el('p', { class: 'hint' }, 'The main website of each carmaker, to look up or check a car. A link listed here has not necessarily been read for the table: the values that come from a carmaker\'s site name its specification table below.'),
     el('ul', { class: 'rows sourcelist' }, websites.map(remover)),
@@ -187,7 +197,7 @@ function sourcesScreen(topic) {
     el('ul', { class: 'rows sourcelist' }, all.filter(([id, s]) => !s.website && !e.removed.includes(id)).map(remover)),
     removed.length > 0 && el('h2', {}, `Removed (${removed.length})`),
     removed.length > 0 && el('ul', { class: 'rows sourcelist' }, removed.map(([id, s]) => item(id, s,
-      el('button', { class: 'link', type: 'button', 'aria-label': `Put back ${s.title || s.name}`, onclick: change(() => { e.removed = e.removed.filter((r) => r !== id); }) }, 'Put back'),
+      el('button', { class: 'link', type: 'button', 'aria-label': `Put back ${s.title || s.name}`, onclick: change(() => { const back = [id, ...twins(id, s)]; e.removed = e.removed.filter((r) => !back.includes(r)); }) }, 'Put back'),
       e.sources[id] && ' ', e.sources[id] && el('button', { class: 'link', type: 'button', onclick: change(() => forget(id)) }, 'Delete')))),
     el('h2', {}, 'Backup'),
     el('p', { class: 'hint' }, 'Your sources, rows, values, costs and PDFs are kept only in this browser. Save them to a file to keep them safe or to move them to another device.'),

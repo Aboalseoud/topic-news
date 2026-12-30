@@ -54,29 +54,11 @@ async function readPdf(id, changed) {
     if (!blob) throw new Error('This PDF is not on this device. Add it here again.');
     const lib = await loadPdfReader();
     const { pages, left } = await readPdfPages(lib, new Uint8Array(await blob.arrayBuffer()), (page, count) => { Object.assign(reading, { page, count }); changed(); });
-    reading.result = { ...PdfSpecs.pdfSpecs(pages, Official), left, car: carIn(pages, edits().sources[id].name) };
+    reading.result = { ...PdfSpecs.pdfSpecs(pages, Official), left, car: PdfSpecs.carIn(pages, edits().sources[id].name, dashboardData().rows) };
   } catch (err) {
     reading.error = err.message;
   }
   changed();
-}
-
-// The car that the brochure is about, as far as its words and its file name
-// say it. Only fills the form: the person can change it.
-function carIn(pages, file) {
-  const rows = dashboardData().rows;
-  const words = `${file.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ')}\n${pages.slice(0, 3).flatMap((p) => p.cells.map((c) => c.s)).join('\n')}`;
-  const known = (name) => name.replace(/[^\w ]/g, '\\$&');
-  // The company named most, written as companies write it: not "smart key".
-  const times = (name) => words.match(new RegExp(`(?<![\\w-])(?:${known(name)}|${known(name.toUpperCase())})(?![\\w-])${name === 'Smart' ? '(?= #\\d)' : ''}`, 'g'))?.length ?? 0;
-  const company = [...new Set(rows.map((r) => r.company))].map((name) => ({ name, n: times(name) })).filter((c) => c.n).sort((x, y) => y.n - x.n || y.name.length - x.name.length)[0]?.name ?? '';
-  // "BYD ATTO 2 DM-i Specification": the words after the company, the ones used most.
-  const after = new Map();
-  if (company) {
-    for (const [, name] of words.matchAll(new RegExp(`(?<![\\w-])${known(company)}[ \\t]+((?:(?!spec|brochure|leaflet|price|auto|south|europe|blade|battery|digital|app|store|key|uk\\b)#?[A-Za-z0-9-]+[ \\t]?){1,4})`, 'gi'))) after.set(name.trim(), (after.get(name.trim()) ?? 0) + 1);
-  }
-  const model = [...after].filter(([name]) => /\d|^[A-Z]/.test(name)).sort((x, y) => y[1] - x[1] || y[0].length - x[0].length)[0]?.[0] ?? '';
-  return { company, model, year: /\b(20[23]\d)\b/.exec(file)?.[1] ?? '' };
 }
 
 const count = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;

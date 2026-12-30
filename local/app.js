@@ -36,7 +36,7 @@ function combine(kept, file) {
   const have = new Set(kept.articles.map((a) => `${a.topic} ${a.url}`));
   const ids = new Set(topics.map((t) => t.id));
   const added = file.articles.filter((a) => ids.has(a.topic) && !have.has(`${a.topic} ${a.url}`));
-  return { ...file, costs: kept.costs ?? file.costs, edits: kept.edits ?? file.edits, rate: kept.rate ?? file.rate, known, topics, articles: [...kept.articles, ...added] };
+  return { ...file, costs: kept.costs ?? file.costs, edits: kept.edits ?? file.edits, rate: kept.rate ?? file.rate, sent: kept.sent, known, topics, articles: [...kept.articles, ...added] };
 }
 
 function save() {
@@ -118,10 +118,18 @@ async function collected() {
 }
 
 const checking = new Set();
+const opened = new Set(); // Topics checked since the page was loaded.
 
-async function check(topic) {
+async function check(topic, byHand) {
   if (checking.has(topic.id)) return;
   checking.add(topic.id);
+  opened.add(topic.id);
+  if (byHand && (topic === dashboardTopic() || linksToSend().channels.some((c) => topic.sites.includes(c)))) startJob();
+  if (channelsOf(topic).length) {
+    // Then the videos are read again too.
+    collectedVideos.at = 0;
+    for (const d of direct.values()) d.at = 0;
+  }
   render();
   let shared;
   const known = new Map(state.articles.filter((a) => a.topic === topic.id).map((a) => [a.url, a]));
@@ -141,6 +149,8 @@ async function check(topic) {
       add(items);
       status.live = true;
       status.at = Date.now();
+      // Their launch articles go into the table. Trouble there must not stop the news.
+      if (topic === dashboardTopic()) await readLaunches(site).catch(() => {});
     } catch {
       status.live = false;
       status.collected = false;
@@ -174,7 +184,7 @@ async function check(topic) {
 
 function saveCopy() {
   const doc = new DOMParser().parseFromString(SHELL, 'text/html');
-  const data = { ...state, rate: undefined, id: `${Date.now()}`, articles: state.articles.map(({ text, ...a }) => a) };
+  const data = { ...state, rate: undefined, sent: undefined, id: `${Date.now()}`, articles: state.articles.map(({ text, ...a }) => a) };
   doc.getElementById('data').textContent = JSON.stringify(data).replace(/</g, '\\u003c');
   const url = URL.createObjectURL(new Blob([`<!DOCTYPE html>\n${doc.documentElement.outerHTML}`], { type: 'text/html' }));
   const link = el('a', { href: url, download: `topic-news-${new Date().toISOString().slice(0, 10)}.html` });
@@ -214,7 +224,7 @@ function siteStatus(topic, site) {
   if (Channels.channelLink(site)) return channelStatus(site);
   const s = topic.status[site] ?? {};
   if (s.live) return el('span', { class: 'meta' }, `Updates live, last read ${moment(s.at)}`);
-  if (s.collected) return el('span', { class: 'meta' }, `Updates through GitHub, last collected ${moment(s.at)}`);
+  if (s.collected) return el('span', { class: 'meta' }, `Updates every few hours, last read ${moment(s.at)}`);
   if (s.at) return el('span', { class: 'meta' }, `${s.live === false ? 'Could not be read from here. ' : ''}Showing articles saved ${moment(s.at)}`);
   if (s.live === false) return el('span', { class: 'error' }, 'Could not be read. The site may not allow it from a local file, or you are offline.');
   return el('span', { class: 'meta' }, 'Not read yet');
@@ -223,7 +233,8 @@ function siteStatus(topic, site) {
 function topicScreen(topic) {
   const all = matches(topic);
   const channels = channelsOf(topic);
-  if (channels.length === topic.sites.length && show !== 'dashboard') show = 'videos';
+  const websites = topic.sites.length - channels.length;
+  if (!websites && show !== 'dashboard') show = 'videos';
   if (!channels.length && show === 'videos') show = 'all';
   const videos = channels.length > 0 && show === 'videos';
   const keywords = topic.must.length + topic.any.length > 0;
@@ -241,11 +252,12 @@ function topicScreen(topic) {
   return [
     back('#/', 'Topics'),
     el('header', { class: 'top' }, el('h1', { dir: 'auto' }, topic.name), el('a', { class: 'button quiet', href: `#/edit/${topic.id}` }, 'Edit')),
-    el('p', { class: 'meta', dir: 'auto' }, `${filter ? `Filter: ${filter}` : 'No keywords, so every article is shown'}. ${topic.sort === 'oldest' ? 'Oldest' : 'Newest'} first.`),
+    el('p', { class: 'meta', dir: 'auto' }, !websites ? 'All videos, newest first.' : `${filter ? `Filter: ${filter}` : 'No keywords, so every article is shown'}. ${topic.sort === 'oldest' ? 'Oldest' : 'Newest'} first.`),
     el('div', { class: 'refresh' },
       el('span', { role: 'status' }, busy ? 'Checking the websites…' : topic.checkedAt ? `Checked ${moment(topic.checkedAt)}` : 'Not checked yet'),
-      el('button', { class: 'link', type: 'button', disabled: busy, onclick: () => check(topic) }, 'Check now')),
-    (hasTable || channels.length > 0 || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, tab('all', keywords ? 'All mentions' : 'All articles', all.length), keywords && tab('headline', 'In the headline', headline.length), channels.length > 0 && tab('videos', 'Videos'), hasTable && tab('dashboard', 'Dashboard')),
+      el('button', { class: 'link', type: 'button', disabled: busy, onclick: () => check(topic, true) }, 'Check now')),
+    jobLine(), waitingNote(topic),
+    (hasTable || channels.length > 0 || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, websites > 0 && tab('all', keywords ? 'All mentions' : 'All articles', all.length), websites > 0 && keywords && tab('headline', 'In the headline', headline.length), channels.length > 0 && tab('videos', 'Videos'), hasTable && tab('dashboard', 'Dashboard')),
     videos && videosView(topic),
     table && el('div', { class: 'dashboard' }, dashboardView(topic, () => render())),
     !table && !videos && !shown.length && !busy && el('p', { class: 'empty' }, all.length ? 'No headline has these keywords. See All mentions.' : 'No articles match. Check the websites below, or loosen the keywords with Edit.'),
@@ -330,7 +342,7 @@ function formScreen(topic) {
     el('header', { class: 'top' }, el('h1', {}, topic ? 'Edit topic' : 'New topic')),
     el('form', { class: 'form', onsubmit: submit },
       el('label', {}, 'Topic name', el('input', { name: 'name', dir: 'auto', maxlength: 80, required: true, value: topic?.name ?? '' })),
-      area('sites', 'Websites', 'One address per line. For a YouTube channel, use its link, such as https://www.youtube.com/@name. Its videos are collected on GitHub, so also add the link to topics.json there.', lines(topic?.sites), 4, { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', required: true }),
+      area('sites', 'Websites', 'One address per line. For a YouTube channel, use its link, such as https://www.youtube.com/@name.', lines(topic?.sites), 4, { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', required: true }),
       area('must', 'Must include all of these', 'Every article shown has each of these keywords. One per line.', lines(topic?.must), 2, { placeholder: 'Example: BYD' }),
       area('any', 'Include at least one of these', 'One of them is enough. Good for other names of the same thing.', lines(topic?.any), 4, { placeholder: 'Example:\nYuan Up\nSeagull' }),
       area('exclude', 'Exclude', 'Articles with any of these are hidden', lines(topic?.exclude), 2),
@@ -360,12 +372,12 @@ function render(force) {
   const topic = state.topics.find((t) => t.id === id);
   // A finished check must not wipe a form that is being filled in.
   if (screen === location.hash && ['new', 'edit', 'row', 'sources', 'pdf', 'video'].includes(page) && !force) return;
+  const sheet = root.querySelector('.sheet');
+  if (sheet) Object.assign(picks, { left: sheet.scrollLeft, top: sheet.scrollTop });
   if (page === 'topic' && topic && rest && openView(rest)) show = 'dashboard';
   const view = !page ? home() : page === 'new' ? formScreen() : !topic ? missing()
     : page === 'topic' ? topicScreen(topic) : page === 'edit' ? formScreen(topic) : page === 'row' ? rowScreen(topic, decodeURIComponent(rest ?? 'new')) : page === 'sources' ? sourcesScreen(topic) : page === 'pdf' ? pdfScreen(topic, rest) : page === 'video' ? videoScreen(topic, rest) : page === 'article' ? articleScreen(topic, decodeURIComponent(rest ?? '')) : missing();
   const changed = screen !== location.hash;
-  const sheet = root.querySelector('.sheet');
-  if (sheet) Object.assign(picks, { left: sheet.scrollLeft, top: sheet.scrollTop });
   if (changed && screen != null) scrolls.set(screen, lastScroll);
   screen = location.hash;
   const focused = !changed && document.activeElement?.id;
@@ -375,7 +387,7 @@ function render(force) {
   root.querySelector('.sheet')?.scrollTo(picks.left, picks.top);
   if (changed) {
     window.scrollTo(0, page === 'topic' || !page ? scrolls.get(screen) ?? 0 : 0);
-    if (page === 'topic' && topic && Date.now() - (topic.checkedAt ?? 0) > STALE) check(topic);
+    if (page === 'topic' && topic && (!opened.has(topic.id) || Date.now() - (topic.checkedAt ?? 0) > STALE)) check(topic);
   }
 }
 
@@ -385,3 +397,5 @@ window.addEventListener('hashchange', () => render());
 window.addEventListener('beforeunload', (e) => { if (unsaved) e.preventDefault(); });
 render();
 loadPdfs();
+loadPageCars();
+resumeJob();

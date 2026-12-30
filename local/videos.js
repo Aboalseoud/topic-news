@@ -2,31 +2,107 @@
    them in videos.json, which is only loaded when someone opens the tab. */
 
 const VIDEOS = embedded.source.replace('articles.json', 'videos.json');
-const TOPICS_FILE = 'https://github.com/Aboalseoud/topic-news/edit/main/topics.json';
 const VIDEO_PAGE = 50;
 const collectedVideos = { at: 0, data: null, error: false, asking: null };
 const videoPicks = { find: '', channel: '', shown: VIDEO_PAGE };
 
 const channelsOf = (topic) => topic.sites.filter((s) => Channels.channelLink(s));
-const channelIn = (link) => collectedVideos.data?.channels[Channels.channelLink(link)];
+// From the job's list, or else as this browser read it.
+function channelIn(address) {
+  const link = Channels.channelLink(address);
+  const listed = collectedVideos.data?.channels[link];
+  return listed?.videos.length ? listed : direct.get(link)?.channel ?? listed;
+}
 const shortLink = (link) => decodeURIComponent(new URL(link).pathname.slice(1));
 
-async function loadVideos() {
-  if (collectedVideos.asking || Date.now() - collectedVideos.at < STALE) return collectedVideos.asking;
-  collectedVideos.asking = (async () => {
-    try {
-      const res = await fetch(VIDEOS, { credentials: 'omit', signal: AbortSignal.timeout(40000) });
-      // No file yet: the job has not read a channel so far.
-      if (!res.ok && res.status !== 404) throw new Error('closed');
-      collectedVideos.data = res.ok ? await res.json() : { channels: {} };
-      collectedVideos.error = false;
-    } catch {
-      collectedVideos.error = true;
+// ---- channels that are not on the job's list, read with the person's own key ----
+
+const KEY_PLACE = 'topic-news:youtube-key'; // Not in the state, so a saved copy never holds the key.
+const channelStore = storeIn('topic-news-videos', 'channels');
+const direct = new Map(); // link → { at, channel, error, key }
+let youtubeKey = null;
+let keyDraft = ''; // What is typed so far, when the screen is drawn again.
+try {
+  youtubeKey = localStorage.getItem(KEY_PLACE);
+} catch { /* This browser keeps nothing. */ }
+
+function setKey(key) {
+  youtubeKey = key;
+  direct.clear();
+  try {
+    if (key) localStorage.setItem(KEY_PLACE, key);
+    else localStorage.removeItem(KEY_PLACE);
+  } catch { /* Then it works until the page is closed. */ }
+}
+
+// What YouTube answers, in words that say what to change. key: it is about the key.
+function whyNot(err) {
+  const text = err.message;
+  if (/no channel/.test(text)) return { error: 'YouTube has no channel with this link.' };
+  if (/quota/i.test(text)) return { error: 'The free daily limit of your YouTube key is used up. It starts again tomorrow.' };
+  if (/key not valid|key expired/i.test(text)) return { key: true, error: 'YouTube does not accept this key. Check that you copied all of it.' };
+  if (/referr?er/i.test(text)) return { key: true, error: `This key does not allow this website. Its website must be ${location.protocol.startsWith('http') ? location.origin : new URL(SITE).origin}/*` };
+  if (/has not been used|is disabled|are blocked/i.test(text)) return { key: true, error: 'This key does not allow "YouTube Data API v3". Switch that on for the key.' };
+  return { error: 'YouTube could not be reached.' };
+}
+
+const uncollected = (topic) => channelsOf(topic).map(Channels.channelLink).filter((link) => !collectedVideos.data?.channels[link]?.videos.length);
+const waiting = (topic) => (youtubeKey ? uncollected(topic).filter((link) => !(Date.now() - direct.get(link)?.at < STALE)) : []);
+const videosAreOld = (topic) => Date.now() - collectedVideos.at >= STALE || waiting(topic).length > 0;
+
+async function readDirectly(link) {
+  const key = youtubeKey;
+  let kept = direct.get(link)?.channel;
+  try {
+    kept ??= await channelStore('readonly', (s) => s.get(link));
+  } catch { /* This browser keeps nothing. */ }
+  if (kept && Date.now() - kept.checked > YouTube.KEEP) kept = undefined;
+  let result;
+  try {
+    const channel = await YouTube.readChannel(key, link, kept);
+    result = { channel };
+    channelStore('readwrite', (s) => s.put(channel, link)).catch(() => {});
+  } catch (err) {
+    result = { channel: kept, ...whyNot(err) };
+  }
+  if (key === youtubeKey) direct.set(link, { at: Date.now(), ...result });
+}
+
+function loadVideos(topic) {
+  return collectedVideos.asking ??= (async () => {
+    if (Date.now() - collectedVideos.at >= STALE) {
+      try {
+        const res = await fetch(VIDEOS, { credentials: 'omit', signal: AbortSignal.timeout(40000) });
+        // No file yet: the job has not read a channel so far.
+        if (!res.ok && res.status !== 404) throw new Error('closed');
+        collectedVideos.data = res.ok ? await res.json() : { channels: {} };
+        collectedVideos.error = false;
+      } catch {
+        collectedVideos.error = true;
+      }
+      collectedVideos.at = Date.now();
     }
-    collectedVideos.at = Date.now();
-    collectedVideos.asking = null;
-  })();
-  return collectedVideos.asking;
+    if (collectedVideos.data) await Promise.all(waiting(topic).map(readDirectly));
+  })().finally(() => { collectedVideos.asking = null; });
+}
+
+function keyForm(topic) {
+  if (!collectedVideos.data || !uncollected(topic).length || collectedVideos.asking) return null;
+  const refused = uncollected(topic).map((link) => direct.get(link)).find((d) => d?.key);
+  if (youtubeKey && !refused) return null;
+  const input = el('input', { type: 'password', id: 'youtube-key', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', value: keyDraft, oninput: (e) => { keyDraft = e.target.value; } });
+  const error = el('p', { class: 'error', role: 'alert' }, refused?.error ?? '');
+  return el('form', { class: 'adder', onsubmit: (e) => {
+    e.preventDefault();
+    const key = input.value.trim();
+    if (!/^[\w-]{20,100}$/.test(key)) { error.textContent = 'This is not a YouTube key. It is one long code of letters and numbers.'; return; }
+    keyDraft = '';
+    setKey(key);
+    render();
+  } },
+  el('label', {}, 'YouTube key', input),
+  el('p', { class: 'hint' }, 'A new channel needs your own free YouTube key, once in each browser. Then every channel you add shows its videos right away. The key stays in this browser and is only sent to YouTube.'),
+  error, el('div', {}, el('button', { class: 'button' }, 'Save the key')));
 }
 
 const videoTime = (v) => (v.live === 'live' ? 'Live now' : v.live ? 'Planned' : v.seconds ? Channels.duration(v.seconds) : 'No duration');
@@ -36,9 +112,12 @@ const description = (text) => el('div', { class: 'description', dir: 'auto' }, t
 function channelStatus(link) {
   const c = channelIn(link);
   if (!collectedVideos.data) return el('span', { class: 'meta' }, 'YouTube channel, see the Videos tab');
-  if (!c) return el('span', { class: 'meta' }, 'Not collected yet. The update job reads the channels in ', el('a', { href: TOPICS_FILE, target: '_blank', rel: 'noreferrer' }, 'topics.json'), ': add this link to "websites" there.');
-  if (c.error) return el('span', { class: 'error' }, `Could not be read: ${c.error}${c.checked ? `. Showing the videos of ${moment(c.checked)}` : ''}`);
-  return el('span', { class: 'meta' }, `${count(c.videos.length, 'video')}, last collected ${moment(c.checked)}`);
+  const own = direct.get(Channels.channelLink(link));
+  if (own?.error) return el('span', { class: 'error' }, `${own.error}${c?.checked ? ` Showing the videos of ${moment(c.checked)}.` : ''}`);
+  if (!c?.checked && youtubeKey) return el('span', { class: 'meta' }, 'Reading its videos from YouTube…');
+  if (!c) return el('span', { class: 'meta' }, 'Needs your YouTube key, see the Videos tab');
+  if (c.error) return el('span', { class: 'error' }, `Could not be read at the last update. ${c.checked ? `Showing the videos of ${moment(c.checked)}` : 'Its videos are not here yet.'}`);
+  return el('span', { class: 'meta' }, `${count(c.videos.length, 'video')}, last read ${moment(c.checked)}`);
 }
 
 function videosView(topic) {
@@ -74,20 +153,23 @@ function videosView(topic) {
           links.map((link) => el('option', { value: link, selected: link === videoPicks.channel }, channelIn(link)?.name ?? shortLink(link)))))),
       all.length > 0 && status,
       all.length > 0 && el('p', { class: 'hint' }, 'All videos of the channels are listed, without the keyword filter. Tap a video to play it and read its full description.'),
-      !all.length && el('p', { class: 'empty' }, 'No videos collected yet. The state of each channel is below.'),
+      !all.length && el('p', { class: 'empty', role: 'status' }, collectedVideos.asking || videosAreOld(topic) ? 'Reading the videos from YouTube…' : links.every((link) => channelIn(link)?.checked) ? 'These channels have no public videos.' : 'No videos to show yet. The state of each channel is below.'),
+      keyForm(topic),
       list, el('div', { class: 'actions' }, more),
+      youtubeKey && el('p', { class: 'hint' }, 'Your YouTube key is saved in this browser. ', el('button', { type: 'button', class: 'link', onclick: () => { setKey(null); render(); } }, 'Remove the key')),
     ].filter(Boolean));
   };
+  if (videosAreOld(topic)) loadVideos(topic).then(() => { if (show === 'videos' && box.isConnected) render(); });
   draw();
-  if (Date.now() - collectedVideos.at >= STALE) loadVideos().then(() => { if (show === 'videos' && box.isConnected) render(); });
   return [box];
 }
 
 function videoScreen(topic, id) {
   const head = [back(`#/topic/${topic.id}`, topic.name)];
   show = 'videos';
-  if (!collectedVideos.data) {
-    if (!collectedVideos.error) loadVideos().then(() => { if (location.hash === `#/video/${topic.id}/${id}`) render(true); });
+  const known = channelsOf(topic).some((l) => channelIn(l)?.videos.some((v) => v.id === id));
+  if (!collectedVideos.data || (!known && videosAreOld(topic))) {
+    if (!collectedVideos.error) loadVideos(topic).then(() => { if (location.hash === `#/video/${topic.id}/${id}`) render(true); });
     return [...head, el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the video…')];
   }
   const link = channelsOf(topic).find((l) => channelIn(l)?.videos.some((v) => v.id === id));

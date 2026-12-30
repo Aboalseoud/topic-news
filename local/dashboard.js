@@ -38,7 +38,7 @@ function tableRows(data, edits) {
     return { ...(same ? { ...fromBase(base) } : { mine: true }), ...c, links: c.links.filter((id) => !removed.has(id)).map((id) => ({ id, q: same && id === base.s ? base.q : null })) };
   };
   const build = (id, base, edit) => {
-    const row = { id, own: !base, auto: base?.auto, site: base?.site, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
+    const row = { id, own: !base, auto: base?.auto, site: base?.site, added: base?.added, edited: Boolean(edit), version: edit?.version ?? base?.version ?? 'Chinese', company: edit?.company ?? base?.company, model: edit?.model ?? base?.model, trim: edit?.trim ?? base?.trim };
     let filled = 0;
     for (const key of EDITABLE) {
       const change = edit?.cells?.[key];
@@ -146,7 +146,8 @@ function passes(row, picked, costs, except) {
 
 // Newest launch first, or by a column. Rows without that number come last.
 function inOrder(rows, sort, costs) {
-  if (!sort) return [...rows].sort((a, b) => (b.launch?.v ?? '').localeCompare(a.launch?.v ?? ''));
+  const when = (row) => (row.added ? '9' : row.launch?.v ?? ''); // Cars from added links come first.
+  if (!sort) return [...rows].sort((a, b) => when(b).localeCompare(when(a)));
   const value = (row) => span(row, sort.key, costs)?.[sort.down ? 1 : 0];
   return [...rows].sort((a, b) => {
     const [x, y] = [value(a), value(b)];
@@ -188,7 +189,7 @@ function rateNote(redraw) {
 }
 
 // The rows checked by hand, then the ones that the update job read by itself.
-const dashboardData = () => ({ ...state.dashboard, rows: [...state.dashboard.rows, ...(state.auto?.rows ?? [])], sources: { ...state.auto?.sources, ...state.dashboard.sources } });
+const dashboardData = () => ({ ...state.dashboard, rows: [...state.dashboard.rows, ...(state.auto?.rows ?? []), ...pageRows().rows], sources: { ...pageRows().sources, ...state.auto?.sources, ...state.dashboard.sources } });
 const currentCosts = () => ({ ...state.dashboard.costs, egp: state.rate?.egp, ...state.costs, ...picks.costs });
 
 // ---- sharing a view ----
@@ -397,6 +398,15 @@ function dashboardView(topic, redraw) {
       // Another source that says something else.
       c.also && el('small', {}, `${sources[c.also.s].name} says: `, openSource({ ...c.also, source: sources[c.also.s] }, c.also.v)));
   };
+  const line = (r) => {
+    const sum = costOf(r, costs);
+    return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), (r.auto || r.site) && el('small', {}, r.site ? `from the ${r.company} site` : 'read automatically', r.edited && ', edited by you')), COLUMNS.map(([key]) => {
+      const td = cell(r, key);
+      const verb = (r[key] && !r[key].differs) || key === 'vat' ? 'Edit' : 'Add';
+      if (canOpen(r[key], key)) td.append(el('button', { type: 'button', class: 'link small', id: `${key}-${r.id}`, 'aria-label': `${verb} the ${cellText(key).name} of ${r.model} ${r.trim}`, onclick: () => openCell(r, key, redraw) }, verb));
+      return td;
+    }));
+  };
   const noted = rows.some((r) => r.promo?.note);
   const active = [
     ...Object.entries(picks.checks).filter(([, v]) => v.length).map(([key, v]) => [`${labelOf(key)}: ${v.length > 3 ? `${v.length} chosen` : v.join(', ')}`, () => delete picks.checks[key]]),
@@ -404,6 +414,26 @@ function dashboardView(topic, redraw) {
     ...(picks.sort ? [[`${picks.sort.down ? 'Highest' : 'Lowest'} first: ${labelOf(picks.sort.key)}`, () => { picks.sort = null; }]] : []),
     ...(Object.keys(picks.costs).length ? [['Costs from the link', () => { picks.costs = {}; }]] : []),
   ];
+
+  // More rows come by themselves on the way down. A new filter or order starts at the top.
+  const view = JSON.stringify([picks.checks, picks.limits, picks.sort]);
+  if (picks.drawn !== view) Object.assign(picks, { shown: PAGE, top: picks.drawn == null ? picks.top : 0, drawn: view });
+  const body = el('tbody', {}, rows.slice(0, picks.shown).map(line));
+  const sheet = el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
+    body));
+  if (rows.length > picks.shown) {
+    const end = el('tr', { class: 'end' }, el('td', { colspan: COLUMNS.length + 1 }, 'More rows…'));
+    body.append(end);
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.at(-1).isIntersecting) return;
+      end.before(...rows.slice(picks.shown, picks.shown + PAGE).map(line));
+      picks.shown += PAGE;
+      seen.unobserve(end);
+      if (rows.length > picks.shown) seen.observe(end); else end.remove(); // Asks again, if the end is still near.
+    }, { root: sheet, rootMargin: '0px 0px 1200px 0px' });
+    seen.observe(end);
+  }
 
   return [
     el('details', { class: 'costs', open: picks.costsOpen }, el('summary', { onclick: (e) => { picks.costsOpen = !e.currentTarget.parentNode.open; } }, `Costs: ${amount(costs.shipping)} shipping, ${costs.vat}% customs/VAT, ${amount(costs.clearance)} clearance`),
@@ -414,27 +444,16 @@ function dashboardView(topic, redraw) {
       el('p', { class: 'hint' }, 'Customs/VAT is charged on the price used, unless you type the amount for a car in its Customs/VAT cell. Shipping is added to the total but not taxed. Egypt versions use the local price as the total. The EGP rate is only used for amounts in EGP.'),
       el('p', { class: 'hint' }, '14% is the VAT on fully electric cars, which pay no customs duty (', el('a', { href: 'https://www.masrawy.com/autos/autos_news/details/2026/8/10/3030726', target: '_blank', rel: 'noreferrer' }, 'Masrawy, 10 Aug 2026'), '). A car that also has an engine is listed with 30% or 100% customs duty on top, depending on engine size (', el('a', { href: 'https://www.gomruky.com/car-customs', target: '_blank', rel: 'noreferrer' }, 'Gomruky, July 2026, not an official site'), '), so its 14% here is likely too low. Ask customs for the exact amount.')),
     state.auto?.official && el('p', { class: 'hint' }, `Rows marked "from the … site" are the specification tables on the carmakers' own websites, read by ${day(state.auto.official)}. The trim name there is in Chinese, so it stands in brackets. A value taken from an article instead names it.`),
-    el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
+    el('p', { class: 'hint' }, 'Rows marked "read automatically" come from launch articles on your websites or from links that were added as sources. Fixed rules pick out the numbers, so some can be missing or wrong. Tap a value to check it in its article. When an article does not name its trims, the row carries the price instead, such as "Trim at 129,900 yuan", or "Entry trim" and "Top trim" when it gives only the lowest and highest price.'),
     el('div', { class: 'actions' }, el('a', { class: 'button', href: `#/row/${topic.id}/new` }, 'Add a row'), el('a', { class: 'button quiet', href: `#/edit/${topic.id}` }, 'Fill from a PDF'), el('a', { class: 'button quiet', href: `#/sources/${topic.id}` }, `Sources (${activeSources().length})`),
       el('button', { type: 'button', class: 'button quiet', id: 'share-view', onclick: () => openShare(topic) }, 'Share this view')),
     el('div', { class: 'quick' }, ['company', 'model', 'trim', 'body', 'powertype', 'languages', 'version', 'year'].map((key) => el('button', { type: 'button', class: picks.checks[key]?.length ? 'pick on' : 'pick', onclick: () => openChoices(key, redraw) }, labelOf(key), ' ▾'))),
     active.length > 0 && el('div', { class: 'quick' }, active.map(([text, clear]) => el('button', { type: 'button', class: 'chip', 'aria-label': `Remove: ${text}`, onclick: () => { clear(); redraw(); } }, text, ' ✕')),
       el('button', { type: 'button', class: 'link', onclick: () => { Object.assign(picks, { checks: {}, whole: new Set(), limits: {}, sort: null, costs: {} }); redraw(); } }, 'Clear all')),
-    el('p', { class: 'meta', role: 'status' }, `${rows.length} of ${table.length} rows match, ${picks.sort ? 'in your order' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
-    el('div', { class: 'sheet', tabindex: 0, role: 'region', 'aria-label': 'Car table' }, el('table', {},
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col', class: 'pin' }, 'Car'), COLUMNS.map((c) => columnHead(c, redraw)))),
-      el('tbody', {}, rows.slice(0, picks.shown).map((r) => {
-        const sum = costOf(r, costs);
-        return el('tr', {}, el('th', { scope: 'row', class: 'pin' }, r.model, el('small', { dir: 'auto' }, r.trim), sum && el('small', {}, `Total $${amount(sum.total)}`), el('a', { class: 'edit', href: `#/row/${topic.id}/${encodeURIComponent(r.id)}`, 'aria-label': `Edit ${r.model} ${r.trim}` }, r.own ? 'Edit your row' : 'Edit'), (r.auto || r.site) && el('small', {}, r.site ? `from the ${r.company} site` : 'read automatically', r.edited && ', edited by you')), COLUMNS.map(([key]) => {
-          const td = cell(r, key);
-          const verb = (r[key] && !r[key].differs) || key === 'vat' ? 'Edit' : 'Add';
-          if (canOpen(r[key], key)) td.append(el('button', { type: 'button', class: 'link small', id: `${key}-${r.id}`, 'aria-label': `${verb} the ${cellText(key).name} of ${r.model} ${r.trim}`, onclick: () => openCell(r, key, redraw) }, verb));
-          return td;
-        }));
-      })))),
-    rows.length > picks.shown && el('div', { class: 'actions' }, el('button', { type: 'button', class: 'button quiet', id: 'more-rows', onclick: () => { picks.shown += PAGE; redraw(); } }, `Show ${Math.min(PAGE, rows.length - picks.shown)} more rows (${rows.length - picks.shown} left)`)),
+    el('p', { class: 'meta', role: 'status' }, `${rows.length} of ${table.length} rows match, ${picks.sort ? 'in your order' : rows[0]?.added ? 'cars from your links first, then the newest launch' : 'newest launch first'}. The other filters and the arrows are in the column headings: swipe the table sideways. With a min or max set, cars without that number are hidden.`),
+    sheet,
     !rows.length && el('p', { class: 'empty' }, 'No rows match these filters.'),
     noted && el('p', { class: 'hint' }, 'A "trade-in price" is only for buyers in China who hand in an old car. If you can\'t get it, open Costs and set "Price used" to MSRP only.'),
-    state.auto && el('p', { class: 'meta' }, `The update job last looked for new launch articles ${moment(state.auto.updated)}.`),
+    state.auto && el('p', { class: 'meta' }, `Last looked for new launch articles ${moment(state.auto.updated)}.`),
   ];
 }
