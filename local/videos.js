@@ -1,7 +1,25 @@
 /* The Videos tab: the YouTube channels of a topic. The update job collects
    them in videos.json, which is only loaded when someone opens the tab. */
 
-const VIDEOS = embedded.source.replace('articles.json', 'videos.json');
+// A file of the job. The website's own address comes first, because some
+// networks block the other one. good(data) says whether it is enough; if not,
+// the other address may have a newer one.
+async function jobFile(name, good = () => true) {
+  let found = null;
+  let missing = false;
+  for (const url of [new URL(name, SITE).href, embedded.source.replace('articles.json', name)]) {
+    try {
+      const res = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(60000) });
+      if (res.status === 404) missing = true;
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (good(data)) return data;
+      found ??= data;
+    } catch { /* The next address may work. */ }
+  }
+  if (!found && !missing) throw new Error('closed');
+  return found;
+}
 const VIDEO_PAGE = 50;
 const collectedVideos = { at: 0, data: null, error: false, asking: null };
 const videoPicks = { find: '', channel: '', shown: VIDEO_PAGE };
@@ -72,10 +90,8 @@ function loadVideos(topic) {
   return collectedVideos.asking ??= (async () => {
     if (Date.now() - collectedVideos.at >= STALE) {
       try {
-        const res = await fetch(VIDEOS, { credentials: 'omit', signal: AbortSignal.timeout(40000) });
         // No file yet: the job has not read a channel so far.
-        if (!res.ok && res.status !== 404) throw new Error('closed');
-        collectedVideos.data = res.ok ? await res.json() : { channels: {} };
+        collectedVideos.data = await jobFile('videos.json', (data) => channelsOf(topic).every((c) => data.channels[Channels.channelLink(c)])) ?? { channels: {} };
         collectedVideos.error = false;
       } catch {
         collectedVideos.error = true;
@@ -120,11 +136,13 @@ function channelStatus(link) {
   return el('span', { class: 'meta' }, `${count(c.videos.length, 'video')}, last read ${moment(c.checked)}`);
 }
 
+const tryAgain = () => el('div', { class: 'actions' }, el('button', { type: 'button', class: 'button quiet', onclick: () => { Object.assign(collectedVideos, { at: 0, error: false }); render(true); } }, 'Try again'));
+
 function videosView(topic) {
   const links = channelsOf(topic);
   const box = el('div', {});
   const draw = () => {
-    if (!collectedVideos.data) return box.replaceChildren(el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the videos…'));
+    if (!collectedVideos.data) return box.replaceChildren(el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the videos…'), ...(collectedVideos.error ? [tryAgain()] : []));
     const all = links.flatMap((link) => (channelIn(link)?.videos ?? []).map((v) => ({ v, link, name: channelIn(link).name })));
     if (!links.includes(videoPicks.channel)) videoPicks.channel = '';
     const list = el('ul', { class: 'rows videos' });
@@ -159,7 +177,7 @@ function videosView(topic) {
       youtubeKey && el('p', { class: 'hint' }, 'Your YouTube key is saved in this browser. ', el('button', { type: 'button', class: 'link', onclick: () => { setKey(null); render(); } }, 'Remove the key')),
     ].filter(Boolean));
   };
-  if (videosAreOld(topic)) loadVideos(topic).then(() => { if (show === 'videos' && box.isConnected) render(); });
+  if (collectedVideos.asking || videosAreOld(topic)) loadVideos(topic).then(() => { if (show === 'videos' && box.isConnected) render(); });
   draw();
   return [box];
 }
@@ -170,7 +188,7 @@ function videoScreen(topic, id) {
   const known = channelsOf(topic).some((l) => channelIn(l)?.videos.some((v) => v.id === id));
   if (!collectedVideos.data || (!known && videosAreOld(topic))) {
     if (!collectedVideos.error) loadVideos(topic).then(() => { if (location.hash === `#/video/${topic.id}/${id}`) render(true); });
-    return [...head, el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the video…')];
+    return [...head, el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the video…'), collectedVideos.error && tryAgain()];
   }
   const link = channelsOf(topic).find((l) => channelIn(l)?.videos.some((v) => v.id === id));
   if (!link) return missing();

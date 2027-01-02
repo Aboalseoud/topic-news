@@ -117,9 +117,9 @@ async function wordpress(origin, params) {
 
 // Articles the GitHub job collected, for sites a browser can't read directly.
 async function collected() {
-  const res = await fetch(state.source, { credentials: 'omit', signal: AbortSignal.timeout(40000) });
-  if (!res.ok) throw new Error('missing');
-  return res.json();
+  const data = await jobFile('articles.json');
+  if (!data) throw new Error('missing');
+  return data;
 }
 
 const checking = new Set();
