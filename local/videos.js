@@ -7,17 +7,20 @@
 async function jobFile(name, good = () => true) {
   let found = null;
   let missing = false;
+  const reasons = [];
   for (const url of [new URL(name, SITE).href, embedded.source.replace('articles.json', name)]) {
     try {
       const res = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(60000) });
       if (res.status === 404) missing = true;
-      if (!res.ok) continue;
+      if (!res.ok) { reasons.push(`${host(url)}: ${res.status}`); continue; }
       const data = await res.json();
       if (good(data)) return data;
       found ??= data;
-    } catch { /* The next address may work. */ }
+    } catch (err) { // The next address may work.
+      reasons.push(`${host(url)}: ${err.name === 'AbortError' || err.name === 'TimeoutError' ? 'no answer in time' : err.message}`);
+    }
   }
-  if (!found && !missing) throw new Error('closed');
+  if (!found && !missing) throw new Error(reasons.join('; '));
   return found;
 }
 const VIDEO_PAGE = 50;
@@ -93,8 +96,8 @@ function loadVideos(topic) {
         // No file yet: the job has not read a channel so far.
         collectedVideos.data = await jobFile('videos.json', (data) => channelsOf(topic).every((c) => data.channels[Channels.channelLink(c)])) ?? { channels: {} };
         collectedVideos.error = false;
-      } catch {
-        collectedVideos.error = true;
+      } catch (err) {
+        collectedVideos.error = err.message;
       }
       collectedVideos.at = Date.now();
     }
@@ -136,13 +139,14 @@ function channelStatus(link) {
   return el('span', { class: 'meta' }, `${count(c.videos.length, 'video')}, last read ${moment(c.checked)}`);
 }
 
+const notLoaded = () => (navigator.onLine === false ? 'The videos could not be loaded, because this device is offline.' : `The videos could not be loaded. Reason: ${collectedVideos.error}`);
 const tryAgain = () => el('div', { class: 'actions' }, el('button', { type: 'button', class: 'button quiet', onclick: () => { Object.assign(collectedVideos, { at: 0, error: false }); render(true); } }, 'Try again'));
 
 function videosView(topic) {
   const links = channelsOf(topic);
   const box = el('div', {});
   const draw = () => {
-    if (!collectedVideos.data) return box.replaceChildren(el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the videos…'), ...(collectedVideos.error ? [tryAgain()] : []));
+    if (!collectedVideos.data) return box.replaceChildren(el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? notLoaded() : 'Loading the videos…'), ...(collectedVideos.error ? [tryAgain()] : []));
     const all = links.flatMap((link) => (channelIn(link)?.videos ?? []).map((v) => ({ v, link, name: channelIn(link).name })));
     if (!links.includes(videoPicks.channel)) videoPicks.channel = '';
     const list = el('ul', { class: 'rows videos' });
@@ -188,7 +192,7 @@ function videoScreen(topic, id) {
   const known = channelsOf(topic).some((l) => channelIn(l)?.videos.some((v) => v.id === id));
   if (!collectedVideos.data || (!known && videosAreOld(topic))) {
     if (!collectedVideos.error) loadVideos(topic).then(() => { if (location.hash === `#/video/${topic.id}/${id}`) render(true); });
-    return [...head, el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? 'The videos could not be loaded. You may be offline.' : 'Loading the video…'), collectedVideos.error && tryAgain()];
+    return [...head, el('p', { class: 'empty', role: 'status' }, collectedVideos.error ? notLoaded() : 'Loading the video…'), collectedVideos.error && tryAgain()];
   }
   const link = channelsOf(topic).find((l) => channelIn(l)?.videos.some((v) => v.id === id));
   if (!link) return missing();
