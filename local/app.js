@@ -22,21 +22,26 @@ let unsaved = false;
 // Adds what is new in this file to what the browser kept from an earlier one.
 // Topics changed or deleted here stay the way the person left them.
 function combine(kept, file) {
-  const known = [...new Set([...(kept?.known ?? []), ...file.topics.map((t) => t.id)])];
-  if (!kept) return { ...file, known };
-  const topics = kept.topics.map((t) => {
+  if (!kept) return { ...file, known: file.topics.map((t) => t.id) };
+  // A topic of someone else that is no longer visible to everyone.
+  const gone = new Set(kept.topics.filter((t) => t.shared && !t.edited && !file.topics.some((f) => f.id === t.id)).map((t) => t.id));
+  const known = [...new Set([...(kept.known ?? []).filter((id) => !gone.has(id)), ...file.topics.map((t) => t.id)])];
+  const topics = kept.topics.filter((t) => !gone.has(t.id)).map((t) => {
     const fresh = file.topics.find((f) => f.id === t.id);
+    // The owner's topic, changed since then in another browser.
+    if (fresh?.shared && t.sharedAt && !t.toShare && fresh.sharedAt > t.sharedAt) return { ...fresh, checkedAt: null };
+    if (fresh?.shared && t.edited) return t;
     if (!fresh || !t.edited) return fresh ? { ...fresh, checkedAt: t.checkedAt, status: { ...fresh.status, ...t.status } } : t;
     // Channels that were added on GitHub since then also come to an edited topic.
     const channels = fresh.sites.filter((s) => Channels.channelLink(s));
     const added = channels.filter((s) => !(t.channels ?? []).includes(s) && !t.sites.some((o) => Channels.channelLink(o) === s));
     return { ...t, channels, sites: [...t.sites, ...added] };
   });
-  topics.push(...file.topics.filter((t) => !(kept.known ?? []).includes(t.id)));
+  topics.push(...file.topics.filter((t) => !(kept.known ?? []).includes(t.id) && !kept.topics.some((k) => k.id === t.id)));
   const have = new Set(kept.articles.map((a) => `${a.topic} ${a.url}`));
   const ids = new Set(topics.map((t) => t.id));
   const added = file.articles.filter((a) => ids.has(a.topic) && !have.has(`${a.topic} ${a.url}`));
-  return { ...file, costs: kept.costs ?? file.costs, edits: kept.edits ?? file.edits, rate: kept.rate ?? file.rate, sent: kept.sent, known, topics, articles: [...kept.articles, ...added] };
+  return { ...file, costs: kept.costs ?? file.costs, edits: kept.edits ?? file.edits, rate: kept.rate ?? file.rate, sent: kept.sent, hide: kept.hide, known, topics, articles: [...kept.articles.filter((a) => ids.has(a.topic)), ...added] };
 }
 
 function save() {
@@ -124,7 +129,7 @@ async function check(topic, byHand) {
   if (checking.has(topic.id)) return;
   checking.add(topic.id);
   opened.add(topic.id);
-  if (byHand && (topic === dashboardTopic() || linksToSend().channels.some((c) => topic.sites.includes(c)))) startJob();
+  if (byHand && (topic === dashboardTopic() || topicsToSend().any)) startJob();
   if (channelsOf(topic).length) {
     // Then the videos are read again too.
     collectedVideos.at = 0;
@@ -184,7 +189,7 @@ async function check(topic, byHand) {
 
 function saveCopy() {
   const doc = new DOMParser().parseFromString(SHELL, 'text/html');
-  const data = { ...state, rate: undefined, sent: undefined, id: `${Date.now()}`, articles: state.articles.map(({ text, ...a }) => a) };
+  const data = { ...state, rate: undefined, sent: undefined, hide: undefined, id: `${Date.now()}`, articles: state.articles.map(({ text, ...a }) => a) };
   doc.getElementById('data').textContent = JSON.stringify(data).replace(/</g, '\\u003c');
   const url = URL.createObjectURL(new Blob([`<!DOCTYPE html>\n${doc.documentElement.outerHTML}`], { type: 'text/html' }));
   const link = el('a', { href: url, download: `topic-news-${new Date().toISOString().slice(0, 10)}.html` });
@@ -203,6 +208,7 @@ const back = (href, label) => el('a', { class: 'back', href, dir: 'auto' }, labe
 function home() {
   return [
     el('header', { class: 'top' }, el('h1', {}, 'Your topics'), el('a', { class: 'button', href: '#/new' }, 'New topic')),
+    jobLine(),
     !state.topics.length && el('p', { class: 'empty' }, 'No topics yet. Create one, then add its websites and keywords.'),
     el('ul', { class: 'rows' }, state.topics.map((t) => {
       const n = matches(t).length;
@@ -256,7 +262,7 @@ function topicScreen(topic) {
     el('div', { class: 'refresh' },
       el('span', { role: 'status' }, busy ? 'Checking the websites…' : topic.checkedAt ? `Checked ${moment(topic.checkedAt)}` : 'Not checked yet'),
       el('button', { class: 'link', type: 'button', disabled: busy, onclick: () => check(topic, true) }, 'Check now')),
-    jobLine(), waitingNote(topic),
+    jobLine(), waitingNote(topic), sharingNote(topic),
     (hasTable || channels.length > 0 || (keywords && all.length > 0)) && el('div', { class: 'tabs' }, websites > 0 && tab('all', keywords ? 'All mentions' : 'All articles', all.length), websites > 0 && keywords && tab('headline', 'In the headline', headline.length), channels.length > 0 && tab('videos', 'Videos'), hasTable && tab('dashboard', 'Dashboard')),
     videos && videosView(topic),
     table && el('div', { class: 'dashboard' }, dashboardView(topic, () => render())),
@@ -326,12 +332,14 @@ function formScreen(topic) {
       const values = { name, sites: sitesFrom(f.sites), must: parseTerms(f.must), any: parseTerms(f.any), exclude: parseTerms(f.exclude), sort: f.sort };
       const saved = topic ?? { id: `t${Date.now()}`, status: {} };
       Object.assign(saved, values, { checkedAt: null, edited: true });
+      if (!siteTopic(saved)) setShared(saved, f.shared === 'on');
       if (!topic) state.topics.push(saved);
       const hosts = new Set(saved.sites.map(host));
       state.articles = state.articles.filter((a) => a.topic !== saved.id || hosts.has(host(a.url)));
       save();
       show = 'all';
       location.hash = `#/topic/${saved.id}`;
+      if (topicsToSend().any) startJob();
     } catch (err) {
       error.textContent = err.message;
     }
@@ -348,16 +356,21 @@ function formScreen(topic) {
       area('exclude', 'Exclude', 'Articles with any of these are hidden', lines(topic?.exclude), 2),
       el('p', { class: 'hint' }, 'Put a keyword in "quotes" to match capital letters exactly. Leave all keywords empty to see every article.'),
       el('label', {}, 'Order', el('select', { name: 'sort' }, option('newest', 'Newest first'), option('oldest', 'Oldest first'))),
+      !siteTopic(topic) && el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'shared', checked: Boolean(topic?.shared) }), 'Visible to everyone'),
+      !siteTopic(topic) && el('p', { class: 'hint' }, 'Every visitor of this website then sees this topic with its name, websites, keywords, articles and videos. Only the owner of the website can switch this on or off, with their GitHub key.'),
       error,
       el('button', { class: 'button' }, 'Save topic')),
     topic && topic.name === state.dashboard?.topic && pdfSection(topic),
     topic && el('details', { class: 'danger' }, el('summary', {}, 'Delete this topic'),
-      el('p', {}, "This removes the topic and its saved articles. It can't be undone."),
+      el('p', {}, `This removes the topic and its saved articles${topic.shared && githubKey ? ', also for everyone else' : ''}. It can't be undone.`),
       el('button', { class: 'button red', type: 'button', onclick: () => {
+        if (githubKey) setShared(topic, false);
+        state.known = [...new Set([...(state.known ?? []), topic.id])]; // So that a later file does not bring it back.
         state.topics = state.topics.filter((t) => t !== topic);
         state.articles = state.articles.filter((a) => a.topic !== topic.id);
         save();
         location.hash = '#/';
+        if (topicsToSend().any) startJob();
       } }, `Delete ${topic.name}`)),
   ];
 }

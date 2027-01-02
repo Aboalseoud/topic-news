@@ -20,12 +20,15 @@ const readJson = (name) => JSON.parse(fs.readFileSync(new URL(`../${name}`, impo
 const LINKS = new URL('../links.json', import.meta.url);
 let links = loadLinks(LINKS);
 try {
-  links = addLinks(links, process.env.LINKS);
+  links = addLinks(links, process.env.LINKS, wanted.map((t) => t.name));
   saveLinks(LINKS, links);
 } catch (err) {
   console.log(`::warning::The links that were sent could not be used: ${err.message}`);
 }
+const own = [...wanted]; // Their websites are also searched for cars.
 for (const t of wanted) t.websites = [...new Set([...t.websites, ...(links.news[t.name] ?? [])])];
+// The topics that their owner made visible to everyone.
+wanted.push(...Object.values(links.topics));
 const old = fs.existsSync(file)
   ? JSON.parse(fs.readFileSync(file, 'utf8').match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1])
   : { topics: [], articles: [] };
@@ -69,7 +72,7 @@ for (const t of wanted) {
     }
   }
 }
-await readCars(wanted.flatMap((t) => t.websites).filter((url) => !isYouTube(url)), async (origin) => (await query('SELECT url, title, text, published_at FROM articles WHERE url LIKE $1 AND published_at IS NOT NULL', [`${origin}/%`])).map((a) => ({ url: a.url, title: a.title, date: new Date(a.published_at).toISOString(), ...(a.text && { text: () => a.text }) })));
+await readCars(own.flatMap((t) => t.websites).filter((url) => !isYouTube(url)), async (origin) => (await query('SELECT url, title, text, published_at FROM articles WHERE url LIKE $1 AND published_at IS NOT NULL', [`${origin}/%`])).map((a) => ({ url: a.url, title: a.title, date: new Date(a.published_at).toISOString(), ...(a.text && { text: () => a.text }) })));
 // Trouble with an added page or channel must not stop the news.
 try {
   const official = readJson('official.json');

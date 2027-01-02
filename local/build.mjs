@@ -22,6 +22,9 @@ const COLLECTED = 'https://raw.githubusercontent.com/Aboalseoud/topic-news/main/
 // The same topic keeps the same id in every new file.
 const topicId = (name) => crypto.createHash('sha256').update(name).digest('hex').slice(0, 10);
 
+// Topics that were made on the page keep the id they have there.
+const publicTopics = () => loadLinks(new URL('../links.json', import.meta.url)).topics;
+
 // The rows read by the job, without the cars that were checked by hand.
 export function automaticRows(dashboard) {
   const { checked, articles } = JSON.parse(read('../cars.json'));
@@ -56,6 +59,8 @@ export function automaticRows(dashboard) {
   const websites = Object.fromEntries(JSON.parse(read('../websites.json')).map(({ company, url }) => [`w${topicId(company)}`, { url, name: `${company} official website`, official: company, website: true }]));
   const topics = JSON.parse(read('../topics.json'));
   const jobHas = {
+    siteTopics: topics.map((t) => topicId(t.name)),
+    topics: Object.fromEntries(Object.entries(links.topics).map(([id, t]) => [id, t.at])),
     links: Object.fromEntries(Object.entries(links.pages).filter(([, p]) => p.at).map(([url, { at, rows: found = [], error, article }]) => [url, { at, cars: found.length, ...(error && { error }), ...(article && { article }) }])),
     news: [...new Set([...(topics.find((t) => t.name === dashboard.topic)?.websites ?? []).filter((url) => !channelLink(url)), ...(links.news[dashboard.topic] ?? [])])],
     channels: [...new Set([...JSON.parse(read('../channels.json')), ...topics.flatMap((t) => t.websites), ...links.channels].map(channelLink).filter(Boolean))],
@@ -87,7 +92,9 @@ const articles = await query(`
   ) a WHERE matched IS NOT NULL OR n <= 200 ORDER BY published_at DESC NULLS LAST`);
 
 // The YouTube channels of each topic. They are read by videos.mjs, not as websites.
-const channels = new Map(JSON.parse(read('../topics.json')).map((t) => [t.name, [...new Set(t.websites.map(channelLink).filter(Boolean))]]));
+const shared = publicTopics();
+const idOf = (name) => Object.keys(shared).find((id) => shared[id].name === name) ?? topicId(name);
+const channels = new Map([...JSON.parse(read('../topics.json')), ...Object.values(shared)].map((t) => [t.name, [...new Set(t.websites.map(channelLink).filter(Boolean))]]));
 const dashboard = JSON.parse(read('../dashboard.json'));
 const data = {
   id: 'main',
@@ -95,12 +102,12 @@ const data = {
   dashboard,
   auto: automaticRows(dashboard),
   topics: topics.map((t) => ({
-    id: topicId(t.name), name: t.name, must: t.must_terms, any: t.any_terms, exclude: t.exclude_terms, sort: t.sort,
+    id: idOf(t.name), name: t.name, ...(shared[idOf(t.name)] && { shared: true, sharedAt: shared[idOf(t.name)].at }), must: t.must_terms, any: t.any_terms, exclude: t.exclude_terms, sort: t.sort,
     checkedAt: null,
     sites: [...sites.filter((s) => s.topic_id === t.id).map((s) => s.url), ...(channels.get(t.name) ?? [])],
     status: Object.fromEntries(sites.filter((s) => s.topic_id === t.id).map((s) => [s.url, { at: s.checked_at ? s.checked_at.getTime() : null }])),
   })),
-  articles: articles.map((a) => ({ topic: topicId(topics.find((t) => t.id === a.topic_id).name), url: a.url, title: a.title, excerpt: a.excerpt, date: a.published_at?.toISOString() ?? null, blocks: a.blocks ?? [] })),
+  articles: articles.map((a) => ({ topic: idOf(topics.find((t) => t.id === a.topic_id).name), url: a.url, title: a.title, excerpt: a.excerpt, date: a.published_at?.toISOString() ?? null, blocks: a.blocks ?? [] })),
 };
 
 let css = `${read('../app/globals.css')}

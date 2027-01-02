@@ -88,6 +88,10 @@ Actions: read and write), which stays in their browser. The job keeps the links 
 in Chrome and reads their tables by the rules for PDFs, but only values that stand in the column of a trim. A page that is
 unclear gives a message instead of rows. They are read again every week. Never put `links.json` in a zip.
 
+**Topics for everyone**: "Visible to everyone" in Edit topic sends the whole topic to the job in the same way. The job
+keeps it under `topics` in `links.json`, reads its websites and channels like those of `topics.json`, and puts it in the
+file with the id that it has in its owner's browser. Unticking or deleting it takes it out again.
+
 **Share this view** makes a link that holds the filters, the order and changed costs. The person's own rows and
 values are not in it.
 

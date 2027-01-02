@@ -8,7 +8,7 @@ test('sent links are joined, checked and removed', () => {
   assert.deepEqual(first.channels, ['https://www.youtube.com/@a']);
   assert.deepEqual(first.pages, { 'https://maker.example.com/spec': { at: 0 } });
   const next = addLinks(first, JSON.stringify({ news: { EVs: ['https://two.example.com/'] }, remove: ['https://ev.example.com/', 'https://maker.example.com/spec', 'https://www.youtube.com/@a'] }));
-  assert.deepEqual(next, { news: { EVs: ['https://two.example.com/'] }, channels: [], pages: {} });
+  assert.deepEqual(next, { news: { EVs: ['https://two.example.com/'] }, channels: [], pages: {}, topics: {} });
   assert.deepEqual(addLinks(next, ''), next);
   assert.throws(() => addLinks(next, 'not json'));
 });
@@ -34,4 +34,16 @@ test('a value outside the columns of the trims is not given to all of them', () 
 
 test('a table that does not say which car it is gives an error, not a guess', () => {
   assert.throws(() => rowsOf({ url: 'https://unknown.example.com/', cells: table, heading: 'Compare' }, known), /which car/);
+});
+
+test('topics for everyone are cleaned, changed and hidden', () => {
+  const topic = { id: 't1', name: ' Economics ', websites: ['https://www.youtube.com/@a', 'http://10.0.0.1/'], must: ['x', ''], any: [], exclude: [], sort: 'odd', extra: 1 };
+  const first = addLinks({}, JSON.stringify({ topics: [topic, { id: '../x', name: 'Bad', websites: ['https://example.com/'] }, { id: 't2', name: 'evs', websites: ['https://example.com/'] }, { id: 't3', name: 'None', websites: [] }] }), ['EVs']);
+  assert.deepEqual(Object.keys(first.topics), ['t1', 't2']);
+  const { at, ...saved } = first.topics.t1;
+  assert.ok(at > 0);
+  assert.deepEqual(saved, { name: 'Economics', websites: ['https://www.youtube.com/@a'], must_include: ['x'], include_any: [], exclude: [], order: 'newest' });
+  assert.equal(first.topics.t2.name, 'evs (2)');
+  const next = addLinks(first, JSON.stringify({ topics: [{ ...topic, name: 'Money' }], hide: ['t2'] }), ['EVs']);
+  assert.deepEqual(Object.values(next.topics).map((t) => t.name), ['Money']);
 });

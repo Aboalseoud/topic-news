@@ -21,13 +21,23 @@ const VISITS = 8; // Pages of one website, when the link itself has no table.
 const CHROME = process.env.CHROME ?? '/usr/bin/google-chrome'; // GitHub's machines have it.
 
 const bare = (url) => new URL(url).hostname.replace(/^www\./, '');
-const empty = () => ({ news: {}, channels: [], pages: {} });
+const empty = () => ({ news: {}, channels: [], pages: {}, topics: {} });
 
-// sent: what the page sends, as JSON: { news: { topic: [url] }, channels, pages, remove }.
-export function addLinks(links, sent) {
+// A topic that its owner made visible to everyone, as the page sends it.
+function cleanTopic(t, good) {
+  const terms = (list) => (Array.isArray(list) ? list : []).slice(0, 100).map((x) => String(x).trim().slice(0, 200)).filter(Boolean);
+  const name = String(t?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const websites = good(t?.websites, () => true).slice(0, 20);
+  if (!/^[\w-]{1,40}$/.test(t?.id) || t.id === '__proto__' || !name || !websites.length) return null;
+  return { name, websites, must_include: terms(t.must), include_any: terms(t.any), exclude: terms(t.exclude), order: t.sort === 'oldest' ? 'oldest' : 'newest' };
+}
+
+// sent: what the page sends, as JSON: { news: { topic: [url] }, channels, pages,
+// remove, topics: [topic], hide: [topic id] }. taken: names of other topics.
+export function addLinks(links, sent, taken = []) {
   const all = { ...empty(), ...structuredClone(links) };
   if (!sent) return all;
-  const { news = {}, channels = [], pages = [], remove = [] } = JSON.parse(sent);
+  const { news = {}, channels = [], pages = [], remove = [], topics = [], hide = [] } = JSON.parse(sent);
   const good = (list, fits) => (Array.isArray(list) ? list : []).slice(0, MOST).flatMap((url) => {
     try {
       const { href } = assertPublicUrl(String(url));
@@ -43,6 +53,16 @@ export function addLinks(links, sent) {
   all.channels = join(all.channels, good(channels, channelLink).map(channelLink));
   for (const url of gone) delete all.pages[url];
   for (const url of good(pages, (u) => !isYouTube(u))) if (all.pages[url] || Object.keys(all.pages).length < MOST) all.pages[url] = { ...all.pages[url], at: 0 };
+  for (const id of Array.isArray(hide) ? hide : []) delete all.topics[id];
+  for (const t of (Array.isArray(topics) ? topics : []).slice(0, 50)) {
+    const clean = cleanTopic(t, good);
+    if (!clean) continue;
+    // Two topics with one name would be taken for the same one.
+    const names = new Set([...taken, ...Object.entries(all.topics).filter(([id]) => id !== t.id).map(([, o]) => o.name)].map((n) => n.toLowerCase()));
+    const { name } = clean;
+    for (let n = 2; names.has(clean.name.toLowerCase()); n++) clean.name = `${name} (${n})`;
+    all.topics[t.id] = { ...clean, at: Date.now() };
+  }
   return all;
 }
 

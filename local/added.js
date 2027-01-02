@@ -103,12 +103,52 @@ function setGithubKey(key) {
 
 const ownPages = () => Object.entries(state.edits?.sources ?? {}).filter(([id, s]) => s.url && !Channels.isYouTube(s.url) && !state.edits.removed?.includes(id)).map(([, s]) => new URL(s.url).href.split('#')[0]);
 
+// ---- topics that everyone can see ----
+
+// A topic of the website itself, such as the one with the dashboard.
+const siteTopic = (topic) => Boolean(topic && state.auto?.siteTopics?.includes(topic.id));
+
+// toShare and hide hold the time of a change that the job still has to make.
+function setShared(topic, on) {
+  const was = state.auto?.topics?.[topic.id] || topic.shared;
+  state.hide = (state.hide ?? []).filter((h) => h.id !== topic.id);
+  if (!on && was) state.hide.push({ id: topic.id, at: Date.now() });
+  topic.shared = on;
+  if (on) topic.toShare = Date.now();
+  else { delete topic.toShare; delete topic.sharedAt; }
+}
+
+function topicsToSend() {
+  const topics = state.topics.filter((t) => t.shared && t.toShare);
+  const hide = (state.hide ?? []).map((h) => h.id);
+  return { topics, hide, any: topics.length + hide.length > 0 };
+}
+
+// After the job: what was sent before it began is done.
+function topicsDone(since) {
+  const done = state.topics.filter((t) => t.toShare && t.toShare <= since && state.auto.topics?.[t.id]);
+  for (const t of done) { delete t.toShare; t.sharedAt = state.auto.topics[t.id]; }
+  const hidden = (state.hide ?? []).filter((h) => h.at <= since).length;
+  state.hide = (state.hide ?? []).filter((h) => h.at > since);
+  return [done.length && `${done.map((t) => t.name).join(', ')}: visible to everyone within about 10 minutes.`, hidden && `${count(hidden, 'topic')} no longer visible to everyone, within about 10 minutes.`].filter(Boolean).join(' ');
+}
+
+function sharingNote(topic) {
+  const waits = topic.toShare || topicsToSend().hide.includes(topic.id);
+  if (!waits) return topic.shared && githubKey ? el('p', { class: 'meta' }, 'Visible to everyone.') : null;
+  if (job.running) return null; // Its own line says so.
+  if (githubKey && !githubError) return el('p', { class: 'meta' }, `${topic.shared ? 'Not visible to everyone yet' : 'Still visible to everyone'}. Press Check now to send the change.`);
+  // Most likely a visitor, who changed a public topic for themselves.
+  if (state.auto?.topics?.[topic.id]) return el('details', {}, el('summary', { class: 'meta' }, 'Your changes to this topic are only in this browser'), el('p', {}, 'If you own this website, save your GitHub key to make the same change for everyone.'), githubForm());
+  return el('div', {}, el('p', {}, topic.shared ? 'To make this topic visible to everyone, save your GitHub key here once.' : 'To hide this topic from everyone, save your GitHub key here once.'), githubForm());
+}
+
 // The links that the job doesn't have yet, and those it should forget.
 function linksToSend() {
   const topic = dashboardTopic();
   const auto = state.auto ?? {};
   const news = (topic?.sites ?? []).filter((s) => !Channels.isYouTube(s) && !auto.news?.some((url) => sameSite(url, s)));
-  const channels = [...new Set(state.topics.flatMap((t) => channelsOf(t).map(Channels.channelLink)))].filter((c) => !auto.channels?.includes(c));
+  const channels = (topic ? channelsOf(topic).map(Channels.channelLink) : []).filter((c) => !auto.channels?.includes(c)); // Those of other topics go with their topic.
   const pages = [...new Set(ownPages())].filter((url) => !auto.links?.[url] || auto.links[url].error);
   const now = new Set([...state.topics.flatMap((t) => t.sites), ...ownPages()]);
   const remove = (state.sent ?? []).filter((url) => !now.has(url));
@@ -136,18 +176,20 @@ const latestRun = async () => (await github(`${JOB}/runs?event=workflow_dispatch
 async function startJob() {
   if (job.running || !githubKey) return;
   const { fresh, ...links } = linksToSend();
-  const nothingNew = !fresh && !links.remove.length;
+  const { topics, hide, any } = topicsToSend();
+  const nothingNew = !fresh && !links.remove.length && !any;
   if (nothingNew && Date.now() - (Date.parse(state.auto?.updated) || 0) < 10 * 60e3) return;
   job.running = true;
-  say(fresh ? `Sending ${count(fresh, 'new link')} to the update job…` : 'Starting the update job…');
+  say(any ? 'Sending your topics to the update job…' : fresh ? `Sending ${count(fresh, 'new link')} to the update job…` : 'Starting the update job…');
   try {
     const before = (await latestRun())?.id ?? 0;
     const topic = dashboardTopic();
-    const sent = { news: topic ? { [topic.name]: links.news } : {}, channels: links.channels, pages: links.pages, remove: links.remove };
+    const sent = { news: topic ? { [topic.name]: links.news } : {}, channels: links.channels, pages: links.pages, remove: links.remove, topics: topics.map((t) => ({ id: t.id, name: t.name, websites: t.sites, must: t.must, any: t.any, exclude: t.exclude, sort: t.sort })), hide };
+    const since = Date.now();
     await github(`${JOB}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { links: JSON.stringify(sent) } }) });
     state.sent = [...new Set([...(state.sent ?? []), ...links.news, ...links.channels, ...links.pages])].filter((url) => !links.remove.includes(url));
     save();
-    const started = { before, at: Date.now(), fresh };
+    const started = { before, at: Date.now(), since, fresh, topics: any };
     try { localStorage.setItem(JOB_PLACE, JSON.stringify(started)); } catch { /* Then a reload forgets it. */ }
     await followJob(started);
   } catch (err) {
@@ -159,7 +201,8 @@ function failed(err) {
   job.running = false;
   if (err.key) {
     githubError = err.key;
-    say(`${err.key} Enter a new one under Sources.`, true);
+    say(`${err.key} Enter a new one.`, true);
+    render();
   } else say(err.name === 'TypeError' || err.name === 'TimeoutError' ? 'GitHub could not be reached. Try Check now again.' : err.message, true);
 }
 
@@ -167,12 +210,12 @@ function forgetJob() {
   try { localStorage.removeItem(JOB_PLACE); } catch { /* Nothing was kept. */ }
 }
 
-async function followJob({ before, at, fresh }) {
+async function followJob({ before, at, since = 0, fresh, topics }) {
   job.running = true;
   const minutes = () => Math.max(1, Math.round((Date.now() - at) / 60e3));
   for (let trouble = 0; ;) {
     if (Date.now() - at > JOB_LIMIT) { forgetJob(); throw new Error('The update takes longer than usual. Its results will be here at the next visit.'); }
-    say(`The update job is reading ${fresh ? 'your links' : 'the websites'}. This takes about 3 to 5 minutes (${minutes()} min so far). You can keep using the page.`);
+    say(`The update job is ${topics ? 'updating the topics that everyone sees' : fresh ? 'reading your links' : 'reading the websites'}. This takes about 3 to 5 minutes (${minutes()} min so far). You can keep using the page.`);
     await new Promise((done) => { setTimeout(done, 10e3); });
     let run;
     try {
@@ -187,11 +230,13 @@ async function followJob({ before, at, fresh }) {
     if (run.conclusion !== 'success') throw new Error(run.conclusion === 'cancelled' ? 'Another update took its place. Press Check now again.' : 'The update job stopped with a mistake. The table stays as it was.');
     break;
   }
-  await takeResults();
+  await takeResults(since);
   job.running = false;
+  // Something that changed in the meantime.
+  if (topicsToSend().any && Math.max(...topicsToSend().topics.map((t) => t.toShare), ...(state.hide ?? []).map((h) => h.at)) > since) startJob();
 }
 
-async function takeResults() {
+async function takeResults(since) {
   const had = new Set((state.auto?.rows ?? []).map(rowId));
   const earlier = state.auto?.links ?? {};
   // The newest version by its own address: the usual one can be some minutes old.
@@ -213,9 +258,11 @@ async function takeResults() {
   }
   const added = data.auto.rows.filter((r) => !had.has(rowId(r))).length;
   const unread = Object.entries(data.auto.links ?? {}).filter(([url, l]) => l.error && ownPages().includes(url) && earlier[url]?.at !== l.at).length;
+  const changed = topicsDone(since);
   save();
+  job.running = false;
   render();
-  say(`Update done: ${added ? `${count(added, 'new row')} in the dashboard` : 'no new rows'}.${unread ? ` ${count(unread, 'link')} could not be read, see Sources.` : ''}`);
+  say(`Update done${changed ? `. ${changed}` : ''}${added ? `${changed ? ' ' : ': '}${count(added, 'new row')} in the dashboard.` : changed ? '' : ': no new rows.'}${unread ? ` ${count(unread, 'link')} could not be read, see Sources.` : ''}`);
 }
 
 function resumeJob() {
@@ -232,6 +279,7 @@ function resumeJob() {
 // Under "Check now": links that only wait for a key.
 function waitingNote(topic) {
   const { fresh } = topic === dashboardTopic() ? linksToSend() : { fresh: 0 };
+  if (githubError && topic === dashboardTopic()) return el('p', { class: 'meta' }, el('a', { href: `#/sources/${topic.id}` }, 'Enter a new GitHub key'));
   if (!fresh || githubKey) return null;
   return el('p', { class: 'meta' }, `${count(fresh, 'added link')} can only be read by the update job. `, el('a', { href: `#/sources/${topic.id}` }, 'Enter your GitHub key'), ' once, and then press Check now.');
 }
@@ -251,6 +299,7 @@ function githubForm() {
     setGithubKey(key);
     say('');
     render(true);
+    if (topicsToSend().any) startJob();
   } },
   el('label', {}, 'GitHub key', input),
   el('p', { class: 'hint' }, 'Only the owner of this website needs this, once in each browser. With it, Check now sends added links to the update job, which reads what a browser may not. The key stays in this browser and is only sent to GitHub. Links that are sent become visible to everyone.'),
